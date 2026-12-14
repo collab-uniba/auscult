@@ -1,5 +1,6 @@
 """Learned column pairs: regression on synthetic cubes (expected digests computed by the code that produced the published
-numbers) and the behaviour of the pieces."""
+numbers, bit for bit on the kernels of the reference machine and within a tolerance elsewhere, see conftest.py) and the
+behaviour of the pieces."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -49,9 +50,13 @@ def bank_digest(model, digest):
     return digest(arrays)
 
 
+def bank_arrays(model):
+    return bank_digest(model, lambda arrays: arrays)
+
+
 @pytest.mark.parametrize("machine", ["tiago", "simulation"])
 @pytest.mark.parametrize("excluded", [(0,), (1, 0)])
-def test_regression_on_synthetic_cubes(cubes, machine, excluded, sha):
+def test_regression_on_synthetic_cubes(cubes, machine, excluded, same_as_reference):
     machine_of = {r: c["machine"] for r, c in cubes.items()}
     fold = {r: c["fold"] for r, c in cubes.items()}
     training = [r for r in sorted(machine_of) if fold[r] not in excluded]
@@ -62,17 +67,17 @@ def test_regression_on_synthetic_cubes(cubes, machine, excluded, sha):
     for r in to_score:
         s, M = model.score(cubes[r])
         arrays += [np.asarray(s, np.float64), np.asarray(M, np.float32)]
-    expected = EXPECTED[f"learned_pairs_{machine}_E{'_'.join(map(str, excluded))}"]
-    assert bank_digest(model, sha) == expected["bank"]
-    assert sha(arrays) == expected["scores"]
+    case = f"learned_pairs_{machine}_E{'_'.join(map(str, excluded))}"
+    same_as_reference(f"{case}.bank", bank_arrays(model), EXPECTED[case]["bank"])
+    same_as_reference(f"{case}.scores", arrays, EXPECTED[case]["scores"])
 
 
 @pytest.mark.parametrize("machine", ["tiago", "simulation"])
-def test_frozen_bank_on_synthetic_cubes(cubes, machine, sha):
+def test_frozen_bank_on_synthetic_cubes(cubes, machine, same_as_reference):
     machine_of = {r: c["machine"] for r, c in cubes.items()}
     model = LP.LearnedPairs(machine).fit(sorted(machine_of), machine_of, cubes, nodes_to_score=None)
     expected = EXPECTED[f"learned_pairs_{machine}_frozen"]
-    assert bank_digest(model, sha) == expected["bank"]
+    same_as_reference(f"learned_pairs_{machine}_frozen.bank", bank_arrays(model), expected["bank"])
     assert [P.get("bonded") for P in model.parts] == expected["bonded"]
 
 

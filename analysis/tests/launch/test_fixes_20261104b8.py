@@ -70,6 +70,9 @@ def _execute(tmp_path, PL, cells):
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(PL, "mlflow_run", lambda *a, **k: (None, None))
         mp.setattr(PL, "used_gpu_memory_gib", lambda: {})
+        # the guard of the local MLflow store (10 GB, a constant of the launch) reads the free space of the machine
+        mp.setattr(PL, "MLFLOW_GUARD_GB", 0)
+        mp.setattr(PL, "MLFLOW_GUARD_INODES", 0)
         mp.setattr(PL, "environment", lambda U, c, gpu, plan: dict(PATH="/usr/bin:/bin"))
         a = types.SimpleNamespace(output=str(U), gpu0_max=1, gpu1_max=1, network_b_gpu0=1, network_b_gpu1=1,
                                   reserve=0, poll_interval_s=0.05, network_a_max=1)

@@ -26,6 +26,13 @@ The data are version 2.0.0 of the deposit on Zenodo, DOI 10.5281/zenodo.25203650
 - The robot scripts find the collector in `collector/`, next to `analysis/`, unless `COLLECTOR_DIR` says otherwise.
 - The tables are numbered as in the paper: I the columns, II the fault catalogue, III the dataset, IV the detectors of the shortlists, V the development sessions, VI the held-out sessions, VII which node.
 
+### Tests on clean machines
+
+- The tests put the folder of the interpreter that runs them first on `PATH` (`analysis/tests/conftest.py`): the robot scripts they start call `python3`, which must find PyYAML.
+- The digest tests of the learned column pairs are bit for bit on the OpenBLAS kernels of the reference machine and, on other kernels, compare the arrays with those of the reference machine (`analysis/tests/alarms/correlation/data/learned_pairs_reference.npz`) within 1e-5 of the largest value of each array.
+- The tests that run the executor of the launch set the guard of the local MLflow store to zero, as they already did for the guard of the campaign disk.
+- No module of the analysis or of the collector changes.
+
 ### The repository
 
 - `README.md` maps the research questions, the tables and the figures of the paper to the code and the commands; `REPRODUCE.md` maps every number, table and figure, with the Detected counts of the paper and the numbers written in its text.

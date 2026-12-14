@@ -187,7 +187,7 @@ def test_regression_of_the_topic_graph_variants(graph_data, sha):
 
 
 @pytest.mark.parametrize("machine", ["tiago", "simulation"])
-def test_regression_of_the_learned_pairs_variants(cubes, machine, sha):
+def test_regression_of_the_learned_pairs_variants(cubes, machine, same_as_reference):
     machine_of = {r: c["machine"] for r, c in cubes.items()}
     fold = {r: c["fold"] for r, c in cubes.items()}
     training = [r for r in sorted(machine_of) if fold[r] != 0]
@@ -201,4 +201,4 @@ def test_regression_of_the_learned_pairs_variants(cubes, machine, sha):
         for n, (s, M) in model.variant_scores(cubes[r], names).items():
             arrays[n] += [np.asarray(s, np.float64), np.asarray(M, np.float32)]
     for n in names:
-        assert sha(arrays[n]) == EXPECTED[f"{n}_{machine}"], n
+        same_as_reference(f"{n}_{machine}.variant", arrays[n], EXPECTED[f"{n}_{machine}"])
