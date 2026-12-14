@@ -1,0 +1,69 @@
+# The alarm methods of the Slow Drift and how they are judged, as fixed before the sealed boots were judged.
+# ros2_anomaly/alarms/betting.py carries the same values as constants; tests/alarms/drift checks that they agree.
+betting:                     # alarms/betting.py
+  kappas: [0.15, 0.25, 0.40, 0.50, 0.70, 0.80]
+  threshold_grid: {start: 1.0, stop: 1.0e+12, points: 277}   # geometric, for the calibrated thresholds
+  min_reference_windows: 32
+  min_other_boots: 2
+  save_every: 25
+  flow_seed: 20261126
+  flow_machine_seeds: {tiago: 80164162, tiago_pro: 1807013631, simulation: 785039888}
+  seeds: [0, 1, 2, 3]        # the seeds of the starting state, counted as repetitions
+  default_phases: 18
+  phases:                    # L, the constant of the detector from its sheet; DEFAULT_PHASES for every other model
+    time_to_exhaustion: 18
+    gradient_boosted_trees: 1
+    robust_zscore_machine_margin: 1
+    theil_sen_slope_cpu: 30
+    voting_ensemble: 1
+    name_free_masked_autoencoder_shared: 5
+procedures:                  # every model of the full table with a threshold on its window score, three ways
+  fixed_thresholds: {method: fixed_thresholds}                         # the thresholds of the launch, with the rule of the unit
+  betting: {method: betting, threshold_kind: theoretical, seeds: [0, 1, 2, 3]}
+  betting_calibrated: {method: betting, threshold_kind: calibrated, seeds: [0, 1, 2, 3]}
+not_judged_rule: G           # the units of the launch with rule G threshold a capital per node, not the window score
+admission:                   # when a unit takes the betting instead of the fixed thresholds
+  point: p1
+  lost_saturations: 0        # every saturation caught with the right node by the fixed thresholds at one false alarm per
+                             # hour must be caught with the right node in every seed of the same repetition
+  rates_within_nominal: {betting: true, betting_calibrated: false}    # realised false alarms <= nominal at the four
+                             # points on every judged machine (inside the folds: on the four training folds)
+  tolerance: 1.0e-12
+adopted:                     # the procedure of the shortlist, in every fold; every other unit keeps the fixed thresholds
+  time_to_exhaustion: betting
+shortlist:                   # the launch list: the six entries of the class fixed before the betting was one more alarm
+                             # rule, used for the held-out judgement of the extended opening (sealed_boots takes its entry
+                             # 13). reproduce/drift.py and tests/alarms/drift read it; the tables of the paper use paper_list.
+  - {number: 13, model: time_to_exhaustion, configuration: time_to_exhaustion, rule: K36, procedure: betting}
+  - {number: 14, model: gradient_boosted_trees, configuration: gradient_boosted_trees@all_three, rule: S, procedure: fixed_thresholds}
+  - {number: 15, model: robust_zscore_machine_margin, configuration: robust_zscore_machine_margin, rule: CU, procedure: fixed_thresholds}
+  - {number: 16, model: theil_sen_slope_cpu, configuration: theil_sen_slope_cpu, rule: CU, procedure: fixed_thresholds}
+  - {number: 17, model: voting_ensemble, configuration: voting_ensemble#3e0e94a5ac, rule: CU, procedure: fixed_thresholds}
+  - {number: 18, model: name_free_masked_autoencoder_shared, configuration: name_free_masked_autoencoder_shared#842644c458, rule: K23, procedure: fixed_thresholds}
+paper_list:                  # the list of the class in the tables of the paper (Tables V and VI), with the culprit rank
+                             # limit of culprit_rank.yaml and the betting as one more alarm rule, chosen by area on all the
+                             # development boots (reproduce/drift_betting.py, betting_among_rules). The betting is the one of
+                             # the time to exhaustion: theoretical threshold, L = 18 phases for every model, seeds 0 to 3.
+                             # Next to the launch list the Theil-Sen slope takes the betting and the entry without names is
+                             # the two-phase masked autoencoder. Table V prints the five entries with the largest area.
+                             # table_rule: the rule the tables print (Page: the cumulative sum). No code reads this block.
+  entries:
+    - {place: '1', model: time_to_exhaustion, configuration: time_to_exhaustion, rule: K36, procedure: betting, table_rule: betting}
+    - {place: '2', model: gradient_boosted_trees, configuration: gradient_boosted_trees@all_three, rule: S, procedure: fixed_thresholds, table_rule: 1/1}
+    - {place: '3', model: robust_zscore_machine_margin, configuration: robust_zscore_machine_margin, rule: CU, procedure: fixed_thresholds, table_rule: Page}
+    - {place: '4', model: theil_sen_slope_cpu, configuration: theil_sen_slope_cpu, rule: CU, procedure: betting, table_rule: betting}
+    - {place: '5', model: voting_ensemble, configuration: voting_ensemble#3e0e94a5ac, rule: CU, procedure: fixed_thresholds, table_rule: Page}
+    - {place: N, model: name_free_masked_autoencoder_two_phase, configuration: name_free_masked_autoencoder_two_phase#46555bdc3f@all_three, rule: K36, procedure: fixed_thresholds, table_rule: 3/6}
+  comparison:                # the rows of comparison of Table V
+    - {role: baseline, model: mahalanobis_node_plain, configuration: mahalanobis_node_plain, rule: S, procedure: fixed_thresholds, table_rule: 1/1}
+    - {role: control, model: positional_oracle, configuration: positional_oracle@all_three, rule: K23, procedure: fixed_thresholds, table_rule: 2/3}
+sealed_boots:                # how the adopted entry is judged on the sealed boots and on the division test
+  entry: 13
+  calibration: all_development   # the betting calibrated on the clean windows of every development recording, in the
+                                 # order of the runs, with the fixed thresholds next to it on the same windows
+  seeds: [0, 1, 2, 3]
+  side_procedure: fixed_thresholds
+lead:                        # evaluation/saturation_lead.py
+  minutes: [5, 10, 15]
+  chance_margin_s: 600.0
+  equal_false_alarms_base: fixed_thresholds

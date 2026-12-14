@@ -1,0 +1,8 @@
+# The culprit criterion of a catch, used by every judgement of the Step, the Broken Correlation and the Slow Drift.
+# A fault counts as caught with the right node when, at the row of the alarm, the pessimistic rank of the culprit
+# process is at most this limit: 1 plus the number of live nodes of other processes whose score is at least the best
+# live node of the culprit. With 1 the detector must put the culprit process first.
+# For the slow drift the limit applies where the detector ranks nodes; where it does not, or for a shadow fault, the
+# answer of the shared attributor of the saturations counts.
+# The judgements of the launch carry the column right_process_k<limit> for the limits they were written with.
+culprit_rank_limit: 1

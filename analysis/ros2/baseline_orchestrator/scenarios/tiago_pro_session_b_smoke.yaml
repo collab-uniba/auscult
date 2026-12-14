@@ -1,0 +1,124 @@
+# Smoke test of session B: 2 minutes, same interfaces as the long version.
+# It serves only to check that orchestrator v2 really moves head and gripper.
+#
+# SAFETY: no command to the base, no command to the arms.
+# Joints and limits verified on the TIAGo Pro (URDF):
+#   head_1_joint              [-1.309,  1.309]   vel 3.0
+#   head_2_joint              [-1.0472, 0.34907] vel 3.0
+#   torso_lift_joint          [-0.001,  0.35]    vel 0.035  <- SLOW
+#   gripper_left_finger_joint [-0.001,  0.07]    vel 2.0
+#   gripper_right_finger_joint[-0.001,  0.07]    vel 2.0
+
+name: tiago_pro_session_b_smoke
+description: >
+  Smoke test 2 minuti. Sei fasi corte che coprono le stesse modalita' della
+  sessione B lunga: idle, scansione testa, gripper, testa+gripper, torso.
+loop: false
+
+phases:
+
+  - name: "S0_idle"
+    duration_seconds: 20
+    description: "Riferimento fermo. Nessun comando."
+
+  - name: "S1_head_scan"
+    duration_seconds: 20
+    description: "Testa: pan sinistra/destra, ampiezza ridotta."
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  - name: "S2_gripper_cycle"
+    duration_seconds: 20
+    description: "Gripper sinistro apre e chiude. Testa ferma al centro."
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 2, nanosec: 0}
+    periodic_publishes:
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.065]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.005]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  - name: "S3_head_and_gripper"
+    duration_seconds: 20
+    description: "Testa e gripper insieme: carico piu' alto su due controller."
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 3.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.3, -0.2]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.3, 0.2]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /gripper_right_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [gripper_right_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  - name: "S4_torso_slow"
+    duration_seconds: 20
+    description: >
+      Torso su e giu'. ATTENZIONE: velocita' massima 0.035 m/s, quindi 0.15 m
+      richiedono almeno 4.3 s. time_from_start e' tarato di conseguenza.
+    periodic_publishes:
+      - topic: /torso_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 10.0
+        fields:
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.20]
+                time_from_start: {sec: 8, nanosec: 0}
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.05]
+                time_from_start: {sec: 8, nanosec: 0}
+
+  - name: "S5_idle_return"
+    duration_seconds: 20
+    description: "Ritorno a fermo. Il regime idle si ripete: serve a L3."
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 2, nanosec: 0}

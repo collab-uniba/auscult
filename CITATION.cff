@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper and the data deposit, and this repository at the tag of the version you used."
+type: software
+title: "Auscult: runtime monitoring of gray failures in ROS 2-based robotic systems"
+abstract: "The collector of Auscult, which records one row per node of a running ROS 2 system every ten seconds from the LTTng tracepoints of ROS 2 and the counters of the operating system, and the detectors, alarm methods and evaluation that compute every number of the paper from the published data."
+authors:
+  - family-names: "De Carolis"
+    given-names: "Michele"
+    affiliation: "University of Bari Aldo Moro"
+  - family-names: "Lanubile"
+    given-names: "Filippo"
+    affiliation: "University of Bari Aldo Moro"
+version: "1.0.0"
+date-released: "2026-12-14"
+license: MIT
+repository-code: "https://github.com/collab-uniba/auscult"
+keywords:
+  - ROS 2
+  - runtime monitoring
+  - gray failure
+  - failure detection
+  - fault localization
+  - failure prediction
+  - tracing
+preferred-citation:
+  type: article
+  title: "Runtime Monitoring of Gray Failures in ROS 2-Based Robotic Systems"
+  authors:
+    - family-names: "De Carolis"
+      given-names: "Michele"
+    - family-names: "Lanubile"
+      given-names: "Filippo"
+  journal: "VENUE_PLACEHOLDER"
+  status: submitted
+  year: 2026
+references:
+  - type: data
+    title: "Auscult: per-node runtime telemetry of ROS 2 service robots with injected software faults"
+    doi: "10.5281/zenodo.25203650"
+    version: "2.0.0"
+    license: CC-BY-4.0
+    authors:
+      - family-names: "De Carolis"
+        given-names: "Michele"
+      - family-names: "Lanubile"
+        given-names: "Filippo"

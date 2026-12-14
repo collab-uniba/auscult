@@ -1,0 +1,16 @@
+# Auscult: the components keep their own .gitignore (collector/.gitignore, analysis/.gitignore)
+
+# The documentation site built by mkdocs build
+/site/
+
+# Python and editors, at the root
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

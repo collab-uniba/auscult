@@ -1,0 +1,49 @@
+{
+ "2026-01-01_block900__01_freeze_stack_node": {
+  "run_type": "freeze_stack_node",
+  "outside_the_graph": false,
+  "target": "/move_group",
+  "stack_node": true,
+  "names": [
+   "/move_group"
+  ],
+  "process": [
+   "/move_group",
+   "/move_group_private_1",
+   "/tf_listener_1"
+  ],
+  "present": true,
+  "n_telemetry_nodes": 4,
+  "first_window": 3,
+  "last_window": 12
+ },
+ "2026-01-01_block900__02_corr_broken_link": {
+  "run_type": "corr_broken_link",
+  "outside_the_graph": false,
+  "target": "/probe_a",
+  "stack_node": false,
+  "names": [
+   "/probe_a",
+   "/probe_a_1",
+   "/probe_a_two"
+  ],
+  "process": [
+   "/other",
+   "/probe_a",
+   "/probe_a_1",
+   "/probe_a_two"
+  ],
+  "present": false,
+  "n_telemetry_nodes": 4,
+  "first_window": 0,
+  "last_window": 9
+ },
+ "2026-01-01_block900__03_saturate_cpu_shadow": {
+  "run_type": "saturate_cpu_shadow",
+  "outside_the_graph": true
+ },
+ "2026-01-01_block900__04_cpu_creep": {
+  "run_type": "cpu_creep",
+  "error": "telemetry not in the cache"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "resamples": 200,
+ "seed": 20261124,
+ "boots_per_machine": {
+  "tiago": 4,
+  "tiago_pro": 4,
+  "simulation": 4
+ },
+ "dropped_step": 0,
+ "step|worst|area|prob_first_stays_first": 0.645,
+ "step|worst|area|prob_same_order": 0.355,
+ "step|mean|auf1_at_k_corrected|prob_first_stays_first": 1.0,
+ "step|mean|auf1_at_k_corrected|prob_same_order": 0.81,
+ "step|harmonic|area|prob_first_stays_first": 0.85,
+ "step|harmonic|area|prob_same_order": 0.34,
+ "dropped_broken_correlation": 0,
+ "broken_correlation|worst|area|prob_first_stays_first": 0.69,
+ "broken_correlation|worst|area|prob_same_order": 0.11,
+ "broken_correlation|mean|auf1_at_k_corrected|prob_first_stays_first": 0.565,
+ "broken_correlation|mean|auf1_at_k_corrected|prob_same_order": 0.16,
+ "broken_correlation|harmonic|area|prob_first_stays_first": 0.595,
+ "broken_correlation|harmonic|area|prob_same_order": 0.125,
+ "dropped_slow_drift": 0,
+ "slow_drift|worst|area|prob_first_stays_first": 0.73,
+ "slow_drift|worst|area|prob_same_order": 0.09,
+ "slow_drift|mean|auf1_at_k_corrected|prob_first_stays_first": 0.575,
+ "slow_drift|mean|auf1_at_k_corrected|prob_same_order": 0.06,
+ "slow_drift|harmonic|area|prob_first_stays_first": 0.71,
+ "slow_drift|harmonic|area|prob_same_order": 0.09
+}

@@ -1,0 +1,398 @@
+# Combined baseline scenario: LIFECYCLE + MOVEMENT, with tracing priming.
+#
+# IMPORTANT - Read this if you've never used this scenario before.
+#
+# When ros2_tracing starts tracking callbacks via LTTng, it needs to see
+# the tracepoint rcl_subscription_init / rclcpp_callback_register emitted
+# at the moment each callback is registered with the executor. If a
+# callback was registered BEFORE the collector started tracing, that
+# registration event is lost, and the collector sees callback_start/end
+# events it cannot attribute to any known node. The result: the node
+# appears in the aggregated CSV with cb_count = 0 for the entire session,
+# even though it is alive and processing callbacks normally.
+#
+# The fix is simple: make each callback re-register itself while the
+# collector is already tracing. For ros2_control controllers, a fresh
+# deactivate + activate cycle does exactly this. That is the job of
+# PHASE_000 below: it deactivates every controller and then reactivates
+# them, forcing a re-registration of all their callback handles within
+# the traced interval.
+#
+# DO NOT SKIP PHASE_000 unless you know what you are doing. Without it,
+# most of the controllers will show up as silent in the trace.
+#
+# -----------------------------------------------------------------------
+# Expected launch order:
+#   1. Gazebo simulation (controllers end up in 'active' state)
+#   2. the collector (ros2_collector) (starts the LTTng session)
+#   3. This scenario via baseline_orchestrator (runs 60 minutes)
+#   4. Ctrl+C on the collector when the scenario finishes.
+# -----------------------------------------------------------------------
+#
+# Total duration: ~61 minutes (1 minute priming + 60 minutes of content).
+
+name: tiago_pro_lifecycle_plus_movement_primed
+description: >
+  Combined baseline with tracing priming. Starts with a deactivate +
+  activate cycle on all controllers to force their callback handles to
+  re-register within the LTTng trace window. Then runs 30 minutes of
+  lifecycle stress (no motion) followed by 30 minutes of movement stress
+  (motion with all controllers active).
+loop: false
+
+phases:
+
+  # ====================================================================
+  # PHASE_000: TRACING PRIMING - deactivate then reactivate every
+  # controller so that their callback registrations happen while the
+  # collector is already tracing. This is not a stress phase; its
+  # single purpose is to make the trace complete.
+  # ====================================================================
+
+  - name: "PHASE_000a_deactivate_all"
+    duration_seconds: 10
+    description: >
+      [PRIMING 1/2] Deactivate every main controller. The 10-second sleep
+      lets the state change propagate and gives the LTTng relay time to
+      flush pending events. No movement; no side effects beyond the
+      controller state.
+    controller_switches:
+      - deactivate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  - name: "PHASE_000b_reactivate_all"
+    duration_seconds: 30
+    description: >
+      [PRIMING 2/2] Reactivate every main controller. At this point the
+      collector is already tracing, so the callback_register tracepoints
+      fired by this reactivation are captured. Every controller's
+      callbacks will now be attributable in the aggregated CSV. The
+      30-second sleep gives the system time to settle.
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  # ====================================================================
+  # PART 1: LIFECYCLE STRESS (30 minutes, 10 phases, no movement)
+  # ====================================================================
+
+  - name: "P1_0_all_active_idle"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 0/9] All 7 main controllers active, robot idle.
+      Canonical baseline state that bootstraps the L1 reference buffer.
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  - name: "P1_1_both_grippers_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 1/9] Deactivate BOTH grippers. Captures the
+      "no gripper traffic" state: cb_count and pub_count drop to 0
+      for both gripper series.
+    controller_switches:
+      - deactivate:
+          - gripper_left_controller
+          - gripper_right_controller
+
+  - name: "P1_2_only_gripper_left_on"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 2/9] Reactivate gripper_left only. gripper_right
+      stays inactive. Captures the asymmetric one-gripper-on state.
+    controller_switches:
+      - activate: [gripper_left_controller]
+
+  - name: "P1_3_only_gripper_right_on"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 3/9] Swap: gripper_right on, gripper_left off.
+      Mirrors phase 2 on the opposite side.
+    controller_switches:
+      - activate: [gripper_right_controller]
+        deactivate: [gripper_left_controller]
+
+  - name: "P1_4_joint_state_broadcaster_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 4/9] Deactivate joint_state_broadcaster. Most
+      impactful toggle for L1: cb_count on that series goes from
+      ~17000 to 0. Re-enable gripper_left for symmetry.
+    controller_switches:
+      - activate: [gripper_left_controller]
+        deactivate: [joint_state_broadcaster]
+
+  - name: "P1_5_arm_left_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 5/9] Reactivate joint_state_broadcaster,
+      deactivate arm_left_controller.
+    controller_switches:
+      - activate: [joint_state_broadcaster]
+        deactivate: [arm_left_controller]
+
+  - name: "P1_6_arm_right_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 6/9] Swap: arm_right off, arm_left back on.
+    controller_switches:
+      - activate: [arm_left_controller]
+        deactivate: [arm_right_controller]
+
+  - name: "P1_7_gravity_comp_on"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 7/9] Switch arms to gravity compensation mode.
+      Deactivates both arm controllers, activates their gravity
+      compensation counterparts.
+    controller_switches:
+      - activate:
+          - arm_right_controller
+          - arm_left_gravity_compensation_controller
+          - arm_right_gravity_compensation_controller
+        deactivate:
+          - arm_left_controller
+          - arm_right_controller
+        strictness: BEST_EFFORT
+
+  - name: "P1_8_head_torso_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 8/9] Deactivate head_controller and
+      torso_controller. Restore arms to standard joint trajectory mode.
+    controller_switches:
+      - activate:
+          - arm_left_controller
+          - arm_right_controller
+        deactivate:
+          - head_controller
+          - torso_controller
+          - arm_left_gravity_compensation_controller
+          - arm_right_gravity_compensation_controller
+
+  - name: "P1_9_transition_to_part2"
+    duration_seconds: 120
+    description: >
+      [PART 1 | Phase 9/9] Transition phase: reactivate all main
+      controllers so PART 2 starts from a clean fully-active state.
+      Short duration (2 min) since this is just a state reset.
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  # ====================================================================
+  # PART 2: MOVEMENT STRESS (30 minutes, 8 phases, robot moves)
+  # ====================================================================
+
+  - name: "P2_0_warmup_idle"
+    duration_seconds: 120
+    description: >
+      [PART 2 | Phase 0/7] Warmup idle with all controllers active.
+      Short idle phase to separate the lifecycle transitions from the
+      movement phases in the trace timeline.
+
+  - name: "P2_1_head_scan"
+    duration_seconds: 240
+    description: >
+      [PART 2 | Phase 1/7] Head oscillates left-right-up-down every
+      5 seconds. Captures head_controller under continuous callback load.
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.0, -0.3]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.0, 0.3]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  - name: "P2_2_torso_updown"
+    duration_seconds: 240
+    description: >
+      [PART 2 | Phase 2/7] Torso slowly raises and lowers every 6
+      seconds. Captures torso_controller under trajectory load.
+    periodic_publishes:
+      - topic: /torso_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.15]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.30]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: "P2_3_arm_left_wave"
+    duration_seconds: 240
+    description: >
+      [PART 2 | Phase 3/7] Left arm cycles through two safe poses.
+      Captures arm_left_controller under trajectory execution load.
+    periodic_publishes:
+      - topic: /arm_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [0.2, 0.2, -1.5, 1.5, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [-0.2, 0.5, -1.0, 1.8, 0.2, 0.3, 0.1]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: "P2_4_arm_right_wave"
+    duration_seconds: 240
+    description: >
+      [PART 2 | Phase 4/7] Right arm cycles through two safe poses.
+      Mirror of phase 3 on the right side.
+    periodic_publishes:
+      - topic: /arm_right_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [0.2, 0.2, 1.5, 1.5, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [-0.2, 0.5, 1.0, 1.8, 0.2, 0.3, 0.1]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: "P2_5_both_arms_and_head"
+    duration_seconds: 300
+    description: >
+      [PART 2 | Phase 5/7] Both arms + head moving simultaneously.
+      Captures the multi-controller concurrent load pattern.
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 3.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.2, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.2, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /arm_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [0.1, 0.3, -1.4, 1.6, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [-0.1, 0.4, -1.2, 1.7, 0.1, 0.1, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /arm_right_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [0.1, 0.3, 1.4, 1.6, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [-0.1, 0.4, 1.2, 1.7, 0.1, 0.1, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  - name: "P2_6_base_rotation"
+    duration_seconds: 180
+    description: >
+      [PART 2 | Phase 6/7] Base rotates slowly in place. SAFETY: only
+      safe if the robot is in a clear open area. If unsure, remove this
+      phase from the YAML before running.
+    periodic_publishes:
+      - topic: /mobile_base_controller/cmd_vel_unstamped
+        message_type: geometry_msgs.msg.Twist
+        period_seconds: 0.1
+        fields:
+          linear: {x: 0.0, y: 0.0, z: 0.0}
+          angular: {x: 0.0, y: 0.0, z: 0.2}
+
+  - name: "P2_7_cooldown"
+    duration_seconds: 180
+    description: >
+      [PART 2 | Phase 7/7] Cooldown: stop all motion, settle before
+      recording ends. Sends a zero Twist to ensure the base is stopped.
+    one_shot_publishes:
+      - topic: /mobile_base_controller/cmd_vel_unstamped
+        message_type: geometry_msgs.msg.Twist
+        fields:
+          linear: {x: 0.0, y: 0.0, z: 0.0}
+          angular: {x: 0.0, y: 0.0, z: 0.0}

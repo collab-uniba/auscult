@@ -1,0 +1,276 @@
+# ROS 2 Runtime Collector: configuration
+# These are the settings of every recorded session of the dataset. Copy this file to change them; command-line arguments override the values in this file.
+# Some keys are Italian words (`onesta`, `motivo`, `cpu_freq_fonte`, `psutil_tutti_i_tracciati`, `psutil_extra_cgroup_solo_strumentati`, and those of the discovery and observer examples): they are part of output schema 2, copied into session_info.json, and stay as they are.
+# The robot scripts in analysis/robot/ of this repository read some lines of this file as text (capture_mode, the `onesta` section, window_seconds and the other values in the provenance): keep one key per line, at the same indentation.
+
+
+# LTTng session name (must be unique on the system)
+session_name: ros2_monitoring
+
+# What to save: "raw", "aggregated", or "both"
+save_mode: aggregated
+
+# Where the trace events are analysed.
+#
+#   live   babeltrace reads the stream while the session runs, and at the end the CSV is already complete. It is single-threaded by construction (one iterator plus the GIL): about 23,000 events per second.
+#
+#   disk   LTTng writes raw CTF to disk and nothing analyses it during the session: on the robot only lttng-consumerd runs, in C, one thread per core. The cb_*, pub_count and take_* columns stay empty until you run python3 -m ros2_collector.postprocess <session>, which fills them using all the cores.
+#
+# Why disk: a TIAGo Pro with 180 nodes produces about 38,000 events per second, so in live mode the consumer falls behind by 4 windows per minute and never recovers; on a 130-minute session the backlog would reach about 1.5 hours. In disk mode 296 million events are decoded in about 10 minutes on 24 cores instead of 3.5 hours on one, and the decoding can be repeated without the robot, for example to change window_seconds.
+#
+# Cost: disk space during the collection, about 2 MB/s at these rates, that is about 15 GB for a 130-minute session. Check df before starting.
+capture_mode: disk
+
+# Who decodes the trace in live mode (it has no effect when capture_mode is disk).
+#   python  the TraceConsumer: 40,411 events per second
+#   native  the C++ aggregator in native/, experimental: 1,379,720 events per second on the same recorded trace, 34 times as many, with the same numbers in output. It does not handle ros2:rmw_take, so the take columns stay empty.
+#
+# The LTTng channel runs in --overwrite: a decoder that cannot keep up does not produce delay, it produces silent LOSS. A simulation container can emit about 58,000 events per second, above what the Python path decodes.
+#
+# On a robot use capture_mode disk: the collection must not compete for the CPU with what it measures, and in disk mode only lttng-consumerd runs, which writes bytes without interpreting them.
+#
+# Before using the native path:
+#   cmake -S native -B native/build && cmake --build native/build
+trace_backend: python
+trace_agg_path: ""
+
+# Base directory for output sessions
+output_dir: ./traces
+
+# Aggregation window duration (seconds). Every recorded session of the dataset used 10.
+window_seconds: 10
+
+# Margin, in TRACE time, past a window's end before it is written: the window is closed once the watermark (highest event timestamp seen) reaches window_end + this. The wall clock plays no part: babeltrace delivers live events well behind real time at high event rates, and a wall-clock deadline would close windows before their events arrive (54.65% of the events of one long live session).
+# A window is sealed once written, so too small a value DROPS events: watch late_events_after_flush in the collector log and in session_info.json.
+grace_period_seconds: 30
+
+# Wall-clock seconds without the watermark advancing before the flusher gives up and writes what is pending. It keeps a dead relay from pinning windows in memory forever. Keep it well above any normal delivery gap.
+stream_stall_seconds: 120
+
+# Seconds granted, at the end of a run, for the consumer to read what is still buffered after tracing has stopped. It lags the live stream by minutes at high event rates, and that lag IS the tail of the session: with a 15 s timeout a long session loses its last 62 windows. Keep it above the largest windows_pending seen in the heartbeat. On a TIAGo Pro with 180 nodes the steady lag is 35 windows, 350 s, about 8 million events to drain.
+drain_timeout_seconds: 900
+
+# CSV file rotation interval (minutes). 0 = no rotation.
+rolling_minutes: 0
+
+# Node filtering: "all" or "whitelist" (the list below is used only with "whitelist")
+node_filter: all
+node_whitelist:
+  - /nav2_controller
+  - /amcl
+  - /slam_toolbox
+  - /bt_navigator
+
+
+# ============================================================
+# Discovery: hosted nodes (components without a process of their own)
+# ============================================================
+# A component node lives inside another process, so the discovery via /proc cannot find it by name (in simulation about 20 nodes out of 37), and without this section the collector warns "Could not find PID for node X" for every such node at every cycle (about 20 s).
+#
+# Section ABSENT (or commented out, as below): one warning per node at every cycle. Section PRESENT, even empty (discovery: {}):
+#   - the "Could not find PID" warning comes out ONCE per node, then silence;
+#   - every `riepilogo_ogni_cicli` cycles one INFO line with the count of the nodes still without explanation;
+#   - at the end, in the log and in session_info.json (block `attribuzione_pid`), the count: own PID / hosted and attributed / hosted and unattributable / without explanation (only the last ones deserve the final warning).
+#
+# `ospiti`: map "host process -> fnmatch patterns of the hosted nodes".
+# A node without a PID that matches a pattern inherits the PID of the host with match_kind "ospitato:<process>": the CSV row comes out with `sys=psutil_condiviso` and node_pid_map.json documents the link.
+# The exact match ALWAYS wins over the hosted one; if the host has no PID the node stays without one: no invented attribution.
+#
+# The list is CONFIG declared PER ENVIRONMENT, never a heuristic in the code: a node can look hosted by a wrapper and be instead a dead channel (/gripper_right_controller on a TIAGo Pro). Before declaring a host, check it with ps or pgrep in the real environment.
+#
+# Example for a simulation of the TIAGo Pro (check the names with ps first):
+# discovery:
+#   ospiti:
+#     "/controller_manager":
+#       - "/head_controller"
+#       - "/torso_controller"
+#       - "/arm_*_controller"
+#       - "/gripper_*_controller"
+#       - "/joint_state_broadcaster"
+#       - "/*_gravity_compensation_controller"
+#     "/move_group":
+#       - "/move_group_private_*"
+#       - "/moveit_simple_controller_manager"
+#
+#   # Nodes of a class declared NOT attributable: ephemeral helpers whose process cannot be identified from the name alone (the transform listeners live in the process that created them). Marked once and never logged again. They stay without a PID.
+#   ospitati_ignoti:
+#     - "/transform_listener_impl_*"
+#     - "/_ros2cli_*"
+#     - "/relay_field_*"
+#     - "/aux_node"
+#
+#   # Every how many discovery cycles the summary line of the nodes still without explanation comes out (30 cycles * about 20 s = about 10 minutes).
+#   riepilogo_ogni_cicli: 30
+
+
+# ============================================================
+# LTTng trace: on or off
+# ============================================================
+# With enabled: false (or with the command-line option --no-trace) the collector creates NO lttng session, does not start the consumer and does not write ctf/: only the system columns (psutil) remain, and the trace columns (cb_*, pub_count, take_*) come out unmeasured on every row (empty in schema 2, `cb=assente` in attribution_source). Same 43 columns, same schema, same files: only what is measured changes.
+#
+# What it is for: the measurement of the instrument's cost (trace on against off on the same load). Stopping lttng-sessiond is not enough, because the lttng command restarts it by itself: with this switch lttng is not called at all. session_info.json declares trace_enabled: false and the reason; the postprocess on such a session says there is no trace and exits 0 without touching the CSVs.
+#
+# Default: on. For a recording it is the instrument and stays on.
+trace:
+  enabled: true
+  # Free-text reason, copied into session_info.json when enabled is false.
+  motivo: ""
+
+
+# ============================================================
+# LTTng tracepoints
+# ============================================================
+# The UST tracepoints inserted by tracetools into rclcpp, rcl and rmw that the collector enables and processes. These twelve are those of every recorded session:
+#   ros2:callback_start, ros2:callback_end            a callback starts and ends (duration)
+#   ros2:rcl_publish                                  a message is published; carries publisher_handle, so it is attributed to the owning node
+#   ros2:rmw_take                                     a message is taken from the middleware; carries the sender's timestamp (take delay)
+#   ros2:rcl_node_init                                a node is created (node name to PID)
+#   ros2:rcl_subscription_init, ros2:rclcpp_subscription_init, ros2:rclcpp_subscription_callback_added
+#                                                     a subscription is created and linked to its node and callback
+#   ros2:rcl_publisher_init                           a publisher is created (topic and node)
+#   ros2:rcl_timer_init, ros2:rclcpp_timer_link_node, ros2:rclcpp_timer_callback_added
+#                                                     a timer is created and linked to its node and callback
+# The creation events reach the trace only for nodes created after tracing starts: on a robot that is what the creation session is for (postprocess --ponte).
+#
+# The collector also handles ros2:rclcpp_publish (used only when rcl_publish is absent: some tracetools builds omit publisher_handle from it), ros2:rcl_service_init and ros2:rclcpp_service_callback_added. Any other tracepoint added here is recorded, and kept in raw_events.csv when save_mode includes raw, but not aggregated.
+#
+# Volume, from a paired test of three 60 s arms on the same simulation: the eleven tracepoints without rmw_take write 27.8 MB per minute, with rmw_take 45.9 MB per minute (1.65 times), and with every candidate tracepoint enabled 148 MB per minute (5.3 times). The CPU of the ROS processes could not be told apart between the three arms: the constraint is the volume on disk. rclcpp_executor_get_next_ready has an empty payload and cannot be attributed to a node, rclcpp_executor_wait_for_work carries only the timeout, and rclcpp_executor_execute duplicates callback_start.
+tracepoints:
+  - ros2:callback_start
+  - ros2:callback_end
+  - ros2:rcl_publish
+  - ros2:rcl_node_init
+  - ros2:rcl_subscription_init
+  - ros2:rclcpp_subscription_init
+  - ros2:rclcpp_subscription_callback_added
+  - ros2:rcl_publisher_init
+  - ros2:rcl_timer_init
+  - ros2:rclcpp_timer_link_node
+  - ros2:rclcpp_timer_callback_added
+  - ros2:rmw_take
+
+
+# ============================================================
+# Output schema 2 (the `onesta` section)
+# ============================================================
+# In schema 1 an unmeasured cell is written as zero, so a Python node without tracepoints, a callback channel that never worked and process metrics copied onto every node name of a process all look like measurements. With enabled: true the collector writes schema 2:
+#   - the unmeasured fields come out EMPTY (NA), zero only if measured zero;
+#   - every row declares the provenance of its two groups of metrics in the attribution_source column, format "cb=<source>|sys=<source>" (sources: `lttng_ust`, `psutil_diretto`, `psutil_condiviso`, `assente`, and the suffixes `_sottostringa`, `_tracciato` and `_ponte`, explained in docs/DOCUMENTATION.md);
+#   - the generation column ticks when the nodes are reborn with new PIDs (restart of the stack) without splitting the session;
+#   - at the end of the session node_pid_map.json (name -> pid with time validity) and tombstones.json (the nodes that disappeared, also updated at every death) are written.
+#
+# With enabled: false the schema is version 1 (41 columns, zeros where nothing was measured). session_info.json declares schema_version in both cases.
+#
+# All the timestamps of the JSON sidecars carry the declaration of their clock: the clock of the machine running the collector, which on a robot can differ from that of the analysis machine.
+#
+# Cost at recording time: light bookkeeping (sets and counters updated on rare events) plus the graph snapshot at startup, about graph_wait_seconds + 1 second once.
+onesta:
+  enabled: true
+
+  # Snapshot of the ROS graph at startup (graph.json next to the other session files): get_topic_names_and_types + get_publishers_info_by_topic via rclpy. The *_init tracepoints fire when the nodes are built, before tracing starts, so the graph is in no trace: this is the only source. Attempted even with enabled: false. If rclpy is missing the collector declares it in the log and goes on.
+  graph_snapshot: true
+
+  # Seconds granted to DDS discovery before reading the graph.
+  graph_wait_seconds: 2.0
+
+  # Minimum seconds between two ticks of the generation counter: a restart of the stack brings back dozens of nodes in a few seconds and must count as ONE restart, not as one tick per node.
+  generation_gap_seconds: 60
+
+  # ── Publication observer, experimental, off ──
+  # A node (collector_osservatore_pub) that subscribes RAW (bytes never deserialised), with best effort volatile QoS and a short queue, to the topics of the target nodes and counts the messages per window aligned to the grid of the collector: pub_count from the wire for Python nodes that emit no tracepoints. During recording it only counts and writes osservatore.jsonl in the session folder; the postprocess fills pub_count only for the nodes with an absent trace channel and only with a unique attribution from the graph (a single publisher on the topic), declared `pub=osservato`. The trace always wins. No recorded session of the dataset used it.
+  # osservatore:
+  #   enabled: false
+  #   # Targets: fnmatch patterns on the names of the publisher nodes, for example the Python nodes of a TIAGo Pro:
+  #   nodi_bersaglio:
+  #     - /joystick_relay
+  #     - /kb/knowledge_core
+  #     - /ethercat_diagnostics_checker_node
+  #     - /module_manager_node
+  #     - /low_battery_shutdown/battery_monitor
+  #     - /volume
+  #     - /audio_in/respeaker
+  #   # Exclusions: patterns on topic or publisher names (e.g. high-rate audio topics).
+  #   esclusioni: []
+  #   # Cap on the number of observed topics: beyond it, drop and declare.
+  #   max_topics: 40
+  #   # Cap on the rate per topic: beyond max_rate_hz * window_seconds messages in a window the subscription is dropped and declared in the jsonl, instead of saturating the CPU.
+  #   max_rate_hz: 50
+  #   # QoS queue (keep last, best effort, volatile).
+  #   qos_depth: 5
+  #   # Wait for DDS discovery before reading the graph.
+  #   attesa_grafo_s: 2.0
+
+
+# ============================================================
+# System metrics collection
+# ============================================================
+system_metrics:
+  enabled: true
+  sample_interval_ms: 1000
+
+  # Per-process metrics. Each PID is sampled once per cycle, and the result is copied to every node of that process.
+  #   cpu_percent      CPU usage (delta-based, 100% = 1 logical CPU)
+  #   rss_mb           Resident Set Size in MB
+  #   vms_mb           Virtual Memory Size in MB
+  #   num_threads      Number of threads in the process
+  #   io_counters      Disk I/O read and write rates (KB/s, from /proc/pid/io)
+  #   ctx_switches     Voluntary and involuntary context switches per second
+  #   page_faults      Major and minor page faults per second, from /proc/pid/stat (columns majflt_al_s and minflt_al_s); without this line the two columns come out empty on every row, because this list overrides the packaged default
+  per_pid:
+    - cpu_percent
+    - rss_mb
+    - vms_mb
+    - num_threads
+    - io_counters
+    - ctx_switches
+    - page_faults
+
+  # Machine metrics (the same for all nodes of a window).
+  #   cpu_percent_total    Total CPU% across all cores
+  #   ram_used_percent     RAM usage percentage
+  #   ram_available_mb     Available RAM in MB (free + reclaimable cache)
+  #   load_average         1-min and 5-min load averages
+  #   cpu_freq_ghz         CPU frequency in GHz, from the source below; without this line the column is not read
+  global:
+    - cpu_percent_total
+    - ram_used_percent
+    - ram_available_mb
+    - load_average
+    - cpu_freq_ghz
+
+  # Where to read cpu_freq_ghz from:
+  #   auto     /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq (median of the cores, kHz -> GHz); if that folder is missing, psutil.cpu_freq(), the mean over the cores
+  #   sysfs | cpuinfo | psutil   forces that single source
+  # The source used is written in the startup log, with the three readings side by side ("cpu_freq at startup: sysfs=... cpuinfo=... psutil=..."), and in session_info.json. On a machine whose sysfs has no cpufreq, psutil can return a constant (on the TIAGo Pro 1.891-1.900 GHz, the base frequency): look at the three readings and choose the source that moves.
+  cpu_freq_fonte: auto
+
+  # psutil on ALL the traced processes.
+  # A process hosting nodes whose names differ from its executable (ros2_control_node with 37 nodes on a TIAGo Pro) is not found by the discovery by name, so its nodes would have a trace and no system metrics. With true, at every discovery cycle (20 s) the collector lists the applications registered with lttng-sessiond ('lttng list -u', lines "PID: N - Name: ...": exactly the processes that can emit trace events) and, if psutil_extra_cgroup is set, the PIDs of that cgroup.procs. Every live PID that no node name covers enters node_pid_map as "unknown_<pid>", the same name the trace gives to the events of that process: the psutil columns and the trace columns end up in the same row (`sys=psutil_diretto_tracciato`, match "lttng_list" or "cgroup" in node_pid_map.json). The postprocess with --ponte then copies those values onto every node of the creation session with that PID (`sys=psutil_condiviso_ponte`, or `psutil_diretto_ponte` if the PID hosts a single node) and removes the placeholder row. When a real name arrives on the same PID the placeholder retires by itself.
+  #
+  # false = only the PIDs matched by name.
+  psutil_tutti_i_tracciati: true
+
+  # Second source of PIDs, a cgroup.procs file with the processes of the stack, for example on the TIAGo Pro:
+  #   psutil_extra_cgroup: /sys/fs/cgroup/system.slice/pal_startup.service/cgroup.procs
+  # Empty = off, the value of every recorded session. It is the source that stays alive even with --no-trace (where lttng is not called at all), so it is the one that makes the two arms of the instrument-cost measurement pairable: same processes sampled with and without the trace.
+  psutil_extra_cgroup: ""
+
+  # Of the cgroup only the processes with liblttng-ust mapped in /proc/<pid>/maps (read once per pid) are kept, by default: they are those that can emit tracepoints, the same set as 'lttng list -u', but without calling lttng. A cgroup of the stack also contains shells and supervisors that are not nodes: with false they would all enter, each one a psutil-only "unknown_<pid>" row per window.
+  psutil_extra_cgroup_solo_strumentati: true
+
+  # GPU metrics (requires: pip install nvidia-ml-py; NVIDIA GPUs only): gpu_util_pct, gpu_mem_used_mb, gpu_mem_total_mb, gpu_temp_c.
+  # With true and no GPU reader, the four columns exist and are empty in schema 2 (0 in schema 1). Every recorded session used true, on machines without a GPU reader, so the four columns are empty in the whole dataset.
+  gpu_metrics: true
+
+
+# ============================================================
+# LTTng ring buffer
+# ============================================================
+# The ring buffer sits in shared memory; each traced process writes its events into it.
+# subbuf_size * num_subbuf = total buffer per CPU: 4 MB * 8 = 32 MB per CPU, for sustained rates above 8,000 events per second over long runs (with 1 MB per CPU in --overwrite mode the buffer silently overwrites events, and after about 98 minutes all delivery stalled). /dev/shm must hold subbuf_size * num_subbuf * cores (1 GB on 32 cores; 64 MB is the Docker default).
+# live_timer_us controls how often the relay flushes buffered data in live mode (100 ms).
+lttng:
+  relay_port: 5344
+  subbuf_size_bytes: 4194304
+  num_subbuf: 8
+  live_timer_us: 100000

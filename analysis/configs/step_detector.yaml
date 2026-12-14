@@ -1,0 +1,222 @@
+# Default configuration for the Step detector (ros2_anomaly.detectors.step).
+#
+# Copy this file and adapt it. All sections are optional: missing keys
+# fall back to the built-in defaults defined in ros2_anomaly/detectors/step/config.py.
+#
+# Only the metrics listed in the ``metrics`` section are analysed by the Step detector.
+# Any other column in the collector CSV is silently ignored.
+
+detector:
+  # Number of initial windows during which the detector silently populates
+  # the reference buffer without flagging. Only relevant on cold start;
+  # on warm start (baseline persistence), this is effectively skipped.
+  k_warmup_windows: 5
+
+  # Minimum number of samples a series must accumulate before the detector
+  # starts comparing new samples against the threshold. Protects against
+  # unstable statistics on low-frequency series.
+  #
+  # IMPORTANT: with the collector's aggregated CSV (one sample per
+  # (node, metric) per window), each window contributes 1 sample per
+  # series. Setting this to 20 means roughly 20 windows (~10 minutes with
+  # W=30s) before detection becomes active for each series. For raw-event
+  # input where hundreds of samples per window are expected, raise this
+  # to 200+.
+  #
+  # Phase 2 sweep v2 (2026-05-04): values 20, 50, 100, 150 tested on a
+  # 30-min varied test session with CPU stress at min 20. Trend was
+  # monotonic: each +50 reduced FPR by ~2% and improved PA-F1 by ~0.5%.
+  # 150 picked as new default; the plateau likely sits beyond it but was
+  # not tested. 20 (old default) is too low for varied workloads on TIAGo.
+  n_min_samples: 150
+
+  # Wall-clock cap: if a series hasn't reached n_min_samples after this
+  # many seconds of history, the detector proceeds anyway, accepting a
+  # noisier threshold rather than staying silent forever.
+  t_max_seconds: 600.0
+
+  # Maximum number of samples retained per series in the reference buffer.
+  # When exceeded, the oldest samples are evicted (FIFO). This lets the
+  # threshold slowly follow legitimate workload drift.
+  #
+  # With window_seconds=5 in the collector and aggregated CSV (1 sample
+  # per series per window), capacity=500 means the buffer is fully
+  # replaced by the live regime after ~42 minutes of run time.
+  # Lower this to make the Step detector adapt faster to regime changes, higher to be
+  # more resistant to drift attack.
+  ring_buffer_capacity: 500
+
+  # If true, samples that were flagged as anomalies are NOT admitted into
+  # the reference buffer. Prevents the "drift attack" where a persistent
+  # anomaly progressively normalises itself.
+  #
+  # Set to FALSE when you want the Step detector to ADAPT to a regime that differs from
+  # the baseline: flagged samples are admitted, the buffer follows drift.
+  # Trade-off: a persistent anomaly (> grace_period_windows) is absorbed
+  # and becomes undetectable.
+  #
+  # Preferred option: keep this TRUE and use grace_period_windows below
+  # to carve out an initial adaptation window that does the drift
+  # following automatically.
+  exclude_flagged_from_buffer: true
+
+  # Grace period after warm-up: for this many windows, flagged samples
+  # are STILL admitted into the reference buffer regardless of
+  # exclude_flagged_from_buffer. Gives the Step detector time to adapt to the live
+  # regime before locking into strict detection. At the end of the
+  # grace period a log line marks the transition.
+  #
+  # Recommended values:
+  #   0    disable (back-compat, behaviour is exclude_flagged_from_buffer)
+  #   60   12 windows/min * 5 min of adaptation (window_seconds=5)
+  #   120  10 min of adaptation, old default
+  #   240  20 min, NEW default (validated by Phase 2 sweep v2)
+  #
+  # Phase 2 sweep v2 (2026-05-04): grace=240 reduced alarm count by 71%
+  # vs grace=120 (1766 vs 6052) and improved PA-F1 by ~5%, with no loss
+  # of recall on the injected anomaly. Picks up the 15-min late-startup
+  # nodes pattern observed in Phase 0/1.
+  grace_period_windows: 240
+
+  # A series is considered clean for a window if it had at most this many
+  # violations in that window. Default 0 = any single violation makes the
+  # series dirty for that window.
+  max_violations_per_series: 0
+
+input:
+  # Directory containing the collector's rolling CSVs. Point this at the
+  # active session directory (e.g. ``traces/session_20260420_140000``).
+  directory: "./traces"
+  aggregated_prefix: "aggregated"
+  poll_interval_seconds: 1.0
+  # Batch mode reads once to end-of-input and exits. Useful for offline
+  # analysis of a completed session.
+  batch_mode: false
+
+# Optional baseline section.
+# If "directory" is set to a path, the Step detector runs in MODE A:
+#   1. Consumes this directory as a trusted baseline session
+#      (no alerts, no gating output during this phase).
+#   2. Pre-populates the per-series reference buffers from it.
+#   3. Switches to the main input directory with detection already active.
+#
+# If "directory" is null or the section is missing, the Step detector runs in MODE B:
+# cold start. The warm-up phase happens on live data.
+baseline:
+  directory: null
+  aggregated_prefix: "aggregated"
+
+output:
+  directory: "./l1_output"
+  alerts_filename: "alerts.csv"
+  gating_filename: "gating.csv"
+
+# Per-metric configuration. Each entry overrides or extends the built-in
+# defaults. Providing a ``metrics`` section here replaces the default list
+# entirely, so you can disable default metrics by omitting them.
+metrics:
+  # Callback latency metrics: log-normal distribution, log transform helps.
+  # Gating at 4.45 MAD (~3σ equivalent), alert at 10 MAD (~7σ): only big
+  # anomalies trigger alerts.
+  cb_mean_us:
+    estimator: median_mad
+    k_gating: 4.4478
+    k_alert: 10.0
+    transform: log
+    absolute_floor: 0.2
+  cb_p95_us:
+    estimator: median_mad
+    k_gating: 4.4478
+    k_alert: 10.0
+    transform: log
+    absolute_floor: 0.2
+  cb_p99_us:
+    estimator: median_mad
+    k_gating: 4.4478
+    k_alert: 10.0
+    transform: log
+    absolute_floor: 0.3
+  cb_max_us:
+    estimator: median_mad
+    k_gating: 4.4478
+    k_alert: 10.0
+    transform: log
+    absolute_floor: 0.5
+  cb_std_us:
+    estimator: median_mad
+    k_gating: 6.0
+    k_alert: 15.0
+    transform: none
+    absolute_floor: 100.0
+
+  # Count-like metrics: can be zero, not log-normal.
+  #
+  # These metrics are often hyper-stable under nominal load (MAD → 0),
+  # which collapses gating and alert thresholds onto the same interval
+  # when a single ``absolute_floor`` is shared. Split floors keep the
+  # gating tight (good exclusion for Broken Correlation and Slow Drift) while leaving a large alert
+  # band to suppress false positives on micro-jitter (±1-4 units vs a
+  # rate constant).
+  cb_count:
+    estimator: median_mad
+    k_gating: 8.0
+    k_alert: 20.0
+    transform: none
+    absolute_floor_gating: 100.0
+    absolute_floor_alert: 1000.0
+  pub_count:
+    estimator: median_mad
+    k_gating: 3.0
+    k_alert: 15.0
+    transform: none
+    absolute_floor_gating: 10.0
+    absolute_floor_alert: 200.0
+
+  # CPU and memory: bounded or slowly varying. Floor protects against
+  # MAD-collapse for very stable metrics and benign drift between runs.
+  cpu_pct_mean:
+    estimator: median_mad
+    k_gating: 6.0
+    k_alert: 15.0
+    transform: none
+    absolute_floor: 5.0
+  cpu_pct_max:
+    estimator: median_mad
+    k_gating: 6.0
+    k_alert: 15.0
+    transform: none
+    absolute_floor: 8.0
+  rss_mb_mean:
+    estimator: median_mad
+    k_gating: 6.0
+    k_alert: 15.0
+    transform: none
+    # Memory slowly drifts as nodes run (heap, Python caches, etc.).
+    # Gating stays tight (5 MB) so that Broken Correlation and Slow Drift training data stays
+    # pure, but alert fires only on sharp, large changes (50 MB).
+    absolute_floor_gating: 5.0
+    absolute_floor_alert: 50.0
+  cb_cpu_share:
+    estimator: median_mad
+    k_gating: 6.0
+    k_alert: 15.0
+    transform: none
+    absolute_floor: 0.1
+
+  # Context switch rates: bursty, robust estimator absorbs the bursts.
+  # Transform listener nodes and the like have near-constant ctx rates,
+  # so split floors avoid flagging every single-switch jitter.
+  vol_ctx_per_s:
+    estimator: median_mad
+    k_gating: 8.0
+    k_alert: 20.0
+    transform: none
+    absolute_floor_gating: 50.0
+    absolute_floor_alert: 500.0
+  invol_ctx_per_s:
+    estimator: median_mad
+    k_gating: 8.0
+    k_alert: 20.0
+    transform: none
+    absolute_floor_gating: 20.0
+    absolute_floor_alert: 200.0

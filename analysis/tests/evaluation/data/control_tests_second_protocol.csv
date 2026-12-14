@@ -1,0 +1,5 @@
+fault_class,place,model,configuration,rule,second_protocol_area_tiago,second_protocol_area_tiago_pro,second_protocol_area_simulation,second_protocol_harmonic
+step,1,m1,c1,S,0.485931,0.231693,0.234130,0.317251
+step,N,m2,c2@two_robots,S,0.790962,0.474683,0.545116,0.603587
+broken_correlation,1,m1,c1,K36,0.675427,0.809062,0.359123,0.614537
+slow_drift,1,m1,c1,S,0.505667,0.342277,0.427460,0.425135

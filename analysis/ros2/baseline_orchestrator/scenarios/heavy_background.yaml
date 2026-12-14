@@ -1,0 +1,121 @@
+# HEAVY BACKGROUND for the BENIGN LOAD control.
+#
+# ##############################################################
+# # WHAT IT IS FOR                                             #
+# ##############################################################
+# All the clean recordings of the project are made with the same light and
+# always identical background (anomaly_run_constant.yaml): head every 4 seconds,
+# gripper every 6. The clean part is therefore clean AND quiet, and no number
+# collected so far rules out that the detectors are flagging "different from
+# usual" instead of "sick". It is the first objection a reviewer would make,
+# and it is the only one of the census on which we have NO
+# measurement (family E, declared "the most useful of the whole list").
+#
+# This scenario is the answer: the robot works more and is perfectly fine.
+# A recording with this background and WITHOUT any injection says whether the
+# detectors tell a busy robot from a sick robot. If they ring,
+# in the field they would be useless, because a real robot changes load
+# all the time. If they stay quiet, it is a number we cannot give today.
+#
+# ##############################################################
+# # WHAT CHANGES WITH RESPECT TO THE NORMAL BACKGROUND          #
+# ##############################################################
+# ONLY the intensity changes, not the repertoire: the same three topics, the
+# same joints, the same limits. The pace doubles (head every 2 seconds
+# instead of 4, gripper every 3 instead of 6) and the movements become wider
+# and faster, with time_from_start halved.
+#
+# This is intended: if the repertoire changed too, a difference in the data
+# could not be attributed to the load or to the kind of movement. This way the only
+# variable is how much it works.
+#
+# ##############################################################
+# # SAFETY: THE SAME RULES AS THE NORMAL BACKGROUND             #
+# ##############################################################
+# Base and arms are NEVER commanded. Only head and gripper move.
+# The amplitudes stay inside the limits verified on the TIAGo Pro,
+# and are in any case tighter than the URDF limits:
+#   head_1_joint  ±0.6  on a limit of ±1.309
+#   head_2_joint  ±0.3  on [-1.0472, 0.34907]
+#   gripper       0.005..0.065 on [-0.001, 0.07]
+#
+# The amplitudes are larger than in the normal background (it was ±0.4 and ±0.25)
+# but stay at 46% and 29% of the mechanical limit. The travel time
+# goes down from 3 to 1.5 seconds for the head and from 2 to 1 for the gripper: faster,
+# not out of scale.
+#
+# WARNING BEFORE USING IT ON THE PHYSICAL ROBOT: it must be tried in simulation and
+# then watched once by eye on the robot, before recording on it for two
+# hours. A wider and faster movement of the head is still a
+# new movement for that machine.
+#
+# ##############################################################
+# # DURATION                                                   #
+# ##############################################################
+# 6600 seconds like the normal background, for the same reason: the phase must
+# be longer than the longest recording, otherwise it switches off half
+# way and introduces a regime change at a fixed position.
+
+name: sfondo_pesante
+description: >
+  Sfondo testa+gripper a ritmo doppio e ampiezza maggiore, per il controllo
+  del carico benigno: il robot lavora di piu' e sta bene. Nessuna iniezione.
+loop: false
+
+phases:
+  - name: sfondo_head_gripper_pesante
+    # 10800 s (3 hours), before 6600 (110 min). With 6600 the
+    # 120-minute clean recording of the second power-on (block 22
+    # of campaign 2) stayed with the robot STILL in the last 60 windows out of
+    # 719: the background had ended at 16:59:16 and the session went on
+    # until 7222 s (orchestrator.log and activity.json of block 22; audit of the
+    # paper, point C1). A regime change at 110 minutes inside the
+    # recording that must measure the ageing of the reference. Three hours
+    # cover any recording below the ceiling of 168 minutes; the regime
+    # does NOT change, it is the same longer phase, and run_block.sh stops
+    # the orchestrator at the end of the recording as before.
+    duration_seconds: 10800
+    description: >
+      Stesso repertorio di anomaly_run_constant, intensita' doppia. Unica
+      variabile rispetto allo sfondo normale: quanto lavora il robot.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 2.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.6, -0.3]
+                time_from_start: {sec: 1, nanosec: 500000000}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.6, 0.3]
+                time_from_start: {sec: 1, nanosec: 500000000}
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 3.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.065]
+                time_from_start: {sec: 1, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.005]
+                time_from_start: {sec: 1, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 3.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.065]
+                time_from_start: {sec: 1, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.005]
+                time_from_start: {sec: 1, nanosec: 0}

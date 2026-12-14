@@ -1,0 +1,934 @@
+# The 68 models of the Step table that are fitted on the recording they judge, and how each is redone with the
+# moving reference (ros2_anomaly/alarms/moving_reference.py). family: bench (a script of the ranking bench run on
+# synthetic recordings), lane_bc, lane_mechanisms, lane_step, lane_few_shot, lane_name_free (lanes of the launch
+# worker).
+# rule: the persistence rule of the unit of the launch (first reference protocol); no judgement reads it. With the moving
+# reference the Step stage judges every rule and the tables take the one with the largest area, except the Mahalanobis
+# baseline in the shortlist tables, which keeps the rule frozen for the rows of comparison, K36 (reproduce/simple_rows.py).
+# construction (bench only): separate, contiguous, contiguous_tail. threads: BLAS and OpenMP threads with which the
+# scores come back to the bit. status: redone, not_redone, not_feasible, with the reason. The Broken Correlation
+# judges the same scores with its own faults.
+reference_rows: 24
+refit_rows: 12
+models:
+- name: ridge_cost_on_work_top5
+  configuration: ridge_cost_on_work_top5
+  rule: K36
+  family: bench
+  script: ros2_anomaly.bench.s_E9_E10
+  construction: separate
+  script_models:
+  - ks_test_last_18
+  - ks_test_last_60
+  - ridge_cost_on_work_max
+  - ridge_cost_on_work_top5
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: ridge_cost_on_work_max
+  configuration: ridge_cost_on_work_max
+  rule: K36
+  family: bench
+  script: ros2_anomaly.bench.s_E9_E10
+  construction: separate
+  script_models:
+  - ks_test_last_18
+  - ks_test_last_60
+  - ridge_cost_on_work_max
+  - ridge_cost_on_work_top5
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: J1b_narrow
+  configuration: J1b_narrow
+  rule: K23
+  family: bench
+  script: ros2_anomaly.bench.s_J_models
+  construction: separate
+  script_models:
+  - J0_wide
+  - J0_narrow
+  - J1a_wide
+  - J1a_narrow
+  - J1b_narrow
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: score_ensemble_mean_of_five_max
+  configuration: score_ensemble_mean_of_five_max
+  rule: K23
+  family: bench
+  script: ros2_anomaly.bench.s_E23_new_simple_models
+  construction: contiguous
+  script_models:
+  - windowed_mean_test_long_scales
+  - windowed_mean_test_all_scales
+  - score_ensemble_mean_of_five_max
+  - score_ensemble_mean_of_five_top5
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: name_free_prototype_distance
+  configuration: name_free_prototype_distance#7b5d53e206
+  rule: K36
+  family: lane_few_shot
+  status: redone
+  threads: 1
+  device: cpu
+  hyperparameters:
+    approach: fixed_prototype
+    threshold: 3.0
+    alpha: 0.0
+- name: score_ensemble_mean_of_five_top5
+  configuration: score_ensemble_mean_of_five_top5
+  rule: S
+  family: bench
+  script: ros2_anomaly.bench.s_E23_new_simple_models
+  construction: contiguous
+  script_models:
+  - windowed_mean_test_long_scales
+  - windowed_mean_test_all_scales
+  - score_ensemble_mean_of_five_max
+  - score_ensemble_mean_of_five_top5
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: pca_node_two_stage
+  configuration: pca_node_two_stage#91b28b0e1a
+  rule: S
+  family: lane_bc
+  status: redone
+  threads: 2
+  device: cpu
+  hyperparameters:
+    agg_std_floor: 1.0
+    evr_target: 0.99
+    max_components: 2
+    min_components: 1
+    min_windows: 20
+    row_obs_frac: 0.7
+- name: mahalanobis_node_ledoit_wolf
+  configuration: mahalanobis_node_ledoit_wolf#1363511968
+  rule: S
+  family: lane_bc
+  status: redone
+  threads: 1
+  device: cpu
+  hyperparameters:
+    aggregator: max
+    min_windows: 20
+    row_obs_frac: 0.5
+- name: J1a_narrow
+  configuration: J1a_narrow
+  rule: K36
+  family: bench
+  script: ros2_anomaly.bench.s_J_models
+  construction: separate
+  script_models:
+  - J0_wide
+  - J0_narrow
+  - J1a_wide
+  - J1a_narrow
+  - J1b_narrow
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: name_free_quantile_depth_share_outside
+  configuration: name_free_quantile_depth_share_outside#44136fa355
+  rule: S
+  family: lane_mechanisms
+  status: redone
+  threads: 2
+  device: cpu
+  hyperparameters: {}
+- name: J1a_wide
+  configuration: J1a_wide
+  rule: K23
+  family: bench
+  script: ros2_anomaly.bench.s_J_models
+  construction: separate
+  script_models:
+  - J0_wide
+  - J0_narrow
+  - J1a_wide
+  - J1a_narrow
+  - J1b_narrow
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: J0_narrow
+  configuration: J0_narrow
+  rule: K23
+  family: bench
+  script: ros2_anomaly.bench.s_J_models
+  construction: separate
+  script_models:
+  - J0_wide
+  - J0_narrow
+  - J1a_wide
+  - J1a_narrow
+  - J1b_narrow
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: mahalanobis_node_plain
+  configuration: mahalanobis_node_plain
+  rule: S
+  family: bench
+  script: ros2_anomaly.bench.r_pretrained
+  construction: separate
+  script_models:
+  - mahalanobis_node_plain
+  - zscore_largest_column
+  - theil_sen_strong_pairs
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: adaptive_window
+  configuration: adaptive_window#6952cfd7b4
+  rule: K23
+  family: lane_step
+  status: redone
+  threads: 1
+  device: cpu
+  hyperparameters:
+    delta: 0.0002
+- name: theil_sen_strong_pairs
+  configuration: theil_sen_strong_pairs
+  rule: K36
+  family: bench
+  script: ros2_anomaly.bench.r_pretrained
+  construction: separate
+  script_models:
+  - mahalanobis_node_plain
+  - zscore_largest_column
+  - theil_sen_strong_pairs
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: theil_sen_pair_residual
+  configuration: theil_sen_pair_residual#ac675e8bda
+  rule: K36
+  family: lane_bc
+  status: redone
+  threads: 2
+  device: cpu
+  hyperparameters:
+    min_windows: 12
+    aggregator: max
+- name: J0_wide
+  configuration: J0_wide
+  rule: K23
+  family: bench
+  script: ros2_anomaly.bench.s_J_models
+  construction: separate
+  script_models:
+  - J0_wide
+  - J0_narrow
+  - J1a_wide
+  - J1a_narrow
+  - J1b_narrow
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: dense_autoencoder
+  configuration: dense_autoencoder#a5e648f1b3
+  rule: S
+  family: lane_bc
+  status: redone
+  threads: 1
+  device: gpu
+  note: one repetition of four (the first of the launch)
+  hyperparameters:
+    bottleneck: 2
+    device: cuda
+    dropout: 0.1
+    hidden: null
+    lr: 0.001
+    max_epochs: 500
+    mode: global
+    patience: 10
+    val_fraction: 0.2
+- name: usad
+  configuration: usad#86f4cc54d4
+  rule: S
+  family: lane_bc
+  status: redone
+  threads: 1
+  device: gpu
+  note: one repetition of four (the first of the launch)
+  hyperparameters:
+    adversarial_epochs: 100
+    adversarial_lr: null
+    bottleneck: 4
+    device: cuda
+    dropout: 0.0
+    hidden: null
+    lr: 0.001
+    mode: global
+    pair_alpha_beta: 0.5-0.5
+- name: pca_whole_window
+  configuration: pca_whole_window#936dfcc567
+  rule: K23
+  family: lane_bc
+  status: redone
+  threads: 2
+  device: cpu
+  hyperparameters:
+    n_components: 32
+    seed: 0
+- name: steadiness
+  configuration: steadiness
+  rule: K23
+  family: bench
+  script: ros2_anomaly.bench.s_launch_controls
+  construction: contiguous
+  script_models:
+  - steadiness
+  script_arguments:
+  - adapted
+  status: redone
+  threads: 1
+  device: cpu
+- name: zscore
+  configuration: zscore#ce2e4a3058
+  rule: K23
+  family: lane_step
+  status: redone
+  threads: 1
+  device: cpu
+  hyperparameters:
+    k_threshold: 4.0
+    use_robust: false
+- name: median_mad_band
+  configuration: median_mad_band#a4b4cc2b51
+  rule: K23
+  family: lane_step
+  status: redone
+  threads: 1
+  device: cpu
+  hyperparameters:
+    absolute_floor_gating: null
+    estimator: median_mad
+    exclude_flagged_from_buffer: true
+    freeze_buffer: false
+    k_gating: 12.0
+    n_min_samples: 20
+    ring_buffer_capacity: 500
+    transform: identity
+- name: loda
+  configuration: loda#b74a9d69b2
+  rule: K36
+  family: lane_bc
+  status: redone
+  threads: 1
+  device: cpu
+  note: one repetition of four (the first of the launch)
+  hyperparameters:
+    n_projections: 500
+    max_bins: 50
+    min_train_rows: 8
+- name: voting_ensemble
+  configuration: voting_ensemble#3e0e94a5ac
+  rule: K36
+  family: lane_step
+  status: redone
+  threads: 1
+  device: cpu
+  hyperparameters:
+    voting_rule: any
+    k_threshold: 5
+- name: name_free_isolation_forest
+  configuration: name_free_isolation_forest#9b70dcd026
+  rule: CU
+  family: lane_name_free
+  status: not_redone
+  reason: 'name-free lane: in the launch the representation is also fitted on the head of the reference, and the lane has
+    no moving reference for this family'
+  threads: 1
+  device: cpu
+- name: peaks_over_threshold_interval_rule
+  configuration: peaks_over_threshold_interval_rule#22b6c1322f
+  rule: S
+  family: lane_step
+  status: redone
+  threads: 1
+  device: cpu
+  hyperparameters:
+    q: 0.001
+    initial_threshold_quantile: 0.99
+    multiplier: 3.0
+- name: J2_W30
+  configuration: J2_W30
+  rule: K23
+  family: bench
+  script: ros2_anomaly.bench.s_J_models
+  status: not_feasible
+  reason: 'the score of a window depends on how many windows the recording has (the ranks are tie-broken at random with
+    the shape of the matrix, s_J_models.py): with the recording cut at the end of the block it does not come back even with
+    the reference of the launch'
+  threads: 1
+  device: cpu
+- name: windowed_mean_test_all_scales
+  configuration: windowed_mean_test_all_scales
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_E23_new_simple_models
+  construction: contiguous
+  script_models:
+  - windowed_mean_test_long_scales
+  - windowed_mean_test_all_scales
+  - score_ensemble_mean_of_five_max
+  - score_ensemble_mean_of_five_top5
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: windowed_mean_test_long_scales
+  configuration: windowed_mean_test_long_scales
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_E23_new_simple_models
+  construction: contiguous
+  script_models:
+  - windowed_mean_test_long_scales
+  - windowed_mean_test_all_scales
+  - score_ensemble_mean_of_five_max
+  - score_ensemble_mean_of_five_top5
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: zscore_largest_column
+  configuration: zscore_largest_column
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.r_pretrained
+  construction: separate
+  script_models:
+  - mahalanobis_node_plain
+  - zscore_largest_column
+  - theil_sen_strong_pairs
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: name_free_lof
+  configuration: name_free_lof#fce91012a6
+  rule: S
+  family: lane_name_free
+  status: not_redone
+  reason: 'name-free lane: in the launch the representation is also fitted on the head of the reference, and the lane has
+    no moving reference for this family'
+  threads: 1
+  device: cpu
+- name: name_free_one_class_svm
+  configuration: name_free_one_class_svm#89d44d255b
+  rule: K23
+  family: lane_name_free
+  status: not_redone
+  reason: 'name-free lane: in the launch the representation is also fitted on the head of the reference, and the lane has
+    no moving reference for this family'
+  threads: 1
+  device: cpu
+- name: name_free_mahalanobis
+  configuration: name_free_mahalanobis#8312e91944
+  rule: K23
+  family: lane_name_free
+  status: not_redone
+  reason: 'name-free lane: in the launch the representation is also fitted on the head of the reference, and the lane has
+    no moving reference for this family'
+  threads: 1
+  device: cpu
+- name: name_free_quantile_depth_max
+  configuration: name_free_quantile_depth_max#44136fa355
+  rule: K23
+  family: lane_mechanisms
+  status: redone
+  threads: 1
+  device: cpu
+  hyperparameters: {}
+- name: median_mad_band_k_series
+  configuration: median_mad_band_k_series#4ae7b19ee4
+  rule: K36
+  family: lane_step
+  status: redone
+  threads: 1
+  device: cpu
+  hyperparameters:
+    k_cells: 35
+    persistence: 1
+- name: name_free_pca
+  configuration: name_free_pca#580e91e059
+  rule: CU
+  family: lane_name_free
+  status: not_redone
+  reason: 'name-free lane: in the launch the representation is also fitted on the head of the reference, and the lane has
+    no moving reference for this family'
+  threads: 1
+  device: cpu
+- name: ecod_simplified
+  configuration: ecod_simplified#44136fa355
+  rule: K36
+  family: lane_bc
+  status: redone
+  threads: 1
+  device: cpu
+  hyperparameters: {}
+- name: ks_test_last_18
+  configuration: ks_test_last_18
+  rule: S
+  family: bench
+  script: ros2_anomaly.bench.s_E9_E10
+  construction: contiguous
+  script_models:
+  - ks_test_last_18
+  - ks_test_last_60
+  - ridge_cost_on_work_max
+  - ridge_cost_on_work_top5
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: quantile_exceedance_share_of_nodes
+  configuration: quantile_exceedance_share_of_nodes
+  rule: S
+  family: bench
+  script: ros2_anomaly.bench.s_S4_machine
+  construction: contiguous
+  script_models:
+  - robust_zscore_machine_margin
+  - time_to_exhaustion
+  - quantile_exceedance_share_of_nodes
+  - robust_zscore_machine_callback_work
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: xie_siegmund_mixture_p0_0001
+  configuration: xie_siegmund_mixture_p0_0001
+  rule: K23
+  family: bench
+  script: ros2_anomaly.bench.s_E5_mixture
+  construction: contiguous
+  script_models:
+  - xie_siegmund_mixture_p0_0001
+  - xie_siegmund_mixture_p0_001
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: xie_siegmund_mixture_p0_001
+  configuration: xie_siegmund_mixture_p0_001
+  rule: K23
+  family: bench
+  script: ros2_anomaly.bench.s_E5_mixture
+  construction: contiguous
+  script_models:
+  - xie_siegmund_mixture_p0_0001
+  - xie_siegmund_mixture_p0_001
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: ks_test_last_60
+  configuration: ks_test_last_60
+  rule: S
+  family: bench
+  script: ros2_anomaly.bench.s_E9_E10
+  construction: contiguous
+  script_models:
+  - ks_test_last_18
+  - ks_test_last_60
+  - ridge_cost_on_work_max
+  - ridge_cost_on_work_top5
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: name_free_robust_zscore
+  configuration: name_free_robust_zscore#8312e91944
+  rule: S
+  family: lane_name_free
+  status: not_redone
+  reason: 'name-free lane: in the launch the representation is also fitted on the head of the reference, and the lane has
+    no moving reference for this family'
+  threads: 1
+  device: cpu
+- name: D3_theilsen_cpu
+  configuration: D3_theilsen_cpu
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_D_theil_sen
+  construction: contiguous
+  script_models:
+  - D3_theilsen_cpu
+  - D3_theilsen_cpumem
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: D3_theilsen_cpumem
+  configuration: D3_theilsen_cpumem
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_D_theil_sen
+  construction: contiguous
+  script_models:
+  - D3_theilsen_cpu
+  - D3_theilsen_cpumem
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: scan_statistic
+  configuration: scan_statistic
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  status: not_redone
+  reason: 'in the launch it takes a parameter (tau) from the calibration pool of each fold, so it is not fitted on the recording
+    alone: with the moving reference the calibration pool of every fold would have to be redone'
+  threads: 1
+  device: cpu
+- name: scan_statistic_threshold_per_family
+  configuration: scan_statistic_threshold_per_family
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  status: not_redone
+  reason: 'in the launch it takes a parameter (tau) from the calibration pool of each fold, so it is not fitted on the recording
+    alone: with the moving reference the calibration pool of every fold would have to be redone'
+  threads: 1
+  device: cpu
+- name: scan_statistic_no_threshold
+  configuration: scan_statistic_no_threshold
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  construction: contiguous
+  script_models:
+  - scan_statistic_no_threshold
+  - I_I2_max_p005
+  - I_I2_max_p005_rss1
+  - I_I2_max_p0j
+  - I_I2_max_p0j_rss1
+  - I_I2_top3_p005
+  - I_I2_top3_p005_rss1
+  - I_I2_top3_p0j
+  - I_I2_top3_p0j_rss1
+  script_arguments:
+  - write
+  status: redone
+  threads: 1
+  device: cpu
+- name: scan_statistic_memory_scale1
+  configuration: scan_statistic_memory_scale1
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  status: not_redone
+  reason: 'in the launch it takes a parameter (tau) from the calibration pool of each fold, so it is not fitted on the recording
+    alone: with the moving reference the calibration pool of every fold would have to be redone'
+  threads: 1
+  device: cpu
+- name: scan_statistic_no_median_uncertainty
+  configuration: scan_statistic_no_median_uncertainty
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  status: not_redone
+  reason: 'in the launch it takes a parameter (tau) from the calibration pool of each fold, so it is not fitted on the recording
+    alone: with the moving reference the calibration pool of every fold would have to be redone'
+  threads: 1
+  device: cpu
+- name: scan_statistic_no_clipping
+  configuration: scan_statistic_no_clipping
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  status: not_redone
+  reason: 'in the launch it takes a parameter (tau) from the calibration pool of each fold, so it is not fitted on the recording
+    alone: with the moving reference the calibration pool of every fold would have to be redone'
+  threads: 1
+  device: cpu
+- name: I_I2_max_p005
+  configuration: I_I2_max_p005
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  construction: contiguous
+  script_models:
+  - scan_statistic_no_threshold
+  - I_I2_max_p005
+  - I_I2_max_p005_rss1
+  - I_I2_max_p0j
+  - I_I2_max_p0j_rss1
+  - I_I2_top3_p005
+  - I_I2_top3_p005_rss1
+  - I_I2_top3_p0j
+  - I_I2_top3_p0j_rss1
+  script_arguments:
+  - write
+  status: redone
+  threads: 1
+  device: cpu
+- name: I_I2_max_p005_rss1
+  configuration: I_I2_max_p005_rss1
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  construction: contiguous
+  script_models:
+  - scan_statistic_no_threshold
+  - I_I2_max_p005
+  - I_I2_max_p005_rss1
+  - I_I2_max_p0j
+  - I_I2_max_p0j_rss1
+  - I_I2_top3_p005
+  - I_I2_top3_p005_rss1
+  - I_I2_top3_p0j
+  - I_I2_top3_p0j_rss1
+  script_arguments:
+  - write
+  status: redone
+  threads: 1
+  device: cpu
+- name: I_I2_max_p0j
+  configuration: I_I2_max_p0j
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  construction: contiguous
+  script_models:
+  - scan_statistic_no_threshold
+  - I_I2_max_p005
+  - I_I2_max_p005_rss1
+  - I_I2_max_p0j
+  - I_I2_max_p0j_rss1
+  - I_I2_top3_p005
+  - I_I2_top3_p005_rss1
+  - I_I2_top3_p0j
+  - I_I2_top3_p0j_rss1
+  script_arguments:
+  - write
+  status: redone
+  threads: 1
+  device: cpu
+- name: I_I2_max_p0j_rss1
+  configuration: I_I2_max_p0j_rss1
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  construction: contiguous
+  script_models:
+  - scan_statistic_no_threshold
+  - I_I2_max_p005
+  - I_I2_max_p005_rss1
+  - I_I2_max_p0j
+  - I_I2_max_p0j_rss1
+  - I_I2_top3_p005
+  - I_I2_top3_p005_rss1
+  - I_I2_top3_p0j
+  - I_I2_top3_p0j_rss1
+  script_arguments:
+  - write
+  status: redone
+  threads: 1
+  device: cpu
+- name: I_I2_top3_p005
+  configuration: I_I2_top3_p005
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  construction: contiguous
+  script_models:
+  - scan_statistic_no_threshold
+  - I_I2_max_p005
+  - I_I2_max_p005_rss1
+  - I_I2_max_p0j
+  - I_I2_max_p0j_rss1
+  - I_I2_top3_p005
+  - I_I2_top3_p005_rss1
+  - I_I2_top3_p0j
+  - I_I2_top3_p0j_rss1
+  script_arguments:
+  - write
+  status: redone
+  threads: 1
+  device: cpu
+- name: I_I2_top3_p005_rss1
+  configuration: I_I2_top3_p005_rss1
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  construction: contiguous
+  script_models:
+  - scan_statistic_no_threshold
+  - I_I2_max_p005
+  - I_I2_max_p005_rss1
+  - I_I2_max_p0j
+  - I_I2_max_p0j_rss1
+  - I_I2_top3_p005
+  - I_I2_top3_p005_rss1
+  - I_I2_top3_p0j
+  - I_I2_top3_p0j_rss1
+  script_arguments:
+  - write
+  status: redone
+  threads: 1
+  device: cpu
+- name: I_I2_top3_p0j
+  configuration: I_I2_top3_p0j
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  construction: contiguous
+  script_models:
+  - scan_statistic_no_threshold
+  - I_I2_max_p005
+  - I_I2_max_p005_rss1
+  - I_I2_max_p0j
+  - I_I2_max_p0j_rss1
+  - I_I2_top3_p005
+  - I_I2_top3_p005_rss1
+  - I_I2_top3_p0j
+  - I_I2_top3_p0j_rss1
+  script_arguments:
+  - write
+  status: redone
+  threads: 1
+  device: cpu
+- name: I_I2_top3_p0j_rss1
+  configuration: I_I2_top3_p0j_rss1
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_I_many_streams
+  construction: contiguous
+  script_models:
+  - scan_statistic_no_threshold
+  - I_I2_max_p005
+  - I_I2_max_p005_rss1
+  - I_I2_max_p0j
+  - I_I2_max_p0j_rss1
+  - I_I2_top3_p005
+  - I_I2_top3_p005_rss1
+  - I_I2_top3_p0j
+  - I_I2_top3_p0j_rss1
+  script_arguments:
+  - write
+  status: redone
+  threads: 1
+  device: cpu
+- name: J2_W180
+  configuration: J2_W180
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_J_models
+  status: not_feasible
+  reason: 'the score of a window depends on how many windows the recording has (the ranks are tie-broken at random with
+    the shape of the matrix, s_J_models.py): with the recording cut at the end of the block it does not come back even with
+    the reference of the launch'
+  threads: 1
+  device: cpu
+- name: J2_W90
+  configuration: J2_W90
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_J_models
+  status: not_feasible
+  reason: 'the score of a window depends on how many windows the recording has (the ranks are tie-broken at random with
+    the shape of the matrix, s_J_models.py): with the recording cut at the end of the block it does not come back even with
+    the reference of the launch'
+  threads: 1
+  device: cpu
+- name: J2_W90_wide
+  configuration: J2_W90_wide
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_J_models
+  status: not_feasible
+  reason: 'the score of a window depends on how many windows the recording has (the ranks are tie-broken at random with
+    the shape of the matrix, s_J_models.py): with the recording cut at the end of the block it does not come back even with
+    the reference of the launch'
+  threads: 1
+  device: cpu
+- name: J2r_W90
+  configuration: J2r_W90
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_J_models
+  status: not_feasible
+  reason: 'the score of a window depends on how many windows the recording has (the ranks are tie-broken at random with
+    the shape of the matrix, s_J_models.py): with the recording cut at the end of the block it does not come back even with
+    the reference of the launch'
+  threads: 1
+  device: cpu
+- name: robust_zscore_machine_margin
+  configuration: robust_zscore_machine_margin
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_S4_machine
+  construction: contiguous
+  script_models:
+  - robust_zscore_machine_margin
+  - time_to_exhaustion
+  - quantile_exceedance_share_of_nodes
+  - robust_zscore_machine_callback_work
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: time_to_exhaustion
+  configuration: time_to_exhaustion
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_S4_machine
+  construction: contiguous
+  script_models:
+  - robust_zscore_machine_margin
+  - time_to_exhaustion
+  - quantile_exceedance_share_of_nodes
+  - robust_zscore_machine_callback_work
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: robust_zscore_machine_callback_work
+  configuration: robust_zscore_machine_callback_work
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.s_S4_machine
+  construction: contiguous
+  script_models:
+  - robust_zscore_machine_margin
+  - time_to_exhaustion
+  - quantile_exceedance_share_of_nodes
+  - robust_zscore_machine_callback_work
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu
+- name: cusum_strong_pair_residual
+  configuration: cusum_strong_pair_residual
+  rule: CU
+  family: bench
+  script: ros2_anomaly.bench.q_rel_cusum
+  construction: contiguous_tail
+  script_models:
+  - cusum_strong_pair_residual
+  script_arguments: []
+  status: redone
+  threads: 1
+  device: cpu

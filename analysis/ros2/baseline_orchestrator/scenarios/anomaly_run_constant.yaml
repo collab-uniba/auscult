@@ -1,0 +1,137 @@
+# CONSTANT BACKGROUND for the runs with anomaly injection (Phase 5).
+#
+# ##############################################################
+# # WHY A SINGLE PHASE                                         #
+# ##############################################################
+# Sessions A, B and C are made of phases that change every 5 minutes, because
+# they serve to show Slow Drift recurring regimes. Here the opposite is needed.
+#
+# A run with injection lasts about 11 minutes: 4 of clean, the anomaly, 4 of
+# recovery. If session B ran underneath, at minute 5 the robot would go
+# from still to moving the head, that is a regime change one minute after
+# the injection. At that point whatever Step flags is indistinguishable:
+# the anomaly or the phase change? All the work of the run would be wasted.
+#
+# So: a single phase, always the same, longer than any run. The only
+# event of the recording is the injection. Every run sees exactly the
+# same background, and the runs become comparable with each other.
+#
+# ##############################################################
+# # SAFETY                                                     #
+# ##############################################################
+# Identical to session B, from which this phase is copied (regime
+# head_gripper): base and arms are NEVER commanded, only
+# head and gripper move, inside the URDF limits verified on the TIAGo Pro on
+# Amplitudes reduced with respect to the limits:
+#   head_1_joint  ±0.4  on a limit of ±1.309
+#   head_2_joint  ±0.25 on [-1.0472, 0.34907]
+#   gripper       0.01..0.06 on [-0.001, 0.07]
+#
+# ##############################################################
+# # WHY THIS REGIME AND NOT IDLE                               #
+# ##############################################################
+# With the robot still any anomaly stands out, and it is the easy case: a
+# reviewer would say, rightly, that the robot was doing nothing. With
+# head and gripper active together there are two controllers working and their
+# metrics are correlated, which is the condition in which detecting and above all
+# LOCALISING is hard. It is the same phase B05 already present in the baseline
+# of session B, so the Step bands have a term of comparison.
+#
+# ##############################################################
+# # DURATION                                                   #
+# ##############################################################
+# The rule has not changed: the phase must be LONGER than the longest
+# run, because the script that manages the block stops the orchestrator when
+# the run is over and the phase must never reach its end by itself.
+#
+# 1200 seconds were enough as long as the longest run was 11 minutes (20 with
+# cpu_drift_5min) and, as long as a corr lasted 19.6 minutes: 1176
+# seconds, below the 1200 by twenty-four seconds.
+#
+# THEY ARE NOT ENOUGH, and this is the only place where the defect
+# shows. With the anti-position protocol the recording of a corr lasts on
+# average 36 minutes and that of a creep 63, and in the worst case a creep reaches
+# 6000 seconds (wait 1500 + degradation 1500 + tail 3000). With the phase at 1200
+# seconds two things would happen, both serious and neither of them
+# flagged by anything:
+#
+#   (1) the background switches off at minute 20 of EVERY recording, that is in every
+#       run there is a regime change at a FIXED position. The anti-position
+#       protocol exists to remove the fixed references inside the
+#       recording, and this would add a new one, in all the runs,
+#       at the same point.
+#   (2) the drawn wait can exceed 1200 seconds (it happens in 27%
+#       of the corrs and in 33% of the creeps), and then the onset falls on a
+#       STILL robot while the clean windows before the onset saw a robot
+#       that moves. The pre/post comparison of that run would measure the
+#       switch-off of the background, not the anomaly.
+#
+# 6600 seconds = 110 minutes cover the absolute worst case (6000) plus the
+# start-up seconds of the collector and of the background, with margin. The regime does NOT
+# change: it is exactly the same phase, only longer, so the runs collected
+# so far stay comparable with the new ones.
+
+name: anomaly_run_constant
+description: >
+  Sfondo costante testa+gripper per le run con iniezione. Una fase sola,
+  nessun cambio di regime, cosi' l'unico evento della registrazione e'
+  l'anomalia.
+loop: false
+
+phases:
+  - name: sfondo_head_gripper
+    # 10800 s (3 hours), before 6600 (110 min). With 6600 the
+    # 120-minute clean recording of the second power-on (block 22
+    # of campaign 2) stayed with the robot STILL in the last 60 windows out of
+    # 719: the background had ended at 16:59:16 and the session went on
+    # until 7222 s (orchestrator.log and activity.json of block 22; audit of the
+    # paper, point C1). A regime change at 110 minutes inside the
+    # recording that must measure the ageing of the reference. Three hours
+    # cover any recording below the ceiling of 168 minutes; the regime
+    # does NOT change, it is the same longer phase, and run_block.sh stops
+    # the orchestrator at the end of the recording as before.
+    duration_seconds: 10800
+    description: >
+      REGIME head_gripper tenuto fisso. Copiato da B05_head_gripper_1 della
+      sessione B, con la sola durata cambiata.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}

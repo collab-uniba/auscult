@@ -1,0 +1,109 @@
+# CONSTANT BACKGROUND for the runs with anomaly injection on the TIAGo (CLASSIC TIAGo, not Pro).
+#
+# It is anomaly_run_constant.yaml, the background of every campaign run on the Pro, with the topics and joints of the classic. The structure, the times, the length and the head amplitudes are IDENTICAL to the Pro, on purpose: the runs of the two robots must stay comparable and the only difference must be the machine. Only the gripper changes, because on the TIAGo it is another gripper.
+#
+# ##############################################################
+# # WHY A SINGLE PHASE                                         #
+# ##############################################################
+# Sessions A, B and C are made of phases that change every 5 minutes, because they serve to show Slow Drift recurring regimes. Here the opposite is needed.
+#
+# A run with injection lasts 11 minutes or more: clean, anomaly, recovery. If session B ran underneath, at minute 5 the robot would go from still to moving the head, that is a regime change one minute after the injection. At that point whatever Step flags is indistinguishable: the anomaly or the phase change? All the work of the run would be wasted.
+#
+# So: a single phase, always the same, longer than any run. The only event of the recording is the injection. Every run sees exactly the same background, and the runs become comparable with each other, and with those of the Pro.
+#
+# ##############################################################
+# # SAFETY                                                     #
+# ##############################################################
+# The TIAGo must NOT move in the room (campaign constraint, decided): ONLY head_controller and gripper_controller are commanded. Base, arm and torso are NEVER commanded. In the whole file neither /mobile_base_controller/cmd_vel, nor /cmd_vel, nor /arm_controller/joint_trajectory, nor /torso_controller/joint_trajectory appear: "grep -n -e arm_controller -e torso_controller -e cmd_vel anomaly_run_constant_tiago.yaml" must return only comment lines.
+#
+# The orchestrator protects only the base (BASE_TOPIC_PATTERNS in orchestrator_v2.py, and the preflight). The arm and the torso are protected by nothing: the clamp to the URDF limits (clamp_trajectory) forbids commanding a joint OUT of its range, not commanding it inside. The only barrier is that this file does not name them, and robot/validate_scenario.py with --limiti configs/robot/limits_tiago.yaml checks it for the arm (PATTERN_BRACCIO and controllers marked vietato) but NOT for the torso, which in the limits file is not forbidden because session B of the TIAGo uses it. For the torso the check is the grep above.
+#
+# Limits read from the live URDF of the TIAGo simulation (simulation container of the TIAGo, robot_description parameter of /robot_state_publisher), equal to those captured in configs/robot/limits_tiago.yaml:
+#   head_1_joint (pan)           -1.309  .. +1.309   vel 3.0 rad/s   here ±0.4, as on the Pro (31% of the limit)
+#   head_2_joint (tilt)          -1.0472 .. +0.7854  vel 3.0 rad/s   here ±0.25, as on the Pro (the Pro reaches only +0.34907: the tilt of the Pro lies inside the limit of the TIAGo, not the other way round)
+#   gripper_right_finger_joint   -0.001  ..  0.045   vel 0.05 m/s    here 0.010 .. 0.040
+#   gripper_left_finger_joint    -0.001  ..  0.045   vel 0.05 m/s    here 0.010 .. 0.040
+#
+# The gripper. On the Pro the background commands 0.01 .. 0.06 on a stroke of 0.07 m; on the TIAGo the stroke is 0.045 m (gripper.urdf.xacro lines 86 and 126) and 0.06 is OUT OF LIMIT: the controller would have rejected or truncated the trajectory and the run would have looked normal with the gripper still. Here it stays inside 0.005 .. 0.040 as configs/robot/limits_tiago.yaml prescribes: open at 0.040, which leaves 0.005 m of margin (11% of the stroke, above the 5% below which robot/validate_scenario.py warns), closed at 0.010 as on the Pro. Stroke 0.030 m in 2 s, that is 0.015 m/s, 30% of the limit of 0.05 and 3.3 times the theoretical minimum of 0.6 s. The time_from_start of 2 s is the same as the Pro and matches the value configs/robot/limits_tiago.yaml recommends for the gripper.
+#
+# ##############################################################
+# # THE TWO TRAPS OF THE CLASSIC, VERIFIED IN SIMULATION        #
+# ##############################################################
+# 1. gripper_controller declares TWO joints together: "ros2 param get /gripper_controller joints" in the container of the TIAGo answers ['gripper_right_finger_joint', 'gripper_left_finger_joint'] and allow_partial_joints_goal is False. A JointTrajectory that lists only one of them is REJECTED and no joint moves. Every command to the gripper in this file lists BOTH joints with BOTH positions, in the order of the configuration file (pal_gripper_controller_configuration/config/gripper_controller.yaml), right before left.
+#
+# 2. The classic has ONE SINGLE gripper_controller. gripper_left_controller and gripper_right_controller are names of the Pro and do not exist here: this is why the publish on /gripper_left_controller/joint_trajectory of the Pro file has not been carried over, not even marked optional. An optional topic that does not exist produces a phase that looks alive and does not move the gripper. For the same reason the publish on /gripper_controller/joint_trajectory is NOT optional, while on the Pro it is: on the Pro the optional served to run the same file on the simulation with two grippers and on the robot with one; on the TIAGo the gripper is one and the topic must be there, otherwise the preflight must fail loudly (code 4, "topic inesistente nel grafo") instead of recording two hours of background with the head alone.
+#
+# ##############################################################
+# # WHY THIS REGIME AND NOT IDLE                               #
+# ##############################################################
+# With the robot still any anomaly stands out, and it is the easy case: a reviewer would say, rightly, that the robot was doing nothing. With head and gripper active together there are two controllers working and their metrics are correlated, which is the condition in which detecting and above all LOCALISING is hard. It is the same head_gripper regime as the Pro (phase B05 of session B), with the same head amplitudes and the same periods, so the two robots work at the same pace.
+#
+# ##############################################################
+# # DURATION                                                   #
+# ##############################################################
+# 6600 seconds, copied from the Pro for the same reason: the phase must be LONGER than the longest recording, because run_block.sh stops the orchestrator with SIGINT when the run is over and the phase must never reach its end by itself. With the anti-position protocol a creep reaches in the worst case 6000 seconds (wait 1500 + degradation 1500 + tail 3000); if the background switched off earlier, every run would have a regime change at a fixed position, and an onset falling after the switch-off would measure the switch-off and not the anomaly. The whole story is in the comment of anomaly_run_constant.yaml.
+#
+# ##############################################################
+# # LAUNCH AND CHECK                                           #
+# ##############################################################
+# run_block.sh picks the background from the variable SCENARIO (when this was written the default was anomaly_run_constant.yaml, that is the file of the Pro, with no per-robot mechanism; today the default follows the robot): on the TIAGo it can be exported explicitly, SCENARIO=anomaly_run_constant_tiago.yaml, and the line "background: anomaly_run_constant_tiago.yaml" must appear in the start-up summary. If the name of the Pro file appears, stop everything: the gripper would be commanded to 0.06, out of limit.
+#
+# Before every launch, on the server without ROS:
+#   python3 robot/validate_scenario.py <this file> --limiti configs/robot/limits_tiago.yaml --severo
+# and in the container or on the robot, with ROS sourced and the simulation or the robot alive:
+#   python3 orchestrator_v2.py --scenario <this file> --validate-only
+# The log must say "Preflight ok" and "VALIDATION: no problem", with ZERO CLAMP lines: a CLAMP line means that the real limits are not those written here.
+
+name: anomaly_run_constant_tiago
+description: >
+  Sfondo costante testa+pinza per le run con iniezione sul TIAGo (classico).
+  Una fase sola, nessun cambio di regime, cosi' l'unico evento della
+  registrazione e' l'anomalia. Stessi tempi e stesse ampiezze di testa del Pro,
+  pinza unica a due giunti dentro 0.010 .. 0.040 m.
+loop: false
+
+phases:
+  - name: sfondo_head_gripper
+    # 10800 s (3 hours), before 6600 (110 min). With 6600 the
+    # 120-minute clean recording of the second power-on (block 22
+    # of campaign 2) stayed with the robot STILL in the last 60 windows out of
+    # 719: the background had ended at 16:59:16 and the session went on
+    # until 7222 s (orchestrator.log and activity.json of block 22; audit of the
+    # paper, point C1). A regime change at 110 minutes inside the
+    # recording that must measure the ageing of the reference. Three hours
+    # cover any recording below the ceiling of 168 minutes; the regime
+    # does NOT change, it is the same longer phase, and run_block.sh stops
+    # the orchestrator at the end of the recording as before.
+    duration_seconds: 10800
+    description: >
+      REGIME head_gripper tenuto fisso, lo stesso di anomaly_run_constant.yaml
+      del Pro: testa ogni 4 s con ampiezza ±0.4/±0.25, pinza ogni 6 s.
+      Sul TIAGo la pinza e' /gripper_controller con i due finger joint insieme.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      # Both finger joints in every command, in the order of gripper_controller.yaml (right, left): a partial command is rejected. Positions 0.010 .. 0.040 on a stroke of 0.045 m.
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.040, 0.040]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.010, 0.010]
+                time_from_start: {sec: 2, nanosec: 0}

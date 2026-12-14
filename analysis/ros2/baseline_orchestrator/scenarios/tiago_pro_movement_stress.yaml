@@ -1,0 +1,251 @@
+# Varied baseline scenario B: MOVEMENT STRESS.
+#
+# Goal: with all controllers active, make the robot actually move. This
+# captures the CPU load, callback jitter, and context switch patterns
+# under real operation, not just idle. L1 thresholds derived from this
+# baseline are wide enough to tolerate the natural load variance that
+# happens during real use.
+#
+# Target duration: ~30 minutes.
+# Coverage: head scanning, torso up/down, both arms moving, combined
+# movements, base rotation.
+#
+# IMPORTANT: Before running this, verify the joint names in the
+# periodic_publishes sections match your robot. Typical TIAGo Pro
+# joint names:
+#   Head:    head_1_joint, head_2_joint
+#   Torso:   torso_lift_joint
+#   Arm L:   arm_left_1_joint ... arm_left_7_joint
+#   Arm R:   arm_right_1_joint ... arm_right_7_joint
+#
+# If your robot uses different joint names, `ros2 param get
+# /head_controller joints` gives you the real list.
+
+name: tiago_pro_movement_stress_v1
+description: >
+  Version B: movement stress baseline. All controllers active; robot
+  moves through a sequence of synthetic motions (head scans, torso
+  toggle, arm waves, base rotation). Captures the natural CPU/jitter
+  variance under real operation.
+loop: false
+
+phases:
+  # ------------------------------------------------------------------
+  # Phase 0: WARMUP - everything active, idle.
+  # ------------------------------------------------------------------
+  - name: "0_warmup_idle"
+    duration_seconds: 180
+    description: >
+      [Phase 0/8] Warmup: all controllers active, no motion. Provides
+      the "quiet baseline" before the stress phases begin.
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  # ------------------------------------------------------------------
+  # Phase 1: Head scanning left-right.
+  # Only the head moves. Captures head_controller under real load while
+  # everything else stays idle.
+  # ------------------------------------------------------------------
+  - name: "1_head_scan"
+    duration_seconds: 240
+    description: >
+      [Phase 1/8] Head oscillates left-right every 5 seconds. Captures
+      head_controller under continuous callback load.
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.0, -0.3]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.0, 0.3]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  # ------------------------------------------------------------------
+  # Phase 2: Torso up/down.
+  # ------------------------------------------------------------------
+  - name: "2_torso_updown"
+    duration_seconds: 240
+    description: >
+      [Phase 2/8] Torso slowly raises and lowers every 6 seconds.
+      Captures torso_controller under load.
+    periodic_publishes:
+      - topic: /torso_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.15]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.30]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  # ------------------------------------------------------------------
+  # Phase 3: arm_left waving.
+  # ------------------------------------------------------------------
+  - name: "3_arm_left_wave"
+    duration_seconds: 240
+    description: >
+      [Phase 3/8] Left arm cycles through two safe poses. Captures
+      arm_left_controller under trajectory execution load.
+    periodic_publishes:
+      - topic: /arm_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [0.2, 0.2, -1.5, 1.5, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [-0.2, 0.5, -1.0, 1.8, 0.2, 0.3, 0.1]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  # ------------------------------------------------------------------
+  # Phase 4: arm_right waving.
+  # ------------------------------------------------------------------
+  - name: "4_arm_right_wave"
+    duration_seconds: 240
+    description: >
+      [Phase 4/8] Right arm cycles through two safe poses. Mirror of
+      phase 3 on the right side.
+    periodic_publishes:
+      - topic: /arm_right_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [0.2, 0.2, 1.5, 1.5, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [-0.2, 0.5, 1.0, 1.8, 0.2, 0.3, 0.1]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  # ------------------------------------------------------------------
+  # Phase 5: both arms + head simultaneously.
+  # ------------------------------------------------------------------
+  - name: "5_both_arms_and_head"
+    duration_seconds: 240
+    description: >
+      [Phase 5/8] Both arms and head moving at the same time. Captures
+      the multi-controller concurrent load.
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 3.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.2, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.2, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /arm_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [0.1, 0.3, -1.4, 1.6, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [-0.1, 0.4, -1.2, 1.7, 0.1, 0.1, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /arm_right_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [0.1, 0.3, 1.4, 1.6, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [-0.1, 0.4, 1.2, 1.7, 0.1, 0.1, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  # ------------------------------------------------------------------
+  # Phase 6: Base rotation (only if you're in a safe open space!).
+  # Publishes slow rotational cmd_vel.
+  # ------------------------------------------------------------------
+  - name: "6_base_rotation"
+    duration_seconds: 180
+    description: >
+      [Phase 6/8] Base rotates slowly in place. ONLY SAFE IF THE ROBOT
+      IS IN A CLEAR AREA. If you cannot guarantee that, remove or
+      shorten this phase.
+    periodic_publishes:
+      - topic: /mobile_base_controller/cmd_vel_unstamped
+        message_type: geometry_msgs.msg.Twist
+        period_seconds: 0.1
+        fields:
+          linear: {x: 0.0, y: 0.0, z: 0.0}
+          angular: {x: 0.0, y: 0.0, z: 0.2}
+
+  # ------------------------------------------------------------------
+  # Phase 7: Cooldown - everything back to idle.
+  # ------------------------------------------------------------------
+  - name: "7_cooldown"
+    duration_seconds: 180
+    description: >
+      [Phase 7/8] Cooldown: stop all motion, idle to let the system
+      settle.
+    one_shot_publishes:
+      - topic: /mobile_base_controller/cmd_vel_unstamped
+        message_type: geometry_msgs.msg.Twist
+        fields:
+          linear: {x: 0.0, y: 0.0, z: 0.0}
+          angular: {x: 0.0, y: 0.0, z: 0.0}

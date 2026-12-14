@@ -1,0 +1,156 @@
+# The shortlist of the Step, as fixed before the sealed boots were judged: five detectors that read node names and
+# the best one that does not, each with its persistence rule and its procedure (the alarm method of the Step where it
+# misses no fault caught by the fixed thresholds, the fixed thresholds otherwise), the areas on the development boots,
+# and what the two procedures learn on all the development boots: the thresholds per machine at the four nominal rates
+# and, for the method with the scale, the fingerprint of the centres and scales per node form.
+# Written by python -m ros2_anomaly.reproduce.step frozen-shortlist; reproduce/test_boots.py applies it.
+nominal_rates: [0.16666666666666666, 0.3333333333333333, 1.0, 6.0]
+method: configs/alarms/step_method.yaml
+entries:
+- number: 1
+  model: ridge_cost_on_work_top5
+  configuration: ridge_cost_on_work_top5
+  rule: K36
+  without_names: false
+  adapted_on_run: true
+  reference: moving24
+  place: '1'
+  procedure: gate_and_scale
+  missed_p1: 0.0
+  development: {area: 0.9462576466915305, area_tiago: 1.0, area_tiago_pro: 0.8544205089586177, area_simulation: 1.0, nested: 0.913591450060162}
+  thresholds:
+    gate_and_scale:
+      tiago: [1.5588130379918204, 1.4026858258058386, 1.1057250277774693, 0.8682433935762404]
+      tiago_pro: [1.7529304383390716, 1.7232152817666144, 1.354883049904791, 0.8957640405474683]
+      simulation: [1.1389824634197143, 1.0056276503742239, 0.8727882080019752, 0.549978987322626]
+    fixed_thresholds:
+      tiago: [99.63666190478807, 17.272131501758842, 11.944109974554006, 6.9090114235183835]
+      tiago_pro: [84.14079208684431, 16.645917457887457, 10.45545410113794, 8.128521741451726]
+      simulation: [9.478248201446773, 8.473895117714429, 7.998334178981861, 5.587484010336557]
+  recordings: 119
+  with_scale: true
+  scales_sha256: 2e7650c97ee320c397659f7e021e5f83aba92f2e89790424a6175df92cae31d7
+  top5: true
+- number: 2
+  model: ridge_cost_on_work_max
+  configuration: ridge_cost_on_work_max
+  rule: K36
+  without_names: false
+  adapted_on_run: true
+  reference: moving24
+  place: '2'
+  procedure: gate_and_scale
+  missed_p1: 0.0
+  development: {area: 0.9103725188051612, area_tiago: 1.0, area_tiago_pro: 0.8544205089586174, area_simulation: 0.8889122653884873,
+    nested: 0.7877481930545737}
+  thresholds:
+    gate_and_scale:
+      tiago: [4.843611920381911, 4.476946285153989, 2.7148087461171837, 1.4111653117810303]
+      tiago_pro: [5.2680349362620085, 4.28597512592258, 2.6590557141655893, 1.672238979086499]
+      simulation: [2.9274370049063787, 1.9911695356164103, 1.679632474424406, 1.1748677099294687]
+    fixed_thresholds:
+      tiago: [116.83965696220399, 62.184690544173236, 36.53141794948603, 10.704530161791745]
+      tiago_pro: [110.70138059301071, 45.0506943863485, 26.617902964022054, 14.302665820231903]
+      simulation: [27.099332841853734, 19.836644845335616, 17.282809621681494, 9.811055712989502]
+  recordings: 119
+  with_scale: true
+  scales_sha256: 2e7650c97ee320c397659f7e021e5f83aba92f2e89790424a6175df92cae31d7
+  top5: false
+- number: 3
+  model: peer_median_shrunk_regression_narrow
+  configuration: peer_median_shrunk_regression_narrow
+  rule: K36
+  without_names: false
+  adapted_on_run: true
+  reference: moving24
+  place: '3'
+  procedure: gate_and_scale
+  missed_p1: 0.0
+  development: {area: 0.826174541454337, area_tiago: 0.6572428797729734, area_tiago_pro: 0.9011554896130114, area_simulation: 1.0,
+    nested: 0.7102133691639596}
+  thresholds:
+    gate_and_scale:
+      tiago: [4.922324540732854, 2.9905090940433436, 2.220772915106817, 1.5429166325421106]
+      tiago_pro: [3.886290001451679, 3.8814764749647344, 3.189867961787064, 2.2881429514238723]
+      simulation: [2.4461915980176467, 2.2651484738900365, 1.7937225317939773, 1.2957580331509255]
+    fixed_thresholds:
+      tiago: [55.89033597714388, 55.42868492051992, 28.12258094711377, 11.451226181828922]
+      tiago_pro: [40.76991703710713, 39.86029654239819, 31.07261599025079, 19.912744709158204]
+      simulation: [18.200281933018545, 15.080323589943434, 11.705938885405244, 7.771344924484588]
+  recordings: 119
+  with_scale: true
+  scales_sha256: 911f1a92c54091345f4f6a3aaaea9e67b98f81e74ba9042435a3c183b069839b
+  top5: false
+- number: 4
+  model: mahalanobis_node_ledoit_wolf
+  configuration: mahalanobis_node_ledoit_wolf#1363511968
+  rule: K23
+  without_names: false
+  adapted_on_run: true
+  reference: moving24
+  place: '4'
+  procedure: fixed_thresholds
+  missed_p1: 4.0
+  development: {area: 0.8053461794203389, area_tiago: 0.8518800007502352, area_tiago_pro: 0.701133710767253, area_simulation: 0.8889122653884873,
+    nested: 0.8065413919813567}
+  thresholds:
+    gate_and_scale:
+      tiago: [15.512641766747766, 10.8643953786333, 8.18452861002342, 2.947874731074186]
+      tiago_pro: [27.22064578999888, 20.407777572858972, 13.70814199106674, 6.837013878671047]
+      simulation: [7.772622721941876, 6.20541796276496, 4.213159665735032, 1.9130822542742683]
+    fixed_thresholds:
+      tiago: [624.8532297264494, 525.1080064602088, 172.544367589282, 47.159434019871924]
+      tiago_pro: [11385.408296825537, 354.7067711153987, 106.26233448043153, 51.83490597429357]
+      simulation: [123.92093207627207, 116.78534953806634, 63.34738540293482, 30.48028338105243]
+  recordings: 119
+  with_scale: true
+  scales_sha256: 9daad6080d7563183844d0dda6800d4043f4c7f087450c144da2c60304b942a1
+  top5: false
+- number: 5
+  model: peer_median_difference_narrow
+  configuration: peer_median_difference_narrow
+  rule: K36
+  without_names: false
+  adapted_on_run: true
+  reference: moving24
+  place: '5'
+  procedure: gate_and_scale
+  missed_p1: 0.0
+  development: {area: 0.7921070255526141, area_tiago: 0.6725218920800252, area_tiago_pro: 0.7689784580627557, area_simulation: 1.0,
+    nested: 0.6007910531354111}
+  thresholds:
+    gate_and_scale:
+      tiago: [6.15700542331015, 3.9780085650265975, 2.4227374463326554, 1.5115135603885077]
+      tiago_pro: [7.378990334291666, 6.553649349200899, 3.0974123752235334, 2.1666757497503366]
+      simulation: [2.4202949373633107, 2.063959020862087, 1.694612231429312, 1.2508784886219944]
+    fixed_thresholds:
+      tiago: [109.41018427365474, 59.144301380683146, 37.64048470063304, 13.970062659826468]
+      tiago_pro: [61.029853834930464, 60.35505491022388, 32.58278965565453, 20.871546422341776]
+      simulation: [22.596107898086654, 13.421795016242678, 11.67288386095674, 7.808894634373607]
+  recordings: 119
+  with_scale: true
+  scales_sha256: a79ca587e4c10d7651521d44310c8d03c85a82e10389b24d70ea714e1f470685
+  top5: false
+- number: 6
+  model: name_free_quantile_depth_share_outside
+  configuration: name_free_quantile_depth_share_outside#44136fa355
+  rule: K23
+  without_names: true
+  adapted_on_run: true
+  reference: moving24
+  place: without names
+  procedure: gate_and_scale
+  missed_p1: 0.0
+  development: {area: 0.7452288947364901, area_tiago: 0.7223907143194809, area_tiago_pro: 0.6999999999999998, area_simulation: 0.8245756920451444,
+    nested: 0.7452288947364901}
+  thresholds:
+    gate_and_scale:
+      tiago: [0.8085728197511746, 0.7508978475071509, 0.6930452114233845, 0.625744046892014]
+      tiago_pro: [0.7701410256410257, 0.7508320218031527, 0.6479469021088042, 0.600763856933797]
+      simulation: [0.7508776041666667, 0.7507797706132933, 0.5660051843965458, 0.47146323529411766]
+    fixed_thresholds:
+      tiago: [0.875890625, 0.8085728197511746, 0.7008416187583467, 0.6257578125]
+      tiago_pro: [0.7701410256410257, 0.7508320218031527, 0.6479469021088042, 0.600763856933797]
+      simulation: [0.7508776041666667, 0.7507797706132933, 0.5660051843965458, 0.47146323529411766]
+  recordings: 119
+  with_scale: false

@@ -1,0 +1,4 @@
+fault_class,p_holm_min,pair,difference,p_boot,pairs,pairs_with_p_boot_below_005,prob_first_stays_first,prob_same_order,share_same_five_per_fold,share_same_five_per_boot,share_same_five_per_fold_worst_rule,share_same_five_per_boot_worst_rule,share_same_without_names_per_fold,share_same_without_names_per_boot
+step,0.0210128,m0 versus m4,-0.134078,0.00700428,15,5,0.284545,0.323157,0.645201,0.111917,0.354448,0.2653,0.792756,0.906146
+broken_correlation,0.0544272,m2 versus m4,0.0300127,0.0181424,15,4,0.978803,0.211663,0.461355,0.178432,0.339404,0.532638,0.220785,0.276864
+slow_drift,0.0660169,m0 versus m3,-0.126042,0.0220056,15,3,0.392532,0.842962,0.165789,0.897952,0.675543,0.662812,0.116558,0.693657

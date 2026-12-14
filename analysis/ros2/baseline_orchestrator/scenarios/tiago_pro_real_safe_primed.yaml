@@ -1,0 +1,386 @@
+# Safer baseline scenario for the PHYSICAL TIAGo Pro robot.
+#
+# ##############################################################
+# # SAFETY FIRST: READ BEFORE LAUNCHING                         #
+# ##############################################################
+#
+# This is a real-robot scenario. It WILL move the head, the torso
+# and both arms. A human safety operator must be present.
+#
+# REQUIREMENTS for launching:
+#   * At least 2.0 m of free space around the robot in every
+#     direction.
+#   * No payload attached to the end-effectors.
+#   * No person inside the arm workspace during movement phases.
+#   * Hardware E-stop physically reachable by the operator.
+#   * The operator stays next to the robot for the entire
+#     duration (~45 minutes); do not launch and walk away.
+#   * The robot is on a stable surface and powered.
+#
+# DIFFERENCES FROM tiago_pro_lifecycle_plus_movement_primed.yaml:
+#   * The gravity-compensation switch phase (P1_7 in the original)
+#     is REPLACED by an active-idle phase. Switching between
+#     trajectory mode and gravity-compensation mode under load
+#     can cause brief uncontrolled motion; removing it is the
+#     simplest way to lower risk.
+#   * The base-rotation phase (P2_6 in the original) is REMOVED.
+#     That phase was the single highest-risk step: three minutes
+#     of in-place rotation at 0.2 rad/s sweep roughly 33 full
+#     rotations. With the arms possibly extended from P2_5, the
+#     swept radius can exceed 80 cm. Any obstacle inside that
+#     circle = collision. Unless your test area is verified empty,
+#     do not add it back.
+#   * Movement phases keep their original durations for baseline
+#     statistical validity; only the risky transitions and the
+#     base rotation are removed.
+#
+# DO YOU JUST WANT TO COLLECT A BASELINE AND SKIP MOVEMENT?
+# Use tiago_pro_varied_baseline.yaml or tiago_pro_lifecycle_stress.yaml
+# instead: those do not move the robot.
+#
+# EXPECTED LAUNCH ORDER
+#   1. Robot powered on, controllers all active.
+#   2. the collector (ros2_collector) (starts the LTTng session).
+#   3. This scenario via baseline_orchestrator.
+#   4. Ctrl+C on the collector when the scenario finishes.
+#
+# TOTAL DURATION: ~55 minutes (3280 seconds).
+
+name: tiago_pro_real_safe_primed
+description: >
+  Safer variant of the 60-minute combined lifecycle+movement scenario
+  for the physical TIAGo Pro robot. Removes the base rotation and the
+  gravity-compensation switch. Keeps the tracing priming phase and
+  every other lifecycle + movement phase intact for baseline
+  compatibility with the simulation scenario.
+loop: false
+
+phases:
+
+  # ====================================================================
+  # PHASE_000: TRACING PRIMING
+  #   Same as the physical full scenario. No movement; only a
+  #   deactivate+activate cycle on every controller so that the
+  #   callback/publisher init tracepoints fire inside the trace window.
+  # ====================================================================
+
+  - name: "PHASE_000a_deactivate_all"
+    duration_seconds: 10
+    description: >
+      [PRIMING 1/2] Deactivate every main controller. 10-second
+      settle. No movement; controllers let go of the joints.
+      Note: on the physical robot, the motors remain powered and the
+      hardware brake holds the arms in place. Verify this on your
+      specific unit before running unattended.
+    controller_switches:
+      - deactivate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  - name: "PHASE_000b_reactivate_all"
+    duration_seconds: 30
+    description: >
+      [PRIMING 2/2] Reactivate every controller. The init tracepoints
+      fired here are captured by the collector.
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  # ====================================================================
+  # PART 1: LIFECYCLE STRESS (~27 minutes, 9 phases, no programmed
+  # movement). Keep original 180s phase durations for per-window
+  # statistical stability on the real robot.
+  # ====================================================================
+
+  - name: "P1_0_all_active_idle"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 0/8] All 7 main controllers active, robot idle.
+      Canonical baseline state. L1 reference buffer seed.
+
+  - name: "P1_1_both_grippers_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 1/8] Deactivate both grippers. cb_count and
+      pub_count drop to zero for the gripper series.
+    controller_switches:
+      - deactivate:
+          - gripper_left_controller
+          - gripper_right_controller
+
+  - name: "P1_2_only_gripper_left_on"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 2/8] Reactivate gripper_left only.
+    controller_switches:
+      - activate: [gripper_left_controller]
+
+  - name: "P1_3_only_gripper_right_on"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 3/8] Swap grippers.
+    controller_switches:
+      - activate: [gripper_right_controller]
+        deactivate: [gripper_left_controller]
+
+  - name: "P1_4_joint_state_broadcaster_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 4/8] Deactivate joint_state_broadcaster. WARNING:
+      downstream nodes that rely on /joint_states (MoveIt, rviz, any
+      nav stack using TF from joint_states) will start logging errors
+      and may go into a degraded state. This is expected and harmless
+      for a baseline run, but do not run this scenario while any
+      production task is using the same robot.
+    controller_switches:
+      - activate: [gripper_left_controller]
+        deactivate: [joint_state_broadcaster]
+
+  - name: "P1_5_arm_left_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 5/8] Reactivate joint_state_broadcaster;
+      deactivate arm_left_controller. The hardware brake on TIAGo Pro
+      holds the arm in place. Verify on your unit.
+    controller_switches:
+      - activate: [joint_state_broadcaster]
+        deactivate: [arm_left_controller]
+
+  - name: "P1_6_arm_right_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 6/8] Swap arms.
+    controller_switches:
+      - activate: [arm_left_controller]
+        deactivate: [arm_right_controller]
+
+  - name: "P1_7_active_idle_replacement"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 7/8] Intentional NO-OP replacement for the
+      gravity-compensation switch in the original scenario. Keeps
+      the phase count identical so L1 baselines from the two
+      scenarios can be aligned window-for-window.
+    controller_switches:
+      - activate: [arm_right_controller]
+        strictness: BEST_EFFORT
+
+  - name: "P1_8_head_torso_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 8/8] Deactivate head_controller and
+      torso_controller. Arms remain active.
+    controller_switches:
+      - deactivate:
+          - head_controller
+          - torso_controller
+
+  - name: "P1_9_transition_to_part2"
+    duration_seconds: 120
+    description: >
+      [PART 1 | Phase 9/9] Reactivate all controllers for PART 2.
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  # ====================================================================
+  # PART 2: MOVEMENT STRESS (~18 minutes, 6 phases)
+  #   REMINDER: the operator must stand clear of the arm workspace
+  #   during every movement phase. Phase P2_5 is the highest-risk
+  #   window: both arms move simultaneously. P2_6 (base rotation)
+  #   from the original file is intentionally omitted.
+  # ====================================================================
+
+  - name: "P2_0_warmup_idle"
+    duration_seconds: 120
+    description: >
+      [PART 2 | Phase 0/5] Warm-up idle, separates lifecycle
+      transitions from movement phases in the trace timeline.
+
+  - name: "P2_1_head_scan"
+    duration_seconds: 240
+    description: >
+      [PART 2 | Phase 1/5] Head oscillates left-right-up-down every
+      5 seconds. Low-risk movement: small amplitude, high joint
+      limits margin.
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.0, -0.3]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.0, 0.3]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  - name: "P2_2_torso_updown"
+    duration_seconds: 240
+    description: >
+      [PART 2 | Phase 2/5] Torso moves between 0.15 m and 0.30 m.
+      The vertical motion raises the centre of gravity; verify the
+      robot is on a level surface before this phase.
+    periodic_publishes:
+      - topic: /torso_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.15]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.30]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: "P2_3_arm_left_wave"
+    duration_seconds: 240
+    description: >
+      [PART 2 | Phase 3/5] Left arm cycles through two safe poses.
+      Stay clear of the LEFT side of the robot.
+    periodic_publishes:
+      - topic: /arm_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [0.2, 0.2, -1.5, 1.0, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [-0.2, 0.5, -1.0, 1.05, 0.2, 0.3, 0.1]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: "P2_4_arm_right_wave"
+    duration_seconds: 240
+    description: >
+      [PART 2 | Phase 4/5] Right arm cycles through two safe poses.
+      Stay clear of the RIGHT side of the robot.
+    periodic_publishes:
+      - topic: /arm_right_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [0.2, 0.2, 1.5, 1.0, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [-0.2, 0.5, 1.0, 1.05, 0.2, 0.3, 0.1]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: "P2_5_both_arms_and_head_SUPERVISED"
+    duration_seconds: 300
+    description: >
+      [PART 2 | Phase 5/5] HIGHEST-RISK PHASE: both arms and head
+      move simultaneously for 5 minutes. The operator must watch
+      the robot continuously and keep a hand on the E-stop. If the
+      arms exhibit oscillation, collision-like noises, or the robot
+      seems to wobble, stop the scenario immediately.
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 3.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.2, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.2, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /arm_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [0.1, 0.3, -1.4, 1.0, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [-0.1, 0.4, -1.2, 1.05, 0.1, 0.1, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /arm_right_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [0.1, 0.3, 1.4, 1.0, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [-0.1, 0.4, 1.2, 1.05, 0.1, 0.1, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  # P2_6 BASE ROTATION (from the original scenario) is intentionally
+  # REMOVED in this safer variant. Do not add it back without first
+  # verifying that the test area is a clear open space at least
+  # 1.5 m in every direction around the robot.
+
+  - name: "P2_cooldown"
+    duration_seconds: 120
+    description: >
+      [FINAL] Cooldown: all controllers active, no programmed motion.
+      Lets the collector flush pending windows before the operator
+      Ctrl+Cs it.

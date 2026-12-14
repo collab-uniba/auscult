@@ -1,0 +1,188 @@
+# SESSION C: 60 minutes with the HRI module active and live inference.
+#
+# ##############################################################
+# # WHAT RUNS IN PARALLEL                                      #
+# ##############################################################
+# This file only gives the commands to the robot and the phase markers. The real
+# HRI load is a separate process that run_session.sh starts together with the collector:
+#
+#   python3 robot/hri_inference_node.py \
+#       --node-name hri_perception --rate-hz 10 --backend both
+#
+# Measured in simulation: ~45% of a core, ~188 MB of RSS, median inference
+# 29 ms per frame, 6.6 Hz effective (the rate limiter asks for 10 Hz but
+# the inference costs 29 ms, so it saturates first).
+#
+# On the PHYSICAL TIAGo Pro the PAL ros4hri stack already exists (/hri_face_detect,
+# /hri_emotion_recognizer, /hri_engagement, /hri_person_manager, ...), seen
+# in the traces. There it is better to use the real one instead of our
+# node: it is the real load. In that case only this scenario is launched and the
+# HRI stack of the robot is switched on, and the manifest records which of the two
+# was used: it changes the regime and so it changes what Slow Drift must learn.
+#
+# ##############################################################
+# # WHY THIS STRUCTURE                                         #
+# ##############################################################
+# Two regimes, alternated, each visited three times:
+#
+#   hri_watch    the robot stands still and "looks": HRI active, head still.
+#                It is the waiting regime, the most frequent one in a real app.
+#   hri_track    the robot follows with the head, as if chasing a person.
+#                HRI active PLUS movement: the head metrics and the
+#                perception metrics move together.
+#
+# The difference between the two is not in the level of a single metric but in the
+# CORRELATION between the perception load and the head movement. It is
+# exactly the kind of anomaly Step cannot see and Broken Correlation exists for.
+#
+# The base is NEVER commanded. The arms are NEVER commanded.
+
+name: session_c_hri_60min
+description: >
+  60 minuti con modulo HRI in inferenza continua. Due regimi alternati,
+  hri_watch (fermo) e hri_track (testa che insegue), tre episodi ciascuno.
+loop: false
+
+phases:
+
+  - name: "C01_hri_watch_1"
+    duration_seconds: 300
+    description: >
+      REGIME hri_watch. HRI attivo, testa ferma al centro. Da qui si misura il
+      costo basale della percezione, separato dal movimento.
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+
+  - name: "C02_hri_track_1"
+    duration_seconds: 300
+    description: >
+      REGIME hri_track. La testa esegue una scansione lenta e continua, come se
+      inseguisse una persona che si sposta. Percezione e movimento insieme.
+    requires: [head_controller]
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.6, -0.15]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.0, -0.05]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.6, -0.15]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.0, 0.1]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: "C03_hri_watch_2"
+    duration_seconds: 300
+    description: "REGIME hri_watch, secondo episodio."
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+
+  - name: "C04_hri_track_2"
+    duration_seconds: 300
+    description: "REGIME hri_track, secondo episodio."
+    requires: [head_controller]
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.6, -0.15]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.0, -0.05]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.6, -0.15]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.0, 0.1]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: "C05_hri_watch_3"
+    duration_seconds: 300
+    description: "REGIME hri_watch, terzo episodio."
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+
+  - name: "C06_hri_track_3"
+    duration_seconds: 300
+    description: >
+      REGIME hri_track, terzo episodio. Scansione piu' rapida: stesso regime ma
+      intensita' diversa, utile per capire se L3 lo tiene unito o lo separa.
+    requires: [head_controller]
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 3.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, -0.1]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, -0.1]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  - name: "C07_hri_watch_4"
+    duration_seconds: 300
+    description: >
+      REGIME hri_watch, quarto episodio. Chiusura: testa al centro e
+      assestamento prima dello stop del collector.
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+
+  - name: "C08_coda"
+    duration_seconds: 900
+    description: >
+      Coda lunga con HRI ancora attivo e robot fermo. Serve a portare la
+      sessione oltre i 41 minuti, che e' quando L1 entra in modalita' strict:
+      warmup di k_warmup_windows=5 finestre piu' grace_period_windows=240, cioe'
+      la finestra 245. CORREZIONE 2026-07-30: qui c'era scritto 70 minuti, sulla
+      base di un calcolo sbagliato che sommava 25 minuti di attivazione delle
+      serie a 40 di grace. L'attivazione avviene a 10 minuti, non a 25, perche'
+      la condizione e' una disgiunzione con t_max_seconds=600, e il grace non si
+      somma a quella ma si conta dalla fine del warmup.

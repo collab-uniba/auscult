@@ -1,0 +1,8 @@
+# The rules in the order of the launch code, rank 0 first: public names only, generated from the
+# private name table (ros2_anomaly.data.name_order.from_private_table).
+rank	name
+0	CU
+1	G
+2	K23
+3	K36
+4	S

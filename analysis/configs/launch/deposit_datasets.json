@@ -1,0 +1,22 @@
+{
+ "schema": "deposit_datasets/1",
+ "deposit": "doi:10.5281/zenodo.25203650, version 2.0.0: the development blocks only (role development in blocks.tsv), unpacked as REPRODUCE.md says, built with the commands below and the prologue of the long clean runs of configs/launch/long_clean_prologue.json",
+ "rule": "a folder named as one of these datasets, wherever it is, is the launch dataset of that name when ros2_anomaly.orchestration.launch.perimeter.dataset_fingerprint of the folder is the fingerprint below: every file by relative path and sha256, the manifest without the places, times and code of the build. The launch registry keeps the md5 of the datasets of the launch, whose manifests carry the places and times of their build and the names of the launch.",
+ "datasets": {
+  "tiago": {
+   "files": 283,
+   "fingerprint": "e4655b31467b024c6db1dc7eb472d357dd61febdcc1f747039688fd1842368a2",
+   "command": "python -m ros2_anomaly.data.build_launch_dataset --data DEPOSIT --machines tiago --with-minimum-support --min-column-support 45 --min-pre-windows 1 --out DATASETS/tiago"
+  },
+  "tiago_pro": {
+   "files": 216,
+   "fingerprint": "3d5b4705872ba0b128fb39d700868c8a78ad392ed0a8b66981b5cf26d30ae6d6",
+   "command": "python -m ros2_anomaly.data.build_launch_dataset --data DEPOSIT --machines tiago_pro --with-minimum-support --min-column-support 45 --min-pre-windows 1 --out DATASETS/tiago_pro"
+  },
+  "simulation": {
+   "files": 347,
+   "fingerprint": "194c3e2f2dc5b2f817becbea66610b0ed1e752ec4e182268277772483adfdad4",
+   "command": "python -m ros2_anomaly.data.build_launch_dataset --data DEPOSIT --machines simulation --with-minimum-support --min-column-support 45 --min-pre-windows 1 --with-simulation-blocks --out DATASETS/simulation"
+  }
+ }
+}

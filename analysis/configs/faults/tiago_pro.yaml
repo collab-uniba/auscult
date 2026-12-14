@@ -1,0 +1,1747 @@
+# Anomaly targets for TIAGo Pro setup.
+#
+# Used by ros2_anomaly/injection/anomaly_injector.py for ROS-driven
+# anomaly types (kill_controller, freeze_node_30s, topic_spike). Edit
+# if your robot configuration uses different names.
+#
+# For non-ROS anomalies (cpu_*, ram_*, io_*, network_*) no target
+# is needed: stress-ng / tc operate on the host process directly.
+
+# ── ANTI-POSITION PROTOCOL ────────────────────────────────────
+#
+# Why it exists. The anti-oracle protocol randomises WHEN the fault
+# starts relative to the boot, and this defends against a detector that looks
+# at the wall clock. It does not randomise WHERE the fault falls inside the
+# recording, which is what matters for a metric that ranks the windows of ONE
+# recording: the jitter shifts the onset and shifts the end of the recording by
+# the same amount, because the tail after the fault was fixed at 120-130 s
+# (POST_MIN=2 in robot/run_block.sh), and the two shifts cancel out.
+#
+# The result measured on the 30 honest runs, 30 out of 30 without exception:
+#   the segment always lasts 31 windows;
+#   it always ends 12 or 13 windows from the end;
+#   it always starts 42 or 43 windows from the end;
+#   standard deviation of the start fraction 0.0172.
+# Consequence: a score that looks only at the window index gets 0.6999 VUS-PR,
+# and an oracle that knows only the typical template of the labels of the OTHER
+# boots gets 1.0000, that is the maximum, without ever opening a metrics
+# matrix. Zero cells out of 96 of the general Broken Correlation table are
+# above that floor. The measurement had an independent acceptance test.
+#
+# The remedy is THREE INDEPENDENT DRAWS per run, each with its own seed written
+# in the manifest. They are PROTOCOL CHOICES, not parameters to optimise: they
+# are changed only with a measurement in hand, and changing them changes the
+# protocol with which a campaign was collected.
+#
+#   attesa_s   from the start of the recording to the onset. Replaces
+#              node_baseline_seconds + jitter 0-200: the jitter was the same
+#              draw seven times narrower and is switched off.
+#   durata_s   duration of the degradation. Replaces duration_seconds.
+#   coda_s     how long the recording goes on AFTER the end of the fault. This
+#              is the one that is entirely missing today and it is the decisive
+#              fix: on its own it takes the stopwatch from 0.7235 to 0.3162 and
+#              the tail oracle from 1.0000 to 0.6173 (test on synthetic labels).
+#              run_block.sh reads it from the injector plan and sleeps
+#              it in place of POST_MIN.
+#
+# THE LOW ENDS ARE NOT FREE. The recipe recommended by the verification was
+# wait U(60,1500) and duration U(120,600); the two low ends break guarantees
+# that already exist and were raised, with the reason written next to them and
+# the cost measured in the dry run:
+#
+#   wait     >= 400 s below 330 s the birth of the dummy node's d30_* columns (30
+#                     windows after the birth of the dummy node, that is at 300 s)
+#                     falls less than 4 windows from the onset and
+#                     ros2_anomaly/data/check_protocol.py rejects the run with
+#                     check (a); below 260 s the d30 columns are born INSIDE
+#                     the labelled segment; below 120 s the run does not even
+#                     produce P0 (build_dataset --min-pre-windows 12). With 400
+#                     s the P0 reference has 40 windows and 10 valid d30
+#                     observations: few (today they are 36-54), but this is a
+#                     declared warning of check_protocol on the __pre
+#                     references, not a FAIL.
+#   duration >= 200 s duration_seconds had been raised from 60 to 300 s because
+#                     with 7 labelled windows no sequential method accumulates
+#                     evidence (0 out of 25). 200 s = 20
+#                     windows.
+#   tail     >= 60 s  check_protocol.py check (a) on the DEATH of the dummy node:
+#                     below 40 s the distance between the last window of the
+#                     dummy node and the end of the segment drops below 4.
+#   tail     <= post_run_seconds - 60 s
+#                     the dummy node must survive the WHOLE tail: post_run is the
+#                     self-shutdown ceiling counted from the end of the
+#                     degradation. With post_run_seconds = 1800 the maximum
+#                     allowed tail is 1740 s. The injector refuses to start if
+#                     this does not hold.
+#
+# The minimums are also in the code (MIN_WAIT_S, MIN_DURATION_S, MIN_CODA_S in
+# anomaly_injector.py) and the injector EXITS with an error if this yaml
+# declares a lower end: better not to start than to find out when the campaign
+# is over.
+#
+# A catalogue that does not declare this key keeps the behaviour,
+# with no draws. The catalogues of the TIAGo and of the simulation declare it.
+#
+# coda_economico_s is the tail of the ECONOMY MODE (`economico`), the one in
+# which only the tail is drawn because machine time is not enough. It is
+# narrower on purpose: in economy mode the tail is the only thing that is
+# drawn, and the verification measures that U(120,900) costs +6 minutes
+# per recording and already takes the stopwatch from 0.7235 to 0.3162. The wide
+# tail would cost +17 minutes, which is exactly the cost the economy mode
+# exists to avoid paying.
+# THE DEFAULT MODE, and everyone reads it from here. Before, each
+# link of the chain carried its own home-written default (anomaly_injector.py
+# --modo-posizione, run_block.sh MODO_POSIZIONE, robot/sim_session.sh for the
+# disk estimate, ros2_anomaly/data/check_fault_position.py --modo): four places
+# to change together, that is four chances of forgetting one and collecting a
+# campaign with a protocol different from the one you believe. Now the
+# declaration is ONE and it is here, next to the intervals it describes;
+# environment variables and command-line options still win, run by run, and the
+# mode actually used ends up in the manifest as before.
+#
+# `completo` (full), and not `economico`, is the choice made on the measured
+# menu:
+#
+#   economico   position oracle 0.874   20.2 hours for 42 recordings
+#   medio       position oracle 0.883   19.4 hours
+#   completo    position oracle 0.687   about 28 hours
+#
+# Only the randomisation of the WAIT moves the position oracle, and it is also
+# the part that costs the hours: the economy mode would pay twenty hours
+# leaving the oracle where it is today (1.000). Changing this line to economico
+# or fisso changes the collection protocol of a whole campaign, and must be
+# done with a measurement in hand and a dated note next to the number, not to
+# go faster.
+protocollo_posizione:
+  modo_predefinito:  completo
+  attesa_s:          [400, 1500]
+  durata_s:          [200, 600]
+  coda_s:            [60, 1500]
+  coda_economico_s:  [120, 900]
+
+kill_controller:
+  # Controller to kill via lifecycle deactivation. Choose one that is
+  # NOT safety-critical (avoid arm controllers on real robot).
+  # Sim-safe: head_controller. Real-safe: head_controller (if not in motion).
+  controller_name: "head_controller"
+  controller_manager: "/controller_manager"
+  # Time to wait for the deactivation to propagate (seconds)
+  settle_seconds: 5
+
+freeze_node_30s:
+  # Process to SIGSTOP for 30s. Pick a non-critical node.
+  # The injector resolves PID via `pgrep -f` matching this string.
+  # Default: a transform listener (signals are buffered, no critical impact).
+  process_match: "twist_marker"
+  freeze_seconds: 30
+
+topic_spike:
+  # Topic to spam with high-frequency messages.
+  # /head_controller/joint_trajectory is monitored by the Step detector,
+  # easy to detect.
+  topic: "/head_controller/joint_trajectory"
+  message_type: "trajectory_msgs/msg/JointTrajectory"
+  # Rate at which to publish (Hz). Higher = stronger anomaly.
+  rate_hz: 1000.0
+  duration_seconds: 60
+  # YAML payload to publish. Minimal: empty trajectory.
+  payload: |
+    {joint_names: [head_1_joint, head_2_joint],
+     points: [{positions: [0.0, 0.0],
+               time_from_start: {sec: 1, nanosec: 0}}]}
+
+# ── Node-level anomalies (Phase 5) ────────────────────────────────────
+#
+# These target one node instead of the whole host. process_name is what
+# the shadow process renames itself to: it must look like a plausible
+# node so the trace attributes the load somewhere believable, but it is
+# NEVER a model feature. It only lets you check, afterwards, whether the
+# Step detector pointed at the right place.
+
+hri_memory_leak:
+  duration_seconds: 90
+  target_gb: 2.0
+  growth_mb_per_s: 50
+  process_name: "hri_dialogue_node"
+  # Abort before the OOM killer gets a say. On the robot 31 GiB are
+  # roughly 38% used at rest, so 2 GB is comfortable; keep the floor
+  # anyway, the HRI stack allocates in bursts.
+  min_free_ram_mb: 200.0
+
+node_cpu_runaway:
+  # ── CAMPAIGN 3 (road B): DRAWN DUMMY NODE WITH ITS OWN INTERVALS ──
+  # In campaign 2 (blocks 21-28, catalogue frozen in experiments/anomaly_targets_tiago_pro_campagna2_20260911.yaml, not published, kept by the authors) this dummy node had a FIXED position: onset at 288-298 s, duration 60 s, node alive from window 22-24 to 34-35 out of 60, and a presence oracle that guesses the fault without looking at the data (AUC 0.943 on the 6 fixed runs against a constant score on the 2 drawn runs of trial 92; internal report on the paired trial, section 0 point 3 and section 2). The injector gate (ros2_anomaly/injection/anomaly_injector.py, init_position, around line 531) turns the draws on only if the type declares post_run_seconds > 0 or porta_il_protocollo_nel_log, and robot/run_block.sh (e_sonda_anticipo, fix P1) reads the same criterion from the same file: the keys below are the only switch, without SONDE_SORTEGGIATE=1 and without touching run_block.sh.
+  # The intervals are this type's OWN and narrower than the general ones (wait [400,1500], duration [200,600], tail [60,1500]) because of the session ceiling: with the general ones, in trial 92, the two dummy nodes cost +42 min measured (+50 expected) and the step block with the sham reaches 170-177 min against the ceiling of 168 min per boot (TETTO_MIN of run_block.sh, measured on session A; on the Pro it is not re-measured because cpu_freq_ghz is not live; same internal report, section 4). The choice is a pure calculation made with 'bash robot/run_block.sh 101 --list' (SONDE=1 BASELINE_MIN=15 PRE_MIN=4 POST_MIN=4 GEMELLE_ROBOT_FISICO=1, MINUTI_GIA_SPESI=7 for the creation session that in trial 92 lasted 376 s, TIPI = finta_nodo_vero congelamento_nodo_vero cpu_impulso_nodo_vero node_cpu_runaway callback_slowdown) on the 20 seeds reserved for campaign 3 of the Pro (601 607 613 617 619 631 641 643 647 653 659 661 673 677 683 691 701 709 719 727) plus 30 declared seeds (733 739 743 751 757 761 769 773 787 797 809 811 821 823 827 829 839 853 857 859 863 877 881 883 887 907 911 919 929 937), and then on 200 seeds for robustness only (1001-1200, which are NOT used for recording). WARNING: the minutes in the table are the plan plus 7 of creation session with MINUTI_GIA_SPESI=7; on the robot MINUTI_GIA_SPESI is read from the uptime (4-12 min in blocks 21-28, 17 in block 90) and added to the creation session, so the real sessions are 4-12 min above the table and the seeds at 155-158 are not safe: the seed is chosen ON THE ROBOT with --list and the real uptime, the shortest one under 168, as the procedure does. Step block session in minutes over the 50 seeds (min / median / max, seeds under 168) and share under 168 over the 200:
+  #   G general    wait [400,1500] duration [200,600] tail [60,1500]   153 / 188.0 / 225    9 of 50 (18%)
+  #   D            wait [400,1200] duration [200,500] tail [60,1200]   143 / 177.0 / 211   17 of 50 (34%)
+  #   B            wait [400,1000] duration [200,450] tail [60,900]    134 / 169.0 / 203   24 of 50 (48%)
+  #   A            wait [400,900]  duration [200,400] tail [60,600]    127 / 161.0 / 198   34 of 50 (68%)   61.5% over the 200
+  #   E            wait [400,850]  duration [200,380] tail [60,550]    125 / 157.5 / 196   35 of 50 (70%)   68.5% over the 200
+  #   F            wait [400,900]  duration [200,360] tail [60,500]    124 / 157.5 / 196   36 of 50 (72%)   69.5% over the 200
+  #   H            wait [400,950]  duration [200,300] tail [60,450]    123 / 156.0 / 196   38 of 50 (76%)   72.0% over the 200
+  #   C  CHOSEN    wait [400,800]  duration [200,360] tail [60,500]    123 / 155.0 / 194   38 of 50 (76%)   72.5% over the 200
+  # Rule declared before the calculation: among the candidates that stay under the ceiling in at least 70% of the seeds, take the one with the highest median. A, B and C were the three candidates of the brief; D, E, F, G and H were added to see where the boundary lies. On the 50 seeds E, F, H and C pass; E and F have 2.5 minutes more of median but on the 200 robustness seeds they drop below 70% (68.5 and 69.5), that is their pass depends on the seed sample and not on the recipe. C is the only one of the three candidates of the brief that passes, and it passes on both sets. H passes too (76% and 72%) with 1 minute more of median and a wider wait (950 against 800) paid for with a narrower duration and tail (300 and 450 against 360 and 500): the difference between H and C is within the noise from one seed to another (from 123 to 194 minutes) and the choice between the two is NOT measured on any oracle; C was kept because it was among the candidates declared before the calculation. With C a dummy node run lasts on average 20.6 min (13.7-27.3, wait + degradation + tail + 60 s of pause) against 37.2 with the general ones (16.6-57.1) and 9 fixed in campaign 2: the two dummy nodes cost +23 min per step block instead of +56, and the mean session of the block is 156.7 min. About 3 seeds out of 4 stay under the ceiling: the seed of each boot is chosen with --list among the reserved ones, the shortest that fits, and is written in NOTE.md. NOT measured: how much the residual position oracle (AUC 0.38-0.42 in trial 92 with the general intervals, internal report section 0 point 3) rises with narrower intervals; it is measured on the first block of campaign 3, which acts as the gate.
+  # The injector minimums (MIN_WAIT_S 400, MIN_DURATION_S 200, MIN_CODA_S 60 in anomaly_injector.py) are respected. post_run_seconds 620 = maximum tail 500 + the 60 s of SURVIVAL_MARGIN_S that the injector demands + another 60 s of our own margin: the dummy node must survive the whole tail, and in any case run_block.sh switches it off when the recording stops. coda_economico_s [120,500] is needed ONLY by whoever launches MODO_POSIZIONE=economico: without it, the economy mode would inherit the general tail [120,900] and the injector would reject the intervals (maximum tail beyond post_run - 60). node_baseline_seconds and baseline_jitter_max_seconds are used only by the economico and fisso modes, as for the corr_* types: in completo mode the wait is drawn by protocollo_posizione. duration_seconds below remains the fallback of the fisso mode.
+  # The very same block of keys is in configs/faults/tiago.yaml, and the two files must stay equal for these keys: this is checked with python3 robot/compare_probe_catalogues.py, which exits 1 if they differ.
+  node_baseline_seconds: 400
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 620
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [400, 800]
+    durata_s:         [200, 360]
+    coda_s:           [60, 500]
+    coda_economico_s: [120, 500]
+  duration_seconds: 60
+  # One worker = one core out of 24. Deliberately small: if the anomaly
+  # were visible in the host-wide average there would be nothing to
+  # localize, and localization is the point.
+  n_workers: 1
+  process_name: "perception_logic"
+
+callback_slowdown:
+  # ── CAMPAIGN 3 (road B): DRAWN DUMMY NODE WITH ITS OWN INTERVALS ──
+  # In campaign 2 (blocks 21-28, catalogue frozen in experiments/anomaly_targets_tiago_pro_campagna2_20260911.yaml, not published, kept by the authors) this dummy node had a FIXED position: onset at 288-298 s, duration 60 s, node alive from window 22-24 to 34-35 out of 60, and a presence oracle that guesses the fault without looking at the data (AUC 0.943 on the 6 fixed runs against a constant score on the 2 drawn runs of trial 92; internal report on the paired trial, section 0 point 3 and section 2). The injector gate (ros2_anomaly/injection/anomaly_injector.py, init_position, around line 531) turns the draws on only if the type declares post_run_seconds > 0 or porta_il_protocollo_nel_log, and robot/run_block.sh (e_sonda_anticipo, fix P1) reads the same criterion from the same file: the keys below are the only switch, without SONDE_SORTEGGIATE=1 and without touching run_block.sh.
+  # The intervals are this type's OWN and narrower than the general ones (wait [400,1500], duration [200,600], tail [60,1500]) because of the session ceiling: with the general ones, in trial 92, the two dummy nodes cost +42 min measured (+50 expected) and the step block with the sham reaches 170-177 min against the ceiling of 168 min per boot (TETTO_MIN of run_block.sh, measured on session A; on the Pro it is not re-measured because cpu_freq_ghz is not live; same internal report, section 4). The choice is a pure calculation made with 'bash robot/run_block.sh 101 --list' (SONDE=1 BASELINE_MIN=15 PRE_MIN=4 POST_MIN=4 GEMELLE_ROBOT_FISICO=1, MINUTI_GIA_SPESI=7 for the creation session that in trial 92 lasted 376 s, TIPI = finta_nodo_vero congelamento_nodo_vero cpu_impulso_nodo_vero node_cpu_runaway callback_slowdown) on the 20 seeds reserved for campaign 3 of the Pro (601 607 613 617 619 631 641 643 647 653 659 661 673 677 683 691 701 709 719 727) plus 30 declared seeds (733 739 743 751 757 761 769 773 787 797 809 811 821 823 827 829 839 853 857 859 863 877 881 883 887 907 911 919 929 937), and then on 200 seeds for robustness only (1001-1200, which are NOT used for recording). WARNING: the minutes in the table are the plan plus 7 of creation session with MINUTI_GIA_SPESI=7; on the robot MINUTI_GIA_SPESI is read from the uptime (4-12 min in blocks 21-28, 17 in block 90) and added to the creation session, so the real sessions are 4-12 min above the table and the seeds at 155-158 are not safe: the seed is chosen ON THE ROBOT with --list and the real uptime, the shortest one under 168, as the procedure does. Step block session in minutes over the 50 seeds (min / median / max, seeds under 168) and share under 168 over the 200:
+  #   G general    wait [400,1500] duration [200,600] tail [60,1500]   153 / 188.0 / 225    9 of 50 (18%)
+  #   D            wait [400,1200] duration [200,500] tail [60,1200]   143 / 177.0 / 211   17 of 50 (34%)
+  #   B            wait [400,1000] duration [200,450] tail [60,900]    134 / 169.0 / 203   24 of 50 (48%)
+  #   A            wait [400,900]  duration [200,400] tail [60,600]    127 / 161.0 / 198   34 of 50 (68%)   61.5% over the 200
+  #   E            wait [400,850]  duration [200,380] tail [60,550]    125 / 157.5 / 196   35 of 50 (70%)   68.5% over the 200
+  #   F            wait [400,900]  duration [200,360] tail [60,500]    124 / 157.5 / 196   36 of 50 (72%)   69.5% over the 200
+  #   H            wait [400,950]  duration [200,300] tail [60,450]    123 / 156.0 / 196   38 of 50 (76%)   72.0% over the 200
+  #   C  CHOSEN    wait [400,800]  duration [200,360] tail [60,500]    123 / 155.0 / 194   38 of 50 (76%)   72.5% over the 200
+  # Rule declared before the calculation: among the candidates that stay under the ceiling in at least 70% of the seeds, take the one with the highest median. A, B and C were the three candidates of the brief; D, E, F, G and H were added to see where the boundary lies. On the 50 seeds E, F, H and C pass; E and F have 2.5 minutes more of median but on the 200 robustness seeds they drop below 70% (68.5 and 69.5), that is their pass depends on the seed sample and not on the recipe. C is the only one of the three candidates of the brief that passes, and it passes on both sets. H passes too (76% and 72%) with 1 minute more of median and a wider wait (950 against 800) paid for with a narrower duration and tail (300 and 450 against 360 and 500): the difference between H and C is within the noise from one seed to another (from 123 to 194 minutes) and the choice between the two is NOT measured on any oracle; C was kept because it was among the candidates declared before the calculation. With C a dummy node run lasts on average 20.6 min (13.7-27.3, wait + degradation + tail + 60 s of pause) against 37.2 with the general ones (16.6-57.1) and 9 fixed in campaign 2: the two dummy nodes cost +23 min per step block instead of +56, and the mean session of the block is 156.7 min. About 3 seeds out of 4 stay under the ceiling: the seed of each boot is chosen with --list among the reserved ones, the shortest that fits, and is written in NOTE.md. NOT measured: how much the residual position oracle (AUC 0.38-0.42 in trial 92 with the general intervals, internal report section 0 point 3) rises with narrower intervals; it is measured on the first block of campaign 3, which acts as the gate.
+  # The injector minimums (MIN_WAIT_S 400, MIN_DURATION_S 200, MIN_CODA_S 60 in anomaly_injector.py) are respected. post_run_seconds 620 = maximum tail 500 + the 60 s of SURVIVAL_MARGIN_S that the injector demands + another 60 s of our own margin: the dummy node must survive the whole tail, and in any case run_block.sh switches it off when the recording stops. coda_economico_s [120,500] is needed ONLY by whoever launches MODO_POSIZIONE=economico: without it, the economy mode would inherit the general tail [120,900] and the injector would reject the intervals (maximum tail beyond post_run - 60). node_baseline_seconds and baseline_jitter_max_seconds are used only by the economico and fisso modes, as for the corr_* types: in completo mode the wait is drawn by protocollo_posizione. duration_seconds below remains the fallback of the fisso mode.
+  # The very same block of keys is in configs/faults/tiago.yaml, and the two files must stay equal for these keys: this is checked with python3 robot/compare_probe_catalogues.py, which exits 1 if they differ.
+  node_baseline_seconds: 400
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 620
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [400, 800]
+    durata_s:         [200, 360]
+    coda_s:           [60, 500]
+    coda_economico_s: [120, 500]
+  duration_seconds: 60
+  # Must be a topic that actually publishes, otherwise no callback ever
+  # fires and the injection is a no-op that looks like a clean run.
+  # /joint_states is always alive on TIAGo.
+  target_topic: "/joint_states"
+  target_type: "sensor_msgs/msg/JointState"
+  slowdown_ms: 500
+  process_name: "slow_processor"
+
+tf_publisher_drop:
+  # arm_left_kinematics_publisher, the value the plan suggested, does NOT
+  # exist as a process on the TIAGo Pro: the kinematics
+  # publishers are plugins inside ros2_control_node. Freezing a plugin is not
+  # possible, and freezing ros2_control_node is out of the question.
+  #
+  # expressive_eyes was picked from session A instead: 2285 callbacks and 605
+  # publishes per window, present in all 981 windows, and entirely outside the
+  # control path. It animates the eyes on the face screen, so the worst case
+  # is that the robot looks blank for 30 seconds. High traffic is what makes
+  # it a good target: freezing it collapses cb_count and pub_count to zero,
+  # which are the two columns this anomaly is supposed to move.
+  #
+  # The script keeps its own refusal list (base_link, base_footprint, odom,
+  # map, robot_state_publisher, joint_state_broadcaster, ros2_control_node,
+  # controller_manager) as a second line of defence. Do not defeat it.
+  target_node: "expressive_eyes"
+  freeze_seconds: 30
+
+topic_subscriber_storm:
+  duration_seconds: 60
+  max_subs: 200
+  process_name: "hungry_subscriber"
+
+# ── CORRELATION anomalies ──────────────────────────────────────────────────
+# They break a RELATIONSHIP between two metrics while leaving each of the two
+# inside its own Step detector band. They are the only ones in the catalogue
+# that a univariate detector cannot see by construction, and they serve to test
+# the reason why the Broken Correlation detector exists. The other eleven shift
+# a level, and a level is seen better by looking at its metric alone.
+#
+# The long baseline is NOT a detail: it is the mechanism. It is needed so that
+# the quantity that varies (the scale of the durations, or the number of
+# messages per tick) has time to carve a wide band for each metric. With 60 s
+# the bands would stay narrow, the degradation point would leave them and the
+# Step detector would fire: exactly what the experiment must rule out.
+#
+# They are the safest injections in the archive: the node talks to itself, it
+# does not touch actuators, does not allocate memory, does not write to disk.
+# The cost is busy waiting, under 15% of a core.
+#
+# ── Anti-oracle protocol ──────────────────────────────────────
+# Three new keys, the same for all five corr types and for cpu_creep. They are
+# PROTOCOL CHOICES, not parameters to optimise.
+#
+# node_baseline_seconds: 400 is the MINIMUM warm-up. Before it was 300,
+# identical for all dummy nodes and all runs: the dummy node was born exactly 30 windows
+# before the onset, so its d30_* columns (delta over 30 windows) were born
+# EXACTLY at the onset and died with the end of the fault. The mere presence of
+# the columns was a perfect oracle (VUS-PR 1.0 measured) and inflated
+# the headline result of the Broken Correlation detector (0.737 fake against
+# 0.231 real).
+#
+# baseline_jitter_max_seconds: a random jitter per run, uniform between 0 and
+# this value, is ADDED to the warm-up. The seed is written in the run log
+# (injector.log and anomaly_log.json) for reproducibility. With the jitter, the
+# birth of the dummy node, and so of its d30_* columns, can never be in phase with
+# the onset. Reproducible with --jitter-seed.
+#
+# Lead at the start of the recording (check (c) of block 15):
+# jitter and survival were not enough, because the dummy node was still born 400-600
+# s before the onset and its LIFE covered an interval correlated with the label
+# (VUS-PR 0.606-0.895 of the presence model against null). So run_block.sh
+# launches the injector RIGHT AFTER the recording starts, passing --anticipo-s
+# equal to the seconds of clean data (PRE_MIN): the effective warm-up of the
+# dummy node becomes clean + node_baseline_seconds + jitter, the birth coincides
+# with the start of the recording (within a few seconds) and the onset stays
+# where it was. The values below do NOT change: the lead is added from outside,
+# and with --anticipo-s absent (or 0) the behaviour is the one without a lead.
+#
+# post_run_seconds: the dummy node is not switched off at the end of the
+# injection, it stays alive in baseline behaviour; run_block.sh switches it off
+# AFTER the recording stops, so that not even its death coincides with the
+# label. The value here is only a self-shutdown ceiling in case nobody switches
+# it off earlier. Requires degrading_node (robot/degrading_node_cpp/) rebuilt
+# with --post-s: the preflight checks it.
+#
+# duration_seconds: 300 instead of 60. With 60 s the labelled segment is 7
+# windows and NO sequential method can accumulate evidence (measured: 0/25).
+# 300 s = 30 labelled windows.
+
+callback_correlation:
+  # Only for the types WITH A DUMMY NODE. The d30 columns of the dummy node
+  # are born about 310 s after the start of the recording, and with the general
+  # minimum of 400 s the fault could arrive 90 s later: the appearance of the
+  # d30 columns became a hint about the label (presence oracle, rejected on
+  # blocco22/03_corr_cpu_per_message). The minimum at 600 takes the margin from
+  # 9 to 29 windows; the maximum rises to 2400 because raising only the minimum
+  # would narrow the interval and squash the positions. The general one is NOT
+  # touched: the overt faults hit /move_group, which is always there, so for
+  # them the presence oracle does not exist and the higher minimum would cost
+  # dispersion without buying anything.
+  protocollo_posizione:
+    attesa_s: [600, 2400]
+  # pair (cb_p95_us, cb_mean_us): occasional stalls inside the callback
+  duration_seconds: 300
+  node_baseline_seconds: 400
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 1800
+  process_name: "corr_probe"
+  heartbeat_hz: 100
+  msgs_per_tick: 10       # without it, half of the measured callbacks are the timer's
+  slow_frac: 0.10
+  mean_us: 24.0
+  p95_us: 48.0
+  scale_min_us: 18.0
+  scale_max_us: 40.0
+  scale_period_s: 20.0
+
+corr_publish_ratio:
+  # Only for the types WITH A DUMMY NODE. The d30 columns of the dummy node
+  # are born about 310 s after the start of the recording, and with the general
+  # minimum of 400 s the fault could arrive 90 s later: the appearance of the
+  # d30 columns became a hint about the label (presence oracle, rejected on
+  # blocco22/03_corr_cpu_per_message). The minimum at 600 takes the margin from
+  # 9 to 29 windows; the maximum rises to 2400 because raising only the minimum
+  # would narrow the interval and squash the positions. The general one is NOT
+  # touched: the overt faults hit /move_group, which is always there, so for
+  # them the presence oracle does not exist and the higher minimum would cost
+  # dispersion without buying anything.
+  protocollo_posizione:
+    attesa_s: [600, 2400]
+  # pair (pub_count, cb_count): the node receives everything and publishes less
+  duration_seconds: 300
+  node_baseline_seconds: 400
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 1800
+  process_name: "corr_pubratio"
+  heartbeat_hz: 100
+  n_min: 5.0
+  n_max: 15.0
+  keep_frac: 0.35
+
+corr_cpu_per_message:
+  # Only for the types WITH A DUMMY NODE. The d30 columns of the dummy node
+  # are born about 310 s after the start of the recording, and with the general
+  # minimum of 400 s the fault could arrive 90 s later: the appearance of the
+  # d30 columns became a hint about the label (presence oracle, rejected on
+  # blocco22/03_corr_cpu_per_message). The minimum at 600 takes the margin from
+  # 9 to 29 windows; the maximum rises to 2400 because raising only the minimum
+  # would narrow the interval and squash the positions. The general one is NOT
+  # touched: the overt faults hit /move_group, which is always there, so for
+  # them the presence oracle does not exist and the higher minimum would cost
+  # dispersion without buying anything.
+  protocollo_posizione:
+    attesa_s: [600, 2400]
+  # pair (cpu_pct_mean, cb_count): psutil against LTTng
+  duration_seconds: 300
+  node_baseline_seconds: 400
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 1800
+  process_name: "corr_cpumsg"
+  heartbeat_hz: 100
+  n_min: 5.0
+  n_max: 15.0
+  work_us: 40.0
+  work_mult: 2.1
+
+corr_thread_leak:
+  # Only for the types WITH A DUMMY NODE. The d30 columns of the dummy node
+  # are born about 310 s after the start of the recording, and with the general
+  # minimum of 400 s the fault could arrive 90 s later: the appearance of the
+  # d30 columns became a hint about the label (presence oracle, rejected on
+  # blocco22/03_corr_cpu_per_message). The minimum at 600 takes the margin from
+  # 9 to 29 windows; the maximum rises to 2400 because raising only the minimum
+  # would narrow the interval and squash the positions. The general one is NOT
+  # touched: the overt faults hit /move_group, which is always there, so for
+  # them the presence oracle does not exist and the higher minimum would cost
+  # dispersion without buying anything.
+  protocollo_posizione:
+    attesa_s: [600, 2400]
+  # pair (cpu_pct_mean, num_threads_mean): entirely inside psutil.
+  # vol_ctx_per_s was the initial candidate but it does not work: it sits at
+  # 18600/s and is dominated by the waiting of the rclcpp executor, not by the
+  # load of the node, so in the baseline it stays flat and no relationship to
+  # break is ever born.
+  duration_seconds: 300
+  node_baseline_seconds: 400
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 1800
+  process_name: "corr_thrleak"
+  heartbeat_hz: 100
+  n_min: 5.0
+  n_max: 15.0
+  work_us: 40.0
+  work_mult: 2.1
+
+corr_broken_link:
+  # Only for the types WITH A DUMMY NODE. The d30 columns of the dummy node
+  # are born about 310 s after the start of the recording, and with the general
+  # minimum of 400 s the fault could arrive 90 s later: the appearance of the
+  # d30 columns became a hint about the label (presence oracle, rejected on
+  # blocco22/03_corr_cpu_per_message). The minimum at 600 takes the margin from
+  # 9 to 29 windows; the maximum rises to 2400 because raising only the minimum
+  # would narrow the interval and squash the positions. The general one is NOT
+  # touched: the overt faults hit /move_group, which is always there, so for
+  # them the presence oracle does not exist and the higher minimum would cost
+  # dispersion without buying anything.
+  protocollo_posizione:
+    attesa_s: [600, 2400]
+  # pub_count of one node against cb_count of ANOTHER: it separates the global
+  # models from the per-node ones, which are blind to this by construction.
+  #
+  # The consumer is a SEPARATE PROCESS, started by the injector before the
+  # producer. It is not born from fork(): the child of a fork inherits an
+  # LTTng-UST registration that is valid for the PID of the parent, and it
+  # turned out visible to psutil but silent to the tracepoints (robot,
+  # 271 windows and zero callbacks). In the reference sessions it
+  # must be started by hand together with the other dummy nodes, with --mode
+  # corr_sink and the SAME --node-name as the producer.
+  #
+  # The sink follows the same anti-oracle protocol as the producer: it is born
+  # earlier with the same jitter and survives the end of the injection. Its
+  # columns in the reference are the case that motivated the minimum support
+  # per column: in the old baselines they came in with only 1 observation.
+  duration_seconds: 300
+  node_baseline_seconds: 400
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 1800
+  process_name: "corr_link"
+  heartbeat_hz: 100
+  n_min: 5.0
+  n_max: 15.0
+  route_frac: 0.42
+
+# ── The creep: the Slow Drift anomaly ──────────────────────────────────────
+# It rises so slowly that no 10 s window is ever out of band: +1%/min is +0.17
+# points per window (it was +3%/min and +0.5). Neither the
+# Step detector nor a per-window Broken Correlation detector can catch it
+# early: only the accumulation of evidence over time can.
+#
+# It is not cpu_drift_5min, which despite its name rises in steps of ten
+# points.
+#
+# The duration is long on purpose: the ramp must leave the band on its own,
+# otherwise there is no Step detector instant against which to measure the
+# lead, which is the only result this anomaly produces.
+cpu_creep:
+  # 20 min. With the ramp at +1.0 points/min it reaches 20 points:
+  # the duration is NOT lengthened, because 60
+  # points at this slope would need 60 minutes and a single run would eat a
+  # third of the session. The reason the duration was chosen long is still met:
+  # the Step detector band is five percentage points wide, so the ramp leaves
+  # it on its own around the fifth minute and the Step detector instant against
+  # which to measure the lead still exists. What is lost is the high end of the
+  # ramp, that is the regime in which the fault is full-blown.
+  duration_seconds: 1200
+  # 10 minutes, not 5: the conformal p-value has a resolution floor equal to
+  # 1/(n_calibration + 1). Keeping 40% of the reference for calibration, 300 s
+  # give 30 windows -> 12 for calibration -> floor 0.077, above alpha = 0.05:
+  # no window could be flagged on its own and the lead comparison would have no
+  # term of comparison. With 600 s one gets 60 windows -> 24 -> floor 0.040,
+  # below alpha.
+  node_baseline_seconds: 600
+  # Anti-oracle protocol, as for the corr_* types (see the comment above the
+  # correlation section): jitter on the warm-up, a dummy node that survives the end
+  # of the ramp and a lead at the start of the recording via --anticipo-s.
+  # Without it, birth and death of the d30_* columns of creep_probe would
+  # coincide with the label exactly as for the corr dummy nodes.
+  #
+  # BAPTISM (verdict (b) of block 15): /creep_probe must also
+  # appear in the REFERENCES, like the six corr dummy nodes. Its clean instance is
+  # the ramp mode with --degrade-s 0 (never degraded; the baseline oscillates
+  # between base_min and base_max as in the real run), DEFAULT heartbeat (5 Hz:
+  # the injector does not pass --heartbeat-hz for cpu_creep) and the same node
+  # name creep_probe. It is started by accendi_sonde in robot/sim_session.sh
+  # (and by the equivalent procedure on the robot in
+  # experiments/sessions/RACCOLTA_L2_L3_20260804.md, not published,
+  # kept by the authors).
+  baseline_jitter_max_seconds: 200
+  # 3300 and not 1800: the creep tail reaches 3000 s (see below) and the dummy node
+  # must survive the whole tail, with 60 s of margin. It is a self-shutdown
+  # ceiling, not a wait: raising it costs no machine time.
+  post_run_seconds: 3300
+  # Anti-position protocol: the creep needs intervals of ITS OWN,
+  # and it is the example for which the per-type override exists.
+  #
+  # wait >= 600 s, not 400 like the corr_* types: the conformal p-value of the
+  # Slow Drift detector has a resolution floor 1/(n_calibration + 1), and
+  # keeping 40% of the reference for calibration it takes 60 clean windows to
+  # get down to 0.040, below alpha = 0.05. It is the same reason why
+  # node_baseline_seconds is 600 and not 400 here (see the comment above).
+  #
+  # duration U(900,1500) instead of U(200,600): the ramp must leave the band ON
+  # ITS OWN, otherwise the Step detector instant against which to measure the
+  # lead does not exist, and that lead is the only result this anomaly
+  # produces. At +3%/min it takes at least 15 minutes. The mean of the interval
+  # is 1200 s, that is exactly today's duration_seconds: the randomisation of
+  # the creep has ZERO COST in machine time, and serves only to break the
+  # invariant "the segment always lasts 121 windows", which on the 6 honest
+  # creeps holds 6 times out of 6.
+  #
+  # tail U(60,3000) instead of U(60,1500): the creep is the hardest terrain to
+  # clean up, because its segment takes from 30 to 55 percent of the recording
+  # and an average template of the other runs' labels almost always hits it.
+  # Measured on 21 drawn runs: with the tail at 1500 the leave-one-fold-out
+  # tail oracle stays at 0.8687 and the fraction oracle at 0.9678; with the
+  # tail at 3000 they drop to 0.6247 and 0.8866. It costs 13 more minutes per
+  # recording, but the creeps of a campaign are 6 or 7, so in total it is about
+  # an hour and a half: it is the best ratio of this whole recipe.
+  protocollo_posizione:
+    attesa_s:         [600, 1500]
+    durata_s:         [900, 1500]
+    coda_s:           [60, 3000]
+    coda_economico_s: [120, 900]
+  process_name: "creep_probe"
+  # SLOWED FROM 3.0 TO 1.0, and the reason is a measurement on
+  # the robot that had not been made before. The reasoning that chose
+  # /move_group was calibrated on the CPU base of the SIMULATION, 13.71% of a
+  # core: with the absolute floor of the quota at 2% one reaches 85.4%
+  # starvation, and at +3.0 points/min the ramp does not saturate within the
+  # maximum 25 min that can be drawn. On the robot aggregates (recordings A, B
+  # and C) /move_group sits at 2.6-2.8%: the maximum starvation
+  # becomes 23% and at +3.0 the ramp HITS THE FLOOR IN ABOUT EIGHT MINUTES. The
+  # rest of the run would be flat, that is a run labelled "slow degradation"
+  # that degrades for a third of the time.
+  # At +1.0 points/min the 23 points are covered in about 23 minutes, which
+  # spans the whole run on both machines.
+  # A limit remains that must be declared in the paper: on the robot standing
+  # still the amplitude of the creep is 23% against 85% in simulation, and it
+  # is not a parameter, it is the node that does little work while the robot
+  # stands still.
+  pct_per_min: 1.0
+  max_pct: 60.0
+  # The base load OSCILLATES between these two values already during the
+  # baseline. It is not a detail, it is what makes the drift a creep: the Step
+  # detector computes the band as median +- k*MAD with a minimum floor, and
+  # with a flat baseline the MAD is ~0, the floor dominates (absolute_floor =
+  # 5.0 for cpu_pct_mean) and the band is five percentage points wide.
+  #
+  # Measured, same node and same ramp at +2%/min:
+  #   flat base        7.8-8.2%    MAD 0.1   band up to 13.0%   Step after 0.2 min
+  #   variable base   15.9-30.4%   MAD 4.1   band up to 49.7%   Step never in 4 min
+  #
+  # With the band at 25 points and a drift at +0.5%/min the Step detector takes
+  # fifty minutes to leave it, while the CUSUM fires after five: those
+  # forty-five minutes are the only window in which the sequential detector can
+  # prove something. With the flat base the lead would be negative.
+  base_min: 5.0
+  base_max: 25.0
+
+# ── THE TWINS ON A REAL NODE ──────────────────────────────────
+#
+# THE OBJECTION, which is well founded. In the whole corpus collected with the
+# honest protocol (blocks 15-20) the node that falls ill is ALWAYS one of our
+# dummy nodes: /corr_probe, /corr_pubratio, /corr_cpumsg, /corr_thrleak, /corr_link,
+# /creep_probe. They are real ROS 2 nodes, classes that inherit from
+# rclcpp::Node, with timers, publishers and callbacks, traced by LTTng like all
+# the others: so it is NOT true that "they are not ROS nodes". It is true,
+# though, that we added them for the experiment and that they are not in the
+# robot stack, and two measurable consequences follow from that.
+#   1. Nobody downstream reacts, because the output of a dummy node does not enter
+#      any control loop: we see nothing of the PROPAGATION.
+#   2. A dummy node written by us is more stationary than a production node, so its
+#      "normal" is easier to model than the normal of a stack node will ever
+#      be.
+#
+# THE ANSWER IS NOT "do it on a real node", it is the TWIN-ARM COMPARISON. In
+# the SAME campaign the same fault is injected twice, once on the dummy node and
+# once on a stack node, with the same protocol, the same three position draws
+# and the same seeds: only one thing changes, who falls ill. The measurement
+# that answers the objection is the PAIRED difference between the two rows.
+# Small gap: all the work done with the dummy nodes is justified retroactively.
+# Large gap: we have discovered something true. In both cases the result is
+# publishable, and that is why the campaign can be bought sight unseen.
+#
+# HOW A STACK NODE IS MADE ILL WITHOUT TOUCHING ITS CODE: from outside, on its
+# process, with ros2_anomaly/injection/real_node_degradation.py. The ground
+# truth stays EXACT because we know which process we throttled and at which
+# nanosecond.
+#
+# ── WHY /move_group AND NOT ANOTHER ────────────────────────────────────────
+#
+# Measured on the 00_baseline of block 20 of the simulation (92 windows of
+# 10 s). Mean
+# per window of the REAL nodes only, those of the stack:
+#
+#   node                          cb_count  pub_count   cpu%  thread  match
+#   /bridge_ros_gz                    6971       9557  42.61      18  ros_args
+#   /joystick_relay                    ---          7  25.11      11  substr.
+#   /move_group                      33989         20  13.71      41  exact
+#   /play_motion2_executor           20079        ---   9.96      35  substr.
+#   /robot_state_publisher            6982        114   3.43      12  exact
+#   /twist_mux                        6750         17   2.94      12  exact
+#   /gripper_left_grasper_srv          ---         10   2.88      16  ros_args
+#   /gripper_right_grasper_srv         ---         10   2.87      16  ros_args
+#   /twist_marker                     6725        ---   2.87      12  exact
+#   /mobile_base_controller            ---        ---   0.00       3  substr.
+#
+# /move_group was chosen. Four reasons, in order of weight.
+#
+#   (1) It is the stack node with the most CALLBACK ACTIVITY: 33989 callbacks
+#       per window, that is almost twice the second (/play_motion2_executor,
+#       20079) and almost five times /bridge_ros_gz. The eight cb_* columns are
+#       half of the Step detector metrics: a target that does not fill them
+#       measures the blindness of the instrument, not the fault.
+#   (2) Its base CPU can carry the ramp. The floor of the degrader's quota is
+#       ABSOLUTE (2% of a core), so the maximum reachable starvation is 1 -
+#       0.02/base: with the base of /move_group, 13.71% of a core, one reaches
+#       85.4% intensity, which at +3 points per minute falls at 28.5 minutes,
+#       that is BEYOND the maximum duration that can be drawn for the creep (25
+#       min). The ramp never saturates inside the recording. On the bench,
+#       with a base of 5.87%, it saturated at 65.9%.
+#   (3) The collector matches it by EXACT name (rank 3), the highest rank
+#       obtainable without a map. With --mappa-nodi, which run_block.sh always
+#       passes, it rises to rank 4.
+#   (4) It has 41 threads and hosts two other nodes in the same process
+#       (/moveit_simple_controller_manager, /move_group_private_*): the
+#       per-thread cgroup migration is exactly the case already tested in the
+#       container (9 threads out of 9 moved).
+#
+# WHY NOT THE OTHERS, one by one, because "I chose the most active one" is not
+# a justification:
+#
+#   /bridge_ros_gz  has the highest CPU (42.61%) and would be the obvious
+#       candidate, but it is the bridge to Gazebo, that is the SUBSTRATE of the
+#       simulated world: throttling it slows down clock, sensors and commands
+#       of everyone together. The fault would stop being node level and would
+#       contaminate the twin arm that must act as the comparison. Moreover this
+#       node does not exist on the physical robot, so nothing learnt there
+#       transfers.
+#   /twist_mux, /mobile_base_controller, /robot_state_publisher  are on the
+#       degrader's FORBIDDEN list (23 entries, substring match on the name and
+#       on the command line). They are motion control: the exemption exists
+#       only in simulation and it is exactly the kind of shortcut that must not
+#       be taken out of habit.
+#   /joystick_relay and the two gripper_*_grasper_srv  have an EMPTY cb_count
+#       in all 92 windows: eight of the thirteen Step detector metrics are
+#       blind on them by construction.
+#   /twist_marker  has 2.87% CPU: with the absolute floor of the quota the
+#       maximum starvation is 30%, and moreover it is already the target of
+#       freeze_node_30s, so the same node would appear in two types.
+#   /orchestrator_v2  is our background, not the stack: it would be a third
+#       dummy node in disguise, that is the objection all over again.
+#
+# BACKUP TARGET. /play_motion2_executor: second by callbacks (20079), 9.96% CPU
+# (ramp saturation at 80%), 35 threads, inside the PAL stack and outside the
+# forbidden list. Its only defect is that the match is by SUBSTRING (rank 1,
+# the weakest) because rclpy nodes get their name in the code and not in argv:
+# with --mappa-nodi the problem does not arise. It is used with
+# BERSAGLIO_GEMELLE=/play_motion2_executor.
+#
+# ── WHY anomaly_type SAYS cpu_creep AND NOT creep_nodo_vero ────────────────
+#
+# It is not laziness, and it is the most delicate decision of this whole
+# addition. ros2_anomaly/data/build_dataset.py is FROZEN and at line 1099 it
+# discards every sim run whose anomaly_type is not in SIM_EVALUATION_CATALOG,
+# which is a frozenset of six names (the five corr types plus cpu_creep). A
+# twin called creep_nodo_vero would be written, recorded, transferred and then
+# thrown away by the dataset builder with one log line, after having spent its
+# machine time. So the twin writes in the log the SAME anomaly_type as the
+# dummy node it is paired with, and the two arms are told apart by:
+#   target.process_name      move_group  versus  creep_probe / corr_link
+#   protocollo.braccio       nodo_vero   versus  sonda
+#   protocollo.coppia        the same identifier for the two rows
+# All three end up in the manifest, because build_dataset copies the protocollo
+# field in full (line 1126).
+#
+# THE PRICE, and it must be declared: any "per anomaly type" table that does
+# not split on protocollo.braccio MIXES the two arms inside the cpu_creep row
+# and inside the corr_broken_link row. Whoever assembles the tables must split.
+# The right place to write this is the campaign SUMMARY, not only here.
+#
+# ── THE STRUCTURAL ADVANTAGE OF THE NEW ARM ────────────────────────────────
+#
+# A stack node is alive from BEFORE the recording starts and stays alive AFTER
+# it ends. So for it the presence oracle, the one that cost us the first
+# withdrawn result (VUS-PR 1.0: the mere birth of the dummy node's d30_*
+# columns was enough to separate the windows), CANNOT EXIST BY CONSTRUCTION. It
+# was not shrunk with the lead, the jitter and the survival: there is simply
+# nothing to shrink. ros2_anomaly/data/check_protocol.py says so by itself on
+# these runs, with the line "nessuna sonda: controlli a/b/c non applicabili",
+# and the same sentence is in the protocollo.oracolo_di_presenza field of every
+# recording of the new arm.
+
+creep_nodo_vero:
+  # THE CREEP TWIN. A processor starvation ramp on a stack node, with the same
+  # shape as the dummy node: +1 point per minute, that is +0.17 points per 10 s
+  # window, which is below the Step detector band by construction and is the
+  # whole reason the Slow Drift detector exists.
+  gemella_di: "cpu_creep"
+  nodo: "/move_group"
+  nodo_riserva: "/play_motion2_executor"
+  meccanismo: "fame_cpu"
+  # The same name as the dummy node twin: see the comment above on
+  # SIM_EVALUATION_CATALOG, which is frozen.
+  tipo_anomalia_nel_log: "cpu_creep"
+  # +1.0 points per minute, identical to pct_per_min of cpu_creep. It is NOT a
+  # parameter to tune: it is the same shape, otherwise the difference between
+  # the two rows measures the shape of the ramp instead of measuring who falls
+  # ill.
+  rampa_per_minuto: 1.0
+  intensita_iniziale: 0.0
+  # 100 and not 85.4: the ceiling is not reached (the maximum duration that can
+  # be drawn is 25 min, saturation falls at 28.5) and setting it to 85.4 would
+  # mean tuning the parameter on the measured base of a node, which changes
+  # from boot to boot. If one day the ramp really saturates, the log says so by
+  # itself with intensita_di_saturazione_pct and quota_al_minimo_da_s.
+  intensita_massima: 100.0
+  passo_rampa_s: 10.0
+  # The three position draws are NOT here: they are inherited from the plan of
+  # the twin (cpu_creep, so wait U(600,1500), duration U(900,1500), tail
+  # U(60,3000)) by passing the same seed to the degrader. Declaring them a
+  # second time would mean being able to get them wrong a second time.
+
+corr_link_nodo_vero:
+  # THE TWIN OF THE CORRELATION BREAK. netem delays the messages on the UDP
+  # ports of the target only: the delay hits that node and not the whole DDS of
+  # the machine.
+  #
+  # WHY IT IS THE TWIN OF corr_broken_link AND NOT OF ANOTHER corr. That pair
+  # is "pub_count of one node against cb_count of ANOTHER", that is it is the
+  # only one in the catalogue that needs two nodes, and so the only one in
+  # which PROPAGATION is inside the definition of the anomaly. In the dummy node arm
+  # the two ends are /corr_link and /corr_link_sink, both ours, and that is
+  # exactly the point of the objection. Here the netem filter takes source port
+  # AND destination port, so it also delays what /move_group RECEIVES: the
+  # producers (/bridge_ros_gz, /robot_state_publisher) keep publishing at their
+  # rate and with their pub_count intact, while the cb_count of the real
+  # consumer arrives late. The upstream end and the downstream end are two
+  # stack nodes.
+  #
+  # THE SIGNATURE MEASURED on the bench, and it is the shape that is
+  # needed: flat CPU (5.59 -> 5.39%), involuntary context switches dropped to
+  # zero (25.96/s -> 0/s), 1782 delayed packets. A relationship break with no
+  # signature on the CPU: if a univariate detector catches it, it catches it by
+  # chance.
+  gemella_di: "corr_broken_link"
+  nodo: "/move_group"
+  nodo_riserva: "/play_motion2_executor"
+  meccanismo: "ritardo_messaggi"
+  tipo_anomalia_nel_log: "corr_broken_link"
+  # STEP, not ramp: corr_broken_link is a step (route_frac goes to 0.42 at the
+  # onset and stays there), so the twin must be a step. intensita_fissa: 100
+  # switches the ramp off and keeps the full delay for the whole drawn
+  # duration.
+  intensita_fissa: 100.0
+  ritardo_ms: 50.0
+  ritardo_jitter_ms: 10.0
+  # LOSS, and not only delay. Correction from the adversarial acceptance test
+  #, measured in the container and not deduced.
+  # The corr_broken_link dummy node does NOT delay anything: it sends 42% of the
+  # messages to the consumer (route_frac 0.42) and diverts the rest elsewhere,
+  # that is the cb_count of the consumer DROPS by 58% while the pub_count of
+  # the producer stays intact. That is the correlation break.
+  # A constant delay of 50 ms MOVES the packets, it does not remove them, and a
+  # count per 10 000 ms window does not change except for the fraction that
+  # crosses the boundary, that is less than 1 percent. Measured: 2403 packets
+  # delayed on the target and the downstream consumer stuck at exactly 20
+  # msg/s, unchanged, with flat CPU. With the delay alone the twin would have
+  # injected a DIFFERENT fault from that of the dummy node, and the difference
+  # between the two rows would have measured "loss versus delay" instead of
+  # "dummy node versus real node", which is exactly the confound that the twin-arm
+  # comparison exists to remove.
+  # 58 = 100 x (1 - route_frac). It is not a parameter to tune: it is the same
+  # number as the dummy node, read from its own entry above.
+  # With 58% loss the same consumer dropped from 20 to about 12 msg/s, with the
+  # variance one expects from CycloneDDS retransmissions.
+  # The delay stays on because a node throttled on the network has both, and
+  # because without delay the signature would be indistinguishable from an
+  # application-level loss.
+  perdita_pct: 58.0
+  passo_rampa_s: 10.0
+  # TWO WAYS IN WHICH THIS MAY NOT BITE, and they are declared because the
+  # preflight looks at them before burning half an hour of machine time:
+  #   shared-memory transport: if the DDS of the target does not go through the
+  #     loopback, netem does not see a single packet and the degrader exits
+  #     rc=3 (build_dataset downgrades it by itself to a sham control, line
+  #     486). In the simulation container the transport is CycloneDDS with
+  #     ROS_LOCALHOST_ONLY=1 and the ports are there: verified.
+  #   no NET_ADMIN: it falls back on micro freezes, which delay the PROCESSING
+  #     and not the TRANSMISSION. It is a different thing, it also shows in the
+  #     CPU, and it is written in degrado.ripiego. A twin on the fallback is
+  #     not the twin that is needed: it must be redone or declared.
+
+# ── THE FOUR OVERT FAULTS ON A REAL NODE ──────────────────────
+#
+# WHY THEY EXIST. The Step detector (the four-detector voting ensemble of
+# ros2_anomaly/detectors/step/multi_method.py, not the band alone) is the only
+# detector whose job is OVERT faults: sudden loads, disappearing flows,
+# throttling. In the new campaign there were no overt faults: only five
+# correlation breaks, one slow degradation and the two twins were left, that is
+# exactly the terrains on which the Step detector is blind by construction or
+# nearly so. Its only result would have stayed on the 23 overt faults of July,
+# which the anti-oracle verifier rejects (LOO positional oracle 0.9947 median)
+# and on which a placebo decider catches 23 faults out of 23. With these four
+# the Step detector number is born inside the randomised protocol, and the
+# collapse of the placebo on this terrain is the check that makes it
+# defensible.
+#
+# WHY ON A REAL NODE AND NOT ON THE WHOLE MACHINE. The machine-wide overt faults
+# (cpu_burst_60s, ram_exhaust_90s, io_disk_90s, network_throttle_60s) stress
+# the WHOLE COMPUTER with stress-ng and tc. Two consequences, both fatal:
+#   1. there is no culprit node, so that terrain cannot answer the question
+#      "did you point at the right node";
+#   2. the co-tenancy sentinel would read them as EXOGENOUS load and
+#      would be right, because that is precisely what they are: global RAM and
+#      CPU moving together without the sum of the RSS or of the CPU of the
+#      traced nodes explaining it (the ROS graph veto does not fire). Recording
+#      them today would mean manufacturing ourselves the runs that one of our
+#      own tools rejects.
+# With the degrader the same phenomenology is obtained on ONE specific process,
+# and the ROS graph veto fires because the movement is inside the graph.
+#
+# ── HOW THE FOUR WERE CHOSEN, AND THE CRITERION DECLARED BEFOREHAND ────────
+#
+# Criterion, three conditions in AND:
+#   (a) the Step detector at its declared OPERATING POINT
+#       (quattro_unanimous_K2, the P-C configuration) catches the fault
+#       in the operating sense on ALL runs of that type;
+#   (b) the phenomenology is obtained with a mechanism of
+#       ros2_anomaly/injection/real_node_degradation.py that is AVAILABLE
+#       (preferred mode, not fallback) in the simulation container;
+#   (c) the fault stays on the PROCESS and does not touch the machine,
+#       otherwise we are back to the problem these four exist to remove.
+#
+# (a) on its own promotes five types out of eleven: cpu_burst_60s 2/2,
+# cpu_pulse_15s 2/2, node_cpu_runaway 2/2, ram_exhaust_90s 2/2,
+# topic_subscriber_storm 2/2. tf_publisher_drop 2/3 and hri_memory_leak 2/3
+# come close to the criterion; callback_slowdown 0/2 and topic_spike 0/2 miss
+# it, and they are the two types that the operating point does NOT detect at
+# all.
+#
+# (b) and (c) remove the two best by VUS-PR and the third:
+#   ram_exhaust_90s and hri_memory_leak  the node-level pressione_memoria
+#       mechanism needs memory.high on the cgroup of the target, and the memory
+#       controller CANNOT be delegated in this container. Measured today,
+#       On the running tiago-gz container: `echo +memory >
+#       /sys/fs/cgroup/cgroup.subtree_control` exits 1, subtree_control stays
+#       empty and a child cgroup is born with only cpu.*, io.pressure and
+#       memory.pressure, with no memory.high. The fallback is an allocator that
+#       puts the WHOLE machine under pressure, that is exactly the
+#       computer-level fault we are removing, and in fact the degrader refuses
+#       it without --consenti-pressione-globale. Excluded, with the measurement
+#       next to it.
+#   topic_subscriber_storm  needs to CREATE two hundred subscriptions, that is
+#       to add code to a third-party node: it is not an operating-system lever
+#       and it is not what the degrader can do.
+#   declassamento_priorita  (which is not a type but a mechanism) bites only
+#       under contention. On the 00_baseline of block 20 the global CPU
+#       averages 32.9% over 20 logical cores, that is thirteen free cores: with
+#       SCHED_IDLE the target would run anyway and the degrader would honestly
+#       declare that it did not bite. Turning on --con-concorrenza would mean
+#       putting load on the machine, and we are back to square one.
+#
+# What remains is the CPU family and the disappearing flow, which are also the
+# two best supported by the data: 6 runs out of 6 caught in the operating sense
+# for CPU (cpu_burst_60s, cpu_pulse_15s, node_cpu_runaway) and 2 out of 3 for
+# tf_publisher_drop, which is also the only type where the max summary gets
+# 1.0000 VUS-PR against 0.1604 for the count, that is the case where the window
+# has ONE huge cell instead of many shifted cells.
+#
+# The fourth is strozzatura_rete_nodo_vero, and it is the DECLARED EXCEPTION to
+# criterion (a): network_throttle_60s has ONE run only, detected 1/1 but caught
+# in the operating sense 0/1, that is it does not pass the criterion. It is
+# included anyway, for one reason only, and it must be written that it is only
+# one.
+# THE REASON: it is the only one of the four that produces a drop in cb_count
+# WITHOUT a signature on the CPU, that is it tests the boundary between the
+# Step and Broken Correlation detectors on the same node and with the same
+# mechanism as the twin corr_link_nodo_vero, which loses 58% of the packets and
+# is designed to be invisible to the Step detector: here the loss is at 95% and
+# the question "at what dose does the Step detector start to see" has a paired
+# answer inside the same campaign. It is a design question, not a performance
+# already seen.
+#
+# THE SECOND REASON THAT WAS WRITTEN HERE HAS BEEN REMOVED, and
+# it is more useful to say why than to delete it silently. It said: "it is the
+# only overt terrain on which our Step detector had the highest number of all
+# with the count band (0.9452)". That number cannot be cited, for three reasons
+# that are all in the measurement files:
+#   1. on the SAME run the leave-one-fold-out positional oracle is 1.0000:
+#      0.9452 is BELOW its floor,
+#      and a number below the positional floor is not a performance, it is the
+#      shape of the labels;
+#   2. banda_sola_K1 is not the declared operating point. Criterion (a) above
+#      is read on quattro_unanimous_K2, where that same run gets 0.2739 VUS-PR
+#      and 0/1 in the operating sense (mm_franchi_per_tipo.csv);
+#   3. on the same run the placebo decider, which opens no metric, catches it
+#      in the operating sense with precision 0.875 and latency 0
+#      (mm_collaudo_placebo_per_run.csv).
+# Citing 0.9452 as a reason for inclusion meant choosing a type for a number
+# produced by the position of the fault, that is exactly the defect this whole
+# campaign exists to remove. The type stays in, the justification does not.
+#
+# ── WHY TWO CPU TYPES AND NOT ONE ──────────────────────────────────────────
+#
+# cpu_impulso_nodo_vero and cpu_gradino_nodo_vero use the same mechanism and
+# the same intensity, and differ ONLY in the drawn duration. It is the same
+# distinction the old catalogue made between cpu_pulse_15s and cpu_burst_60s,
+# and the data justify it: everything else being equal, quattro_majority_K5
+# gets 0.5764 VUS-PR on cpu_burst_60s and 0.1494 on cpu_pulse_15s, and the
+# median latency of the operating point is 5 s against 0 s. Duration is the
+# axis on which the four-way vote with K = 2 struggles, because a 2-window
+# fault and a 9-window fault do not give the same decider the same number of
+# chances. Intensity is NOT a second axis on purpose: two factors together
+# would make the difference between the two rows non-attributable, which is the
+# same argument for which the twins inherit everything from the dummy node except
+# who falls ill.
+#
+# ── THE DURATION: AN INTERVAL OF ITS OWN FOR THIS FAMILY ───────────────────
+#
+# MIN_DURATION_S is 200 s in ros2_anomaly/injection/anomaly_injector.py, and
+# the reason written there is that with 7 labelled windows no SEQUENTIAL method
+# accumulates evidence (0 out of 25). It is a guarantee of
+# the dummy node family, which serves the Broken Correlation and Slow Drift
+# detectors. For the overt faults it is the opposite: an overt fault 200 s long
+# is no longer overt, and the Step detector works per window, it does not
+# accumulate. The four typical ones of the old catalogue lasted 15, 30, 60 and
+# 90 s, and those are the extremes of this family. So the overt faults declare
+# a minimum duration of their own (MIN_OVERT_DURATION_S = 15 s in
+# anomaly_injector.py) and the injector applies it only to those that declare
+# famiglia: franco_nodo_vero.
+#
+# ── THE WAIT: WHY THE FLOOR IS 520 s AND NOT 240 ───────────────────────────
+#
+# It is not caution, it is a measured flaw of the 23 old overt faults that can
+# be closed here at zero cost. SPOTDetector.fit demands at least 50 reference
+# windows; the P0 reference of a run is its clean stretch before the onset. In
+# the 23 overt runs of July that clean stretch is 24 to 30 windows (counted
+# today on the manifest of experiments/dataset, a local data directory never
+# committed: 22 __pre sessions under 50 windows out of 23), so 26453 cells out
+# of 26453 ended up in the SPOT fallback and on the overt faults the
+# four-detector ensemble was in fact a three-and-a-half ensemble. With the wait
+# at 520 s the reference has 52 windows and SPOT really trains, for the first
+# time on this terrain. 52 is also the SPLIT_BASELINE cut already used on the
+# clean baselines.
+#
+# ── THE TAIL: WHY IT IS DRAWN HERE TOO ─────────────────────────────────────
+#
+# If the tail were fixed, randomising the wait would shift the onset and the
+# end of the recording by the same amount and the distance from the end would
+# stay constant: it is exactly the defect that the anti-position
+# protocol exists to close. Both draws are needed.
+#
+# ── THE TARGET ─────────────────────────────────────────────────────────────
+#
+# /move_group, the same as the two twins, and for the same four reasons already
+# written above (more callbacks per window than anyone, base CPU that can carry
+# the throttling, exact-name match, per-thread migration already tested). Here
+# the second reason weighs even more: the throttling is a STEP at intensity
+# 100, so it goes straight to the absolute floor of the quota (2% of a core)
+# and from 13.71% it drops by a factor of seven. On /twist_marker, which sits
+# at 2.87%, the factor would be 1.4 and there would be nothing to see.
+# None of the four touches the list of the 23 forbidden targets: /move_group
+# contains none of the 23 substrings, and the preflight checks it with the
+# degrader's dry run (exit 2 = refusal) before recording.
+# Backup target /play_motion2_executor, with BERSAGLIO_GEMELLE.
+#
+# ── WHAT THESE FOUR DO NOT SOLVE, AND IT MUST BE WRITTEN ───────────────────
+#
+# build_dataset.py is FROZEN and at line 1099 it discards every sim run whose
+# anomaly_type is not in SIM_EVALUATION_CATALOG, six fixed names. The two twins
+# get away with it by writing the dummy node name in the log
+# (tipo_anomalia_nel_log), but the overt faults CANNOT: doing so would mean
+# mixing four overt faults into the cpu_creep row or into corr_broken_link,
+# that is spoiling exactly the rows the campaign exists to measure. So the four
+# keep their name and the dataset picks them up through an ADDITIVE script,
+# ros2_anomaly/data/extend_with_real_node_faults.py, which imports the real
+# functions of build_dataset without changing a single line of it.
+# The protocollo field, ON THE OTHER HAND, is there, because the degrader
+# writes it: so the three draws reach the manifest exactly as for the dummy nodes,
+# and the block does NOT lose the right to the honest P3 pool (build_dataset
+# grants it only if ALL runs of the block declare the protocollo field).
+
+cpu_impulso_nodo_vero:
+  # The analogue of cpu_pulse_15s: total and very short throttling.
+  famiglia: franco_nodo_vero
+  braccio: nodo_vero
+  nodo: "/move_group"
+  nodo_riserva: "/play_motion2_executor"
+  meccanismo: fame_cpu
+  # STEP, not ramp: an overt fault is sudden by definition. intensita_fissa 100
+  # takes the quota to the absolute floor (quota_minima_frac 0.02 of a core)
+  # from the first step.
+  intensita_fissa: 100.0
+  # 5 s and not 10: with a 15 s duration a 10 s step would give only two
+  # updates. With fixed intensity the value does not change, but the step is
+  # also the rate at which the mechanism rewrites the quota, and on a freshly
+  # created cgroup the first write must arrive at once.
+  passo_rampa_s: 5.0
+  # THE EFFICACY MEASUREMENT AT 30% AND NOT AT 70% OF THE DEGRADATION. The
+  # pilot takes the snapshot at duration x frazione_misura and closes it
+  # secondi_riferimento later: with the default 0.7 and 10 s, a 15 s injection
+  # would end before the measurement is closed (10.5 + 10 = 20.5 > 15), the
+  # pilot would fall back on a 3 s measurement taken AFTER the cycle, and those
+  # 3 s would stretch the degradation beyond the drawn duration. With 0.3 the
+  # measurement fits even in the shortest case (4.5 + 10 = 14.5 < 15). On a
+  # step, measuring at 30% or at 70% is the same thing, because the intensity
+  # is constant: on the ramp of the twin it is not, and in fact there the
+  # default stays 0.7.
+  frazione_misura: 0.3
+  secondi_riferimento: 10.0
+  # Needed ONLY by the economico and fisso modes, where the wait is not drawn
+  # and equals lead + node_baseline + jitter. With 280 and 200, and the 240 s
+  # of lead that run_block always passes, the fallback wait falls between 520
+  # and 720 s, that is above the same floor of 52 reference windows that holds
+  # in completo mode. Without these two lines the fallback would give 300 s
+  # (the default of _probe_plan) and the reference would go back under 50
+  # windows precisely in the modes used when machine time is not enough. Here
+  # they do NOT describe the life of any dummy node: the target is a stack node, and
+  # the degrader writes this by itself in the log (chiavi_di_sonda_omesse).
+  node_baseline_seconds: 280
+  baseline_jitter_max_seconds: 200
+  # The three position draws, with the minimum duration of THIS family.
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [520, 1500]
+    durata_s:         [15, 40]
+    # THE TAIL IS AS WIDE AS THE WAIT, AND IT IS A MEASURED CHOICE, NOT AN
+    # AESTHETIC SYMMETRY. With the measured menu of recipes, on the terrain of
+    # the overt faults only and on 28 recordings:
+    # WAIT AND TAIL EQUALLY WIDE, AND IT IS A CHOICE MEASURED ON FIVE SEEDS,
+    # not an aesthetic symmetry. The menu was
+    # judged on the terrain of the overt faults ONLY (28 recordings, 7 blocks),
+    # because that is where the Step detector will read its number and a floor
+    # computed by mixing different geometries would be low for the wrong
+    # reason:
+    #
+    #   recipe                           min/block    oracles        criteria
+    #   wait 520-1200    tail 60-600        88-93     0.16-0.29      3/5 on 5 seeds
+    #   wait 520-1200    tail 60-1200      107-115    0.11-0.29      5/5 on 3 seeds, 4/5 on 2
+    #   wait 520-1500    tail 60-1500      127-137    0.08-0.25      5/5 ON ALL FIVE
+    #
+    # With the narrow tail the segment always falls in the last third of the
+    # recording: the stopwatch beats the null model by seven hundredths and the
+    # start fraction does not vary enough (sd 0.105 against the required 0.15).
+    # With the tail at 1200 the standard deviation ends up EXACTLY on the
+    # threshold and passes on three seeds out of five, that is the verdict
+    # would depend on the seed and not on the recipe. With 1500 it passes on
+    # five seeds out of five with margin.
+    # The 40 minutes per block that separate the first row from the third, that
+    # is four hours on a six-block campaign, buy the ONLY terrain of the whole
+    # project that the acceptance verifier promotes. The declared fallback, if
+    # machine time is not enough, is the middle row, and it must be written in
+    # NOTE.md like all the other exemptions.
+    coda_s:           [60, 1500]
+    coda_economico_s: [120, 900]
+
+cpu_gradino_nodo_vero:
+  # The analogue of cpu_burst_60s and of node_cpu_runaway: same throttling,
+  # duration of a classic fault.
+  famiglia: franco_nodo_vero
+  braccio: nodo_vero
+  nodo: "/move_group"
+  nodo_riserva: "/play_motion2_executor"
+  meccanismo: fame_cpu
+  intensita_fissa: 100.0
+  passo_rampa_s: 5.0
+  frazione_misura: 0.3
+  secondi_riferimento: 10.0
+  # Needed ONLY by the economico and fisso modes, where the wait is not drawn
+  # and equals lead + node_baseline + jitter. With 280 and 200, and the 240 s
+  # of lead that run_block always passes, the fallback wait falls between 520
+  # and 720 s, that is above the same floor of 52 reference windows that holds
+  # in completo mode. Without these two lines the fallback would give 300 s
+  # (the default of _probe_plan) and the reference would go back under 50
+  # windows precisely in the modes used when machine time is not enough. Here
+  # they do NOT describe the life of any dummy node: the target is a stack node, and
+  # the degrader writes this by itself in the log (chiavi_di_sonda_omesse).
+  node_baseline_seconds: 280
+  baseline_jitter_max_seconds: 200
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [520, 1500]
+    durata_s:         [50, 90]
+    # THE TAIL IS AS WIDE AS THE WAIT, AND IT IS A MEASURED CHOICE, NOT AN
+    # AESTHETIC SYMMETRY. With the measured menu of recipes, on the terrain of
+    # the overt faults only and on 28 recordings:
+    # WAIT AND TAIL EQUALLY WIDE, AND IT IS A CHOICE MEASURED ON FIVE SEEDS,
+    # not an aesthetic symmetry. The menu was
+    # judged on the terrain of the overt faults ONLY (28 recordings, 7 blocks),
+    # because that is where the Step detector will read its number and a floor
+    # computed by mixing different geometries would be low for the wrong
+    # reason:
+    #
+    #   recipe                           min/block    oracles        criteria
+    #   wait 520-1200    tail 60-600        88-93     0.16-0.29      3/5 on 5 seeds
+    #   wait 520-1200    tail 60-1200      107-115    0.11-0.29      5/5 on 3 seeds, 4/5 on 2
+    #   wait 520-1500    tail 60-1500      127-137    0.08-0.25      5/5 ON ALL FIVE
+    #
+    # With the narrow tail the segment always falls in the last third of the
+    # recording: the stopwatch beats the null model by seven hundredths and the
+    # start fraction does not vary enough (sd 0.105 against the required 0.15).
+    # With the tail at 1200 the standard deviation ends up EXACTLY on the
+    # threshold and passes on three seeds out of five, that is the verdict
+    # would depend on the seed and not on the recipe. With 1500 it passes on
+    # five seeds out of five with margin.
+    # The 40 minutes per block that separate the first row from the third, that
+    # is four hours on a six-block campaign, buy the ONLY terrain of the whole
+    # project that the acceptance verifier promotes. The declared fallback, if
+    # machine time is not enough, is the middle row, and it must be written in
+    # NOTE.md like all the other exemptions.
+    coda_s:           [60, 1500]
+    coda_economico_s: [120, 900]
+
+congelamento_nodo_vero:
+  # The analogue of tf_publisher_drop and of freeze_node_30s: the node stays
+  # alive but stops working, and cb_count and pub_count collapse together.
+  famiglia: franco_nodo_vero
+  braccio: nodo_vero
+  nodo: "/move_group"
+  nodo_riserva: "/play_motion2_executor"
+  meccanismo: congelamenti
+  intensita_fissa: 100.0
+  passo_rampa_s: 5.0
+  # 950 out of 1000 = 95% of the cycle stopped, not 100%. Two reasons. The
+  # first is in the code: Congelamenti enforces periodo_s >= stop_s + 0.02, so
+  # 100% cannot be reached and asking for it would give 98% without saying so.
+  # The second is substantive: 50 ms of breathing room per second keep the DDS
+  # participation of the node alive, so the fault stays "the node does not
+  # work" and does not become "the node disappears from the graph", which is
+  # another anomaly and would also change which columns move.
+  stop_ms: 950.0
+  periodo_ms: 1000.0
+  frazione_misura: 0.3
+  secondi_riferimento: 10.0
+  # Needed ONLY by the economico and fisso modes, where the wait is not drawn
+  # and equals lead + node_baseline + jitter. With 280 and 200, and the 240 s
+  # of lead that run_block always passes, the fallback wait falls between 520
+  # and 720 s, that is above the same floor of 52 reference windows that holds
+  # in completo mode. Without these two lines the fallback would give 300 s
+  # (the default of _probe_plan) and the reference would go back under 50
+  # windows precisely in the modes used when machine time is not enough. Here
+  # they do NOT describe the life of any dummy node: the target is a stack node, and
+  # the degrader writes this by itself in the log (chiavi_di_sonda_omesse).
+  node_baseline_seconds: 280
+  baseline_jitter_max_seconds: 200
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [520, 1500]
+    durata_s:         [20, 60]
+    # THE TAIL IS AS WIDE AS THE WAIT, AND IT IS A MEASURED CHOICE, NOT AN
+    # AESTHETIC SYMMETRY. With the measured menu of recipes, on the terrain of
+    # the overt faults only and on 28 recordings:
+    # WAIT AND TAIL EQUALLY WIDE, AND IT IS A CHOICE MEASURED ON FIVE SEEDS,
+    # not an aesthetic symmetry. The menu was
+    # judged on the terrain of the overt faults ONLY (28 recordings, 7 blocks),
+    # because that is where the Step detector will read its number and a floor
+    # computed by mixing different geometries would be low for the wrong
+    # reason:
+    #
+    #   recipe                           min/block    oracles        criteria
+    #   wait 520-1200    tail 60-600        88-93     0.16-0.29      3/5 on 5 seeds
+    #   wait 520-1200    tail 60-1200      107-115    0.11-0.29      5/5 on 3 seeds, 4/5 on 2
+    #   wait 520-1500    tail 60-1500      127-137    0.08-0.25      5/5 ON ALL FIVE
+    #
+    # With the narrow tail the segment always falls in the last third of the
+    # recording: the stopwatch beats the null model by seven hundredths and the
+    # start fraction does not vary enough (sd 0.105 against the required 0.15).
+    # With the tail at 1200 the standard deviation ends up EXACTLY on the
+    # threshold and passes on three seeds out of five, that is the verdict
+    # would depend on the seed and not on the recipe. With 1500 it passes on
+    # five seeds out of five with margin.
+    # The 40 minutes per block that separate the first row from the third, that
+    # is four hours on a six-block campaign, buy the ONLY terrain of the whole
+    # project that the acceptance verifier promotes. The declared fallback, if
+    # machine time is not enough, is the middle row, and it must be written in
+    # NOTE.md like all the other exemptions.
+    coda_s:           [60, 1500]
+    coda_economico_s: [120, 900]
+
+strozzatura_rete_nodo_vero:
+  # The analogue of network_throttle_60s, but on the UDP ports of one node only
+  # instead of on the whole loopback of the machine.
+  famiglia: franco_nodo_vero
+  braccio: nodo_vero
+  nodo: "/move_group"
+  nodo_riserva: "/play_motion2_executor"
+  meccanismo: ritardo_messaggi
+  intensita_fissa: 100.0
+  passo_rampa_s: 5.0
+  ritardo_ms: 50.0
+  ritardo_jitter_ms: 10.0
+  # 95 and not 58. The twin corr_link_nodo_vero loses 58%, which is the
+  # complement of the dummy node's route_frac, and is tuned NOT to have a signature
+  # on the CPU and to remain a Broken Correlation problem. This is an overt
+  # fault: the loss is almost total, the cb_count of the real consumer
+  # collapses and the drop must be visible to a detector that looks at one
+  # metric at a time. The two numbers on the same node and with the same
+  # mechanism give a paired answer to the question "at what dose does the Step
+  # detector start to see".
+  perdita_pct: 95.0
+  frazione_misura: 0.3
+  secondi_riferimento: 10.0
+  # Needed ONLY by the economico and fisso modes, where the wait is not drawn
+  # and equals lead + node_baseline + jitter. With 280 and 200, and the 240 s
+  # of lead that run_block always passes, the fallback wait falls between 520
+  # and 720 s, that is above the same floor of 52 reference windows that holds
+  # in completo mode. Without these two lines the fallback would give 300 s
+  # (the default of _probe_plan) and the reference would go back under 50
+  # windows precisely in the modes used when machine time is not enough. Here
+  # they do NOT describe the life of any dummy node: the target is a stack node, and
+  # the degrader writes this by itself in the log (chiavi_di_sonda_omesse).
+  node_baseline_seconds: 280
+  baseline_jitter_max_seconds: 200
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [520, 1500]
+    durata_s:         [45, 90]
+    # THE TAIL IS AS WIDE AS THE WAIT, AND IT IS A MEASURED CHOICE, NOT AN
+    # AESTHETIC SYMMETRY. With the measured menu of recipes, on the terrain of
+    # the overt faults only and on 28 recordings:
+    # WAIT AND TAIL EQUALLY WIDE, AND IT IS A CHOICE MEASURED ON FIVE SEEDS,
+    # not an aesthetic symmetry. The menu was
+    # judged on the terrain of the overt faults ONLY (28 recordings, 7 blocks),
+    # because that is where the Step detector will read its number and a floor
+    # computed by mixing different geometries would be low for the wrong
+    # reason:
+    #
+    #   recipe                           min/block    oracles        criteria
+    #   wait 520-1200    tail 60-600        88-93     0.16-0.29      3/5 on 5 seeds
+    #   wait 520-1200    tail 60-1200      107-115    0.11-0.29      5/5 on 3 seeds, 4/5 on 2
+    #   wait 520-1500    tail 60-1500      127-137    0.08-0.25      5/5 ON ALL FIVE
+    #
+    # With the narrow tail the segment always falls in the last third of the
+    # recording: the stopwatch beats the null model by seven hundredths and the
+    # start fraction does not vary enough (sd 0.105 against the required 0.15).
+    # With the tail at 1200 the standard deviation ends up EXACTLY on the
+    # threshold and passes on three seeds out of five, that is the verdict
+    # would depend on the seed and not on the recipe. With 1500 it passes on
+    # five seeds out of five with margin.
+    # The 40 minutes per block that separate the first row from the third, that
+    # is four hours on a six-block campaign, buy the ONLY terrain of the whole
+    # project that the acceptance verifier promotes. The declared fallback, if
+    # machine time is not enough, is the middle row, and it must be written in
+    # NOTE.md like all the other exemptions.
+    coda_s:           [60, 1500]
+    coda_economico_s: [120, 900]
+
+# ── THE SHAM RECORDING ON A REAL NODE ─────────────────────────
+#
+# It is the NEGATIVE CONTROL of the overt-fault group, and it is not a fault:
+# the degrader does everything it does in a real injection (finds /move_group,
+# passes the safety checks, measures the clean target, stays there for the
+# drawn duration, measures again, restores and checks it left no residue) and
+# does NOT touch the target even once.
+#
+# WHY THE BASELINE IS NOT ENOUGH, which is the obvious objection. The
+# 00_baseline lasts a fixed 15 minutes, has no degrader attached, has no target
+# node, has none of the three draws and does not have the same length. If the
+# Step detector fires on the four overt faults and not on the baseline, the
+# measured difference also includes "long recording, with a new cgroup, a
+# watchdog on and two efficacy measurements" against "short recording with none
+# of this". With the sham, ONE thing only changes between the two rows: the
+# fault.
+#
+# It is also criterion 4 of section 4.3, the one that
+# ros2_anomaly/data/check_fault_position.py calls controllo_negativo: it asks
+# for recordings WITHOUT a fault with the length drawn from the SAME
+# distribution as the positives. The baselines do not satisfy it, because their
+# length is fixed. This one does, because it inherits wait, duration and tail
+# from the same recipe as the four overt faults.
+#
+# HOW IT CANNOT BECOME A POSITIVE BY MISTAKE. The degrader, with --finta,
+# ALWAYS exits 3, and build_dataset.anomaly_range_seconds (frozen) refuses on
+# its own to give a ground truth to a run with a non-zero exit code. So there
+# is no path by which this recording gets among the positives, not even if
+# someone tomorrow considered it an overt fault. From exit code 3 of a real
+# injection that did not bite it can be told apart in one way only, and it is
+# written in the log: degrado.finta. It enters the dataset as a CONTROL, and
+# the one that puts it there is
+# ros2_anomaly/data/extend_with_real_node_faults.py.
+#
+# WHAT IT IS NOT. It is not a twin (it has no dummy node to be paired with) and it
+# does not count in the geometric terrain of the overt faults: it has no
+# segment, and check_fault_position.py leaves it out of the dry run on purpose,
+# because giving it a fake geometry would lower the floors for the wrong
+# reason.
+#
+# It COSTS one recording, about 32 minutes on average, like an overt fault.
+finta_nodo_vero:
+  famiglia: franco_nodo_vero
+  # THE KEY THAT DISTINGUISHES IT FROM THE FOUR. It is read by run_block.sh (to
+  # pass --finta to the degrader), check_fault_position.py (to NOT give it a
+  # geometry) and extend_with_real_node_faults.py (to put it in the dataset as
+  # a negative control instead of as a positive). One place only, as for
+  # `famiglia` and for `gemella_di`.
+  finta: true
+  braccio: nodo_vero
+  nodo: "/move_group"
+  nodo_riserva: "/play_motion2_executor"
+  # The mechanism is declared but NOT applied: it only says which injection
+  # this recording is imitating. It is fame_cpu because three of the four overt
+  # faults belong to that family.
+  meccanismo: fame_cpu
+  intensita_fissa: 100.0
+  passo_rampa_s: 5.0
+  frazione_misura: 0.3
+  secondi_riferimento: 10.0
+  node_baseline_seconds: 280
+  baseline_jitter_max_seconds: 200
+  porta_il_protocollo_nel_log: true
+  # THE SAME INTERVALS AS THE FOUR OVERT FAULTS, and it is not a convenience:
+  # if the length of the negative control came from another distribution, the
+  # difference between the control and the positives would again include the
+  # length of the recording. The "duration of the degradation" here is the time
+  # during which the degrader stays attached to the target without doing
+  # anything to it, and it covers the interval of all four (15-90 s) instead of
+  # a single piece.
+  protocollo_posizione:
+    attesa_s:         [520, 1500]
+    durata_s:         [15, 90]
+    coda_s:           [60, 1500]
+    coda_economico_s: [120, 900]
+
+# ── MEMORY PRESSURE ON A REAL NODE ────────────────────────────
+#
+# WHY IT EXISTS. The census over all the anomaly_log.json files
+# says that degrado.meccanismo_effettivo takes five values in all, and removing
+# the two fallbacks and the sham control there are TWO real mechanisms (the
+# quota on the cgroup and SIGSTOP) for forty-four faults. Memory is the
+# resource that the literature on aging has injected for twenty years and that
+# has never been touched here. The mechanism has been written
+# (real_node_degradation.PressioneMemoria), has its own autonomous efficacy
+# check, and only this entry was missing.
+#
+# WHAT IT MEASURES THAT NOTHING ELSE MEASURES ALREADY. The signature has the
+# OPPOSITE sign to the memory leak on the same column: here rss_mb_mean DROPS,
+# because the kernel reclaims pages from the target, while in hri_memory_leak
+# it rises. Two faults that move the same column in two directions test the
+# difference between a detector that looks at the magnitude of the deviation
+# and one that also looks at its direction; and for the campaign it is the
+# second mechanism of Macedo/Matias, that is a new family, not a new dose.
+#
+# THE GATE THAT CAN TAKE IT OUT OF THE PLAN, AND IT MUST BE TESTED FIRST.
+# memory.high can be written only if the `memory` controller is delegated to
+# the parent cgroup: prepara() tries to write +memory into
+# cgroup.subtree_control and if the kernel refuses it raises Ripiego. The
+# declared fallback is PressioneMemoriaGlobale, which puts the WHOLE machine
+# under pressure and so dirties every node, the twin arm and the reference: in
+# a campaign it is FORBIDDEN, and it stays forbidden by construction, because
+# its authorisation (--consenti-pressione-globale) is a flag that
+# argomenti_gemella of run_block.sh does not know and that cannot be switched
+# on from this file. Without authorisation the degrader exits with an error,
+# that is a non-zero rc, and the run counts as a sham control instead of as a
+# positive: that is the right outcome and it must be left so.
+# The bench test, to be done on the robot AND in simulation before committing a
+# session (twenty seconds, it touches nothing more):
+#   python3 ros2_anomaly/injection/real_node_degradation.py \
+#     --nodo /move_group --meccanismo pressione_memoria --durata-s 20 \
+#     --intensita-fissa 100 --log-file /tmp/prova_memoria.json
+# and one looks for degrado.efficacia.esito equal to "morde". If it does not
+# pass, this entry leaves the plan and is not recorded: CPU starvation in the
+# container never bit for the same reason (cgroups not writable), and it cost
+# us seven runs out of seven before anyone looked at the fallback field.
+#
+# THE DOSE IS NOT IN THIS FILE, AND THAT IS DELIBERATE. frazione_memoria, that
+# is the memory.high ceiling at the end of the ramp as a fraction of the
+# initial RSS, is NOT among the keys that argomenti_gemella translates into
+# command-line arguments: writing it here would give a number that the degrader
+# does not receive, that is a catalogue that declares one dose and a recording
+# that contains another, which is the worst defect of all because it cannot be
+# seen. The effective value is therefore the code default, 0.7 of the initial
+# RSS, and at intensita_fissa 100 the squeeze is full from the first step. The
+# day a different value is wanted, the row ('frazione_memoria',
+# '--frazione-memoria') must be added to the MAP of argomenti_gemella IN THE
+# SAME commit in which the key is written here: both things together or
+# neither.
+#
+# THE TARGETS. /move_group has an RSS in the order of hundreds of MB, which is
+# the 100-400 MB window asked for by the plan: below 100 MB the 16 MB floor of
+# the code becomes a large fraction of the working set and the squeeze is not
+# felt, above 400 the page reclaim lasts longer than the step.
+pressione_memoria_nodo_vero:
+  famiglia: franco_nodo_vero
+  braccio: nodo_vero
+  nodo: "/move_group"
+  nodo_riserva: "/play_motion2_executor"
+  meccanismo: pressione_memoria
+  # STEP and not ramp: the pressure ramp (45-120 min) is another catalogue
+  # entry and another session. Here the ceiling goes to the floor from the
+  # first step, as in the other overt faults.
+  intensita_fissa: 100.0
+  # 5 s like the other overt faults: with fixed intensity the value does not
+  # change, but the step is also the rate at which the mechanism rewrites
+  # memory.high, and on a freshly created cgroup the first write must arrive at
+  # once.
+  passo_rampa_s: 5.0
+  # 0.3 and not 0.7: the minimum duration of this family is 60 s and the
+  # measurement closes secondi_riferimento after the measurement instant
+  # (0.3*60 + 10 = 28 s, inside; with 0.7 it would be 52 s, at the limit). On a
+  # step, measuring at 30% or at 70% is the same thing, because the intensity
+  # is constant.
+  frazione_misura: 0.3
+  secondi_riferimento: 10.0
+  # Needed ONLY by the economico and fisso modes, where the wait is not drawn
+  # and equals lead + node_baseline + jitter. Same 280/200 as the other overt
+  # faults, for the same reason: with the 240 s of lead that run_block always
+  # passes, the fallback wait falls between 520 and 720 s, that is above the
+  # floor of 52 reference windows.
+  node_baseline_seconds: 280
+  baseline_jitter_max_seconds: 200
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [520, 1500]
+    # U(60,180) and not U(15,90) of the CPU overt faults: page reclaim is not
+    # instantaneous like a quota throttle. The kernel has to enter reclaim, and
+    # below 60 s one risks measuring the transient instead of the steady state;
+    # above 180 the target settles on the new ceiling and the signature fades
+    # by itself.
+    durata_s:         [60, 180]
+    # Tail as wide as the wait, the same measured recipe as the four overt
+    # faults (menu_ricette_franchi.py, 5/5 seeds with 520-1500 / 60-1500).
+    coda_s:           [60, 1500]
+    coda_economico_s: [120, 900]
+
+# ── PRIORITY DEMOTION ON A REAL NODE ──────────────────────────
+#
+# THIS ENTRY IS A TEST OF THE PROTOCOL, NOT A FAMILY, and it must be recorded
+# knowing that. The expected outcome is PRE-REGISTERED: rc=3, that is "it did
+# not bite". The reason is arithmetic and lies in the code of the mechanism:
+# nice and SCHED_IDLE take processor away only if there is CONTENTION, and on a
+# twenty-core machine with /move_group at 32.9% of a core there is no
+# contention. Recording it serves to show that the efficacy check can say no on
+# an injection that was really applied (the threads ARE demoted:
+# degrado.efficacia.sonda_meccanismo says so with tutti_declassati=true), and
+# this is a piece of evidence that no successful run can give.
+#
+# IF IT BIT, THE RUN IS DISCARDED. An rc=0 here would mean that at the time of
+# the injection the machine was under contention from something else: the
+# recording would be a mixture of demotion and unknown load, and there is no
+# way to separate them afterwards.
+#
+# --con-concorrenza IS FORBIDDEN, and the line below switches it off in
+# writing. With concurrency on, the demotion would bite, but what would be
+# measured is the contention we switch on ourselves, that is the
+# FameConcorrenti fallback under another name: a second sample of CPU
+# starvation passed off as a new mechanism. argomenti_gemella adds the flag
+# only if the key is true, so false here is equivalent to not passing it, and
+# it is written anyway because a reader must find the decision, not the absence
+# of a line.
+#
+# ONLY IN SIMULATION, and two runs. On a real robot putting all the threads of
+# a stack node in SCHED_IDLE is a risk that a negative test does not justify.
+#
+# THE DOSE, AS ABOVE, IS NOT HERE. nice_bersaglio and sched_idle are not in the
+# MAP of argomenti_gemella: the code defaults apply, that is nice 19 and
+# SCHED_IDLE on, which is exactly the maximum demotion this entry wants.
+# Whoever wanted nice alone (--no-sched-idle) must first add the key to the
+# MAP, otherwise they would write a number that nobody reads.
+declassamento_nodo_vero:
+  famiglia: franco_nodo_vero
+  braccio: nodo_vero
+  nodo: "/move_group"
+  nodo_riserva: "/play_motion2_executor"
+  meccanismo: declassamento_priorita
+  intensita_fissa: 100.0
+  passo_rampa_s: 5.0
+  con_concorrenza: false
+  frazione_misura: 0.3
+  secondi_riferimento: 10.0
+  node_baseline_seconds: 280
+  baseline_jitter_max_seconds: 200
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [520, 1500]
+    # THE SAME 50-90 s as cpu_gradino_nodo_vero, and it is not a convenience:
+    # the two entries throttle the same node for the same time with two
+    # different tools, and the only difference between the two rows must be the
+    # tool. With different durations the difference would also include the
+    # length of the segment.
+    durata_s:         [50, 90]
+    coda_s:           [60, 1500]
+    coda_economico_s: [120, 900]
+
+# ── THE LONG SHAM OF MEMORY PRESSURE ──────────────────────────
+#
+# WHY finta_nodo_vero IS NOT ENOUGH, though it already exists and is the
+# negative control of the four overt faults. That one draws the duration in
+# U(15,90), the union of the intervals of the four; pressione_memoria_nodo_vero
+# lasts U(60,180). Criterion 4 of section 4.3, the one that
+# check_fault_position calls controllo_negativo, asks for recordings WITHOUT a
+# fault with the length drawn from the SAME distribution as the positives: with
+# the short sham the difference between control and positives would again
+# include the length of the recording, which is exactly the position oracle
+# that the protocol exists to remove.
+#
+# DOES IT ALSO COVER declassamento_nodo_vero? No, and it must not: that one
+# lasts U(50,90), which is inside U(15,90) of finta_nodo_vero. One sham per
+# duration interval, not one per mechanism.
+#
+# The degrader, with --finta, ALWAYS exits 3, and build_dataset refuses on its
+# own to give a ground truth to a run with a non-zero exit code: there is no
+# path by which this recording gets among the positives.
+finta_pressione_memoria_nodo_vero:
+  famiglia: franco_nodo_vero
+  finta: true
+  braccio: nodo_vero
+  nodo: "/move_group"
+  nodo_riserva: "/play_motion2_executor"
+  # Declared and NOT applied: it only says which injection this
+  # recording is imitating.
+  meccanismo: pressione_memoria
+  intensita_fissa: 100.0
+  passo_rampa_s: 5.0
+  frazione_misura: 0.3
+  secondi_riferimento: 10.0
+  node_baseline_seconds: 280
+  baseline_jitter_max_seconds: 200
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [520, 1500]
+    durata_s:         [60, 180]
+    coda_s:           [60, 1500]
+    coda_economico_s: [120, 900]
+
+# ── THE PER-RUN BACKGROUND ────────────────────────────────────
+#
+# WARNING, READ BEFORE TRUSTING THIS BLOCK: NOBODY READS IT.
+# robot/run_block.sh resolves the background ONCE per block, from the
+# environment variable SCENARIO (line
+# SCENARIO="${SCENARIO:-anomaly_run_constant.yaml}" and then
+# SCEN_FILE="$SCENARIO_DIR/$SCENARIO"), and passes it unchanged to all the
+# recordings of the block, baseline included. As long as those lines stay as
+# they are, what is written below is DOCUMENTATION OF AN INTENTION and not
+# configuration: it is written plainly because a key that looks active and is
+# not is worse than a key that is not there.
+#
+# WHAT IS NEEDED FOR IT TO BECOME TRUE. Three lines in run_block.sh, inside
+# registra(), where today there is `if [ -n "$SCEN_FILE" ]`: read
+# `scenario_per_run.<tipo>` from the catalogue, fall back on $SCEN_FILE when
+# the key is not there, and STOP the block if the key is there but the file is
+# not (a control that starts without a background and does not say so collects
+# a baseline under one regime and the positives under another). The value used
+# must then be written in the manifest of the run, like the position mode: a
+# background different from the one believed is the same kind of gap between
+# declared protocol and collected protocol.
+#
+# WHY IT WILL BE NEEDED. Two negative controls of the multi-type catalogue
+# CANNOT be recorded without a per-run background:
+#   occupato_sano_sfondo_pesante  asks for the same sham recording under a
+#     heavy background and under a light background, and the difference between
+#     the two IS the measurement: the Step detector's 12 false alarms out of
+#     416 are measured with the robot standing still and do not answer the
+#     question "ill or only under load";
+#   rampa_carico_sana  asks for a background in 30 s steps with a slope equal
+#     to that of cpu_creep, and it is the only terrain on which the pedestal
+#     quarantine is VALIDATED instead of calibrated.
+# With the per-block background, each of the two would cost a whole dedicated
+# block instead of one recording.
+#
+# THE NAMES BELOW ARE RELATIVE TO SCENARIO_DIR, like SCENARIO. The two new
+# entries (sfondo_pesante.yaml and sfondo_rampa_scalini.yaml) did NOT exist yet
+# when this was written and must be written and pass robot/validate_scenario.py
+# before use (sfondo_pesante.yaml has since been added as
+# ros2/baseline_orchestrator/scenarios/heavy_background.yaml;
+# sfondo_rampa_scalini.yaml still does not exist): the baseline orchestrator
+# clamps commands silently, and a truncated ramp declared complete is worse
+# than no ramp.
+scenario_per_run:
+  attivo: false          # no reader: see the comment block above
+  predefinito: anomaly_run_constant.yaml
+  per_tipo:
+    pressione_memoria_nodo_vero:        anomaly_run_constant.yaml
+    declassamento_nodo_vero:            anomaly_run_constant.yaml
+    finta_pressione_memoria_nodo_vero:  anomaly_run_constant.yaml
+
+# ─────────────────────────────────────────────────────────────────────────
+# LIFECYCLE: the cheapest step in the catalogue
+#
+# WHY IT IS DIFFERENT FROM ALL THE OTHERS. Every other mechanism in this file
+# takes away a RESOURCE (processor quota, memory, priority, bandwidth) and the
+# flow of the node drops as a consequence. Here nothing is missing for anyone:
+# cpu, resident memory and number of threads stay WHERE THEY WERE while
+# cb_count and pub_count go to zero. It is not scarcity, it is a broken
+# CONTRACT, and it is the exact complement of CPU starvation in a catalogue
+# that so far had only scarcity faults.
+#
+# And the ground truth has an INDEPENDENT channel: <nodo>/transition_event,
+# which the node publishes on its own. It is the only fault in the catalogue in
+# which the truth does not come from our injector.
+#
+# ── HOW THE TARGET IS CHOSEN, and it is not a detail ──
+# Measured in simulation: the two managed nodes of TIAGo,
+# /play_motion2_mgr and /play_motion2_executor, are based on ACTIONS and do not
+# publish ANY work topic, only /rosout, /parameter_events and their own
+# transition_event, which do not count. On them the efficacy criterion would
+# reduce to «the state the node declares about itself», and in fact the
+# degrader REFUSES to proceed.
+#
+# So the target must be sought among the managed nodes that really PUBLISH: on
+# the robot the controllers and the sensor drivers do. Before the campaign the
+# census must be run (`ros2 lifecycle nodes` crossed with `ros2 node info
+# <n>`), and the choice must be written here, not decided at launch.
+#
+# The entry keeps `nodo: DA_SCEGLIERE` on purpose: this way the preflight fails
+# loudly instead of recording an hour of nothing on a silent target.
+ciclo_di_vita_disattivato:
+  famiglia: franco_nodo_vero
+  braccio: nodo_vero
+  nodo: DA_SCEGLIERE              # census on the robot: managed AND publishing
+  nodo_riserva: DA_SCEGLIERE
+  meccanismo: ciclo_di_vita
+  # The witness topic: without it, the degrader refuses. It must be filled in
+  # together with the node, from the census.
+  ciclo_topic: DA_SCEGLIERE
+  ciclo_finestra_topic_s: 4.0
+  # Bites if the flow drops below 10% of the clean one. Not zero: a topic with
+  # QoS transient_local can deliver one last message after the stop, and
+  # demanding absolute zero would make a successful injection fail.
+  ciclo_silenzio_frac: 0.10
+  # Two seconds counted from when the command HAS RETURNED, not from when it
+  # starts: starting a ros2cli costs 1-2 s and including it would measure the
+  # instrument instead of the node.
+  ciclo_attesa_stato_s: 2.0
+  ciclo_attesa_testimone_s: 1.5
+  ciclo_timeout_s: 15.0
+  frazione_misura: 0.5
+  secondi_riferimento: 10.0
+  node_baseline_seconds: 280
+  baseline_jitter_max_seconds: 200
+  porta_il_protocollo_nel_log: true
+  # Two geometries: the short step like the CPU overt faults, and a long
+  # variant to see whether the sequential detector accumulates on a flow that
+  # is zeroed instead of degraded. The drawn duration covers both.
+  protocollo_posizione:
+    attesa_s: [520, 1500]
+    durata_s: [15, 90]
+    coda_s: [60, 1500]
+    coda_economico_s: [120, 900]
+
+# ── Machine saturation (internal plan) ──────────────────────
+#
+# The earlier creep weighed at most 0.6 of a core out of 24 and on the robot
+# was worth 0.015-0.027 z per window: no model separated it from the noise.
+# These four take the MACHINE towards near-saturation in 25-35 minutes, with a
+# closed-loop regulator (robot/degrading_node_cpp/src/satura_regolatore.hpp):
+# busy CPU rises linearly up to tetto_cpu, or MemAvailable drops linearly down
+# to pavimento_mem_mb. Once the ceiling is reached it is NEAR DEATH: the label
+# ends there, tenuta_s is held and then released. The question for the models
+# is not «can it be seen?» but «how many minutes before near death».
+#
+# The two dummy node variants carry the load inside /creep_probe (the culprit is
+# visible); the two _ombra ones carry it from satura_ombra, outside ROS (only
+# the effects are visible). The drawn duration is the RAMP; the outer ceiling
+# of the degradation is ramp + hold + 120 s. Soft ceilings here, hard ceilings
+# in the watchdog of run_block.sh (2.5 GB, swap +512 MB, 95% for 15 s, 92 C).
+# The four entries are written out in full, without yaml anchors: some readers
+# of the catalogue are not PyYAML.
+satura_cpu:
+  duration_seconds: 1800
+  node_baseline_seconds: 600
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 600
+  protocollo_posizione:
+    attesa_s:         [600, 900]
+    durata_s:         [1500, 2100]
+    coda_s:           [300, 300]
+    coda_economico_s: [300, 300]
+  process_name: "creep_probe"
+  tetto_cpu: 0.85
+  pavimento_mem_mb: 4096
+  swap_max_mb: 256
+  temp_max_c: 88
+  tenuta_s: 60
+
+satura_mem:
+  duration_seconds: 1800
+  node_baseline_seconds: 600
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 600
+  protocollo_posizione:
+    attesa_s:         [600, 900]
+    durata_s:         [1500, 2100]
+    coda_s:           [300, 300]
+    coda_economico_s: [300, 300]
+  process_name: "creep_probe"
+  tetto_cpu: 0.85
+  pavimento_mem_mb: 4096
+  swap_max_mb: 256
+  temp_max_c: 88
+  tenuta_s: 60
+
+satura_cpu_ombra:
+  duration_seconds: 1800
+  node_baseline_seconds: 600
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 0
+  # satura_ombra exits by itself after the release: without this key the
+  # position draws would not be applied.
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [600, 900]
+    durata_s:         [1500, 2100]
+    coda_s:           [300, 300]
+    coda_economico_s: [300, 300]
+  process_name: "satura_ombra"
+  tetto_cpu: 0.85
+  pavimento_mem_mb: 4096
+  swap_max_mb: 256
+  temp_max_c: 88
+  tenuta_s: 60
+
+satura_mem_ombra:
+  duration_seconds: 1800
+  node_baseline_seconds: 600
+  baseline_jitter_max_seconds: 200
+  post_run_seconds: 0
+  # satura_ombra exits by itself after the release: without this key the
+  # position draws would not be applied.
+  porta_il_protocollo_nel_log: true
+  protocollo_posizione:
+    attesa_s:         [600, 900]
+    durata_s:         [1500, 2100]
+    coda_s:           [300, 300]
+    coda_economico_s: [300, 300]
+  process_name: "satura_ombra"
+  tetto_cpu: 0.85
+  pavimento_mem_mb: 4096
+  swap_max_mb: 256
+  temp_max_c: 88
+  tenuta_s: 60

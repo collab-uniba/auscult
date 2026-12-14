@@ -1,0 +1,146 @@
+# The shortlist of the Broken Correlation, as fixed before the sealed boots were judged: the five entries that read node
+# names and the best one that does not, each with its configuration, persistence rule and reference, where it comes
+# from (a detector of reproduce/correlation.py, a lane refitted with the moving reference, or the launch), its areas
+# on the development boots and its checks, and the order of the development recordings in the calibration on all
+# the development boots (view after view, by run name or by key as text). The thresholds learned on all the
+# development boots are not part of this file. reproduce/test_boots.py applies it through
+# reproduce/correlation.py.
+fault_class: broken_correlation
+nominal_rates:
+- 0.16666666666666666
+- 0.3333333333333333
+- 1.0
+- 6.0
+entries:
+- number: 7
+  model: topic_graph_relations
+  configuration: topic_graph_relations
+  rule: K36
+  reference: moving24
+  source: detector
+  calibration_order: views
+  place: '1'
+  without_names: false
+  adapted_on_run: false
+  repetitions: 1
+  development:
+    area: 0.585666
+    area_tiago: 0.389535
+    area_tiago_pro: 0.741273
+    area_simulation: 0.829063
+    nested_as_the_launch_shortlist: 0.585666
+    nested_with_nothing_of_the_judged_fold: 0.585666
+  checks:
+    rotated_area_mean: 0.0
+    rotated_area_max: 0.0
+    shams_with_an_alarm_at_the_four_points: 0/0/0/0
+- number: 8
+  model: learned_column_pairs
+  configuration: learned_column_pairs
+  rule: S
+  reference: moving24
+  source: detector
+  calibration_order: runs
+  place: '2'
+  without_names: false
+  adapted_on_run: false
+  repetitions: 1
+  development:
+    area: 0.536144
+    area_tiago: 0.545455
+    area_tiago_pro: 0.47609
+    area_simulation: 0.601781
+    nested_as_the_launch_shortlist: 0.536144
+    nested_with_nothing_of_the_judged_fold: 0.536144
+  checks:
+    rotated_area_mean: 0.24
+    rotated_area_max: 1.07
+    shams_with_an_alarm_at_the_four_points: 0/0/0/1
+- number: 9
+  model: gradient_boosted_trees
+  configuration: gradient_boosted_trees@all_three
+  rule: K36
+  reference: P0
+  source: launch
+  calibration_order: keys
+  place: '3'
+  without_names: false
+  adapted_on_run: false
+  repetitions: 4
+  development:
+    area: 0.479426
+    area_tiago: 0.399433
+    area_tiago_pro: 0.413547
+    area_simulation: 0.748601
+    nested_as_the_launch_shortlist: 0.076272
+    nested_with_nothing_of_the_judged_fold: 0.042882
+  checks:
+    rotated_area_mean: 0.0
+    rotated_area_max: 0.0
+    shams_with_an_alarm_at_the_four_points: 0/0/1/1
+- number: 10
+  model: dense_autoencoder
+  configuration: dense_autoencoder#a5e648f1b3
+  rule: K23
+  reference: moving24
+  source: moving_lane
+  calibration_order: keys
+  place: '4'
+  without_names: false
+  adapted_on_run: true
+  repetitions: 1
+  development:
+    area: 0.444626
+    area_tiago: 0.440153
+    area_tiago_pro: 0.31493
+    area_simulation: 0.769231
+    nested_as_the_launch_shortlist: 0.444626
+    nested_with_nothing_of_the_judged_fold: 0.444626
+  checks:
+    rotated_area_mean: 5.66
+    rotated_area_max: 9.45
+    shams_with_an_alarm_at_the_four_points: 1/1/2/5
+- number: 11
+  model: pca_whole_window
+  configuration: pca_whole_window#936dfcc567
+  rule: K23
+  reference: moving24
+  source: moving_lane
+  calibration_order: keys
+  place: '5'
+  without_names: false
+  adapted_on_run: true
+  repetitions: 1
+  development:
+    area: 0.431325
+    area_tiago: 0.348097
+    area_tiago_pro: 0.42721
+    area_simulation: 0.574126
+    nested_as_the_launch_shortlist: 0.431325
+    nested_with_nothing_of_the_judged_fold: 0.422394
+  checks:
+    rotated_area_mean: 3.45
+    rotated_area_max: 8.51
+    shams_with_an_alarm_at_the_four_points: 0/0/0/4
+- number: 12
+  model: name_free_quantile_depth_max
+  configuration: name_free_quantile_depth_max#44136fa355
+  rule: K23
+  reference: moving24
+  source: moving_lane
+  calibration_order: keys
+  place: without names
+  without_names: true
+  adapted_on_run: true
+  repetitions: 1
+  development:
+    area: 0.380643
+    area_tiago: 0.383995
+    area_tiago_pro: 0.28214
+    area_simulation: 0.577081
+    nested_as_the_launch_shortlist: 0.271628
+    nested_with_nothing_of_the_judged_fold: 0.353703
+  checks:
+    rotated_area_mean: 5.54
+    rotated_area_max: 14.69
+    shams_with_an_alarm_at_the_four_points: 0/0/0/2

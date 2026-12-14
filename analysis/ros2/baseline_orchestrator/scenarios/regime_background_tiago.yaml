@@ -1,0 +1,241 @@
+# BACKGROUND WITH ALTERNATING REGIMES for the REGIME CHANGE control on the TIAGo (CLASSIC TIAGo, not Pro).
+#
+# It is regime_background.yaml of the Pro (that is session_b_safe_motion_60min.yaml with loop: true) with the topics and joints of the classic. Twelve phases of 300 s, same names, same periods, same head amplitudes; the gripper and the two torso phases change, for the reasons written below.
+#
+# ##############################################################
+# # WHAT IT IS FOR                                             #
+# ##############################################################
+# It is the second control of family E of the census, after the benign load. The question is: does a detector calibrated on a robot that always does the same thing ring when the robot does a DIFFERENT thing, while being perfectly fine? Here the KIND of work changes, not the amount, and that is the difference the detectors should see.
+#
+# ##############################################################
+# # WHAT CHANGES WITH RESPECT TO THE PRO, AND WHY               #
+# ##############################################################
+# 1. The gripper. The Pro publishes on /gripper_left_controller/joint_trajectory and on /gripper_controller/joint_trajectory with a single joint, both optional, at 0.005 .. 0.065. On the TIAGo the gripper_controller is ONE, it declares TWO joints together (gripper_right_finger_joint, gripper_left_finger_joint, allow_partial_joints_goal False, verified in the container) and the stroke reaches 0.045 m. The phases of the Pro that touched the second gripper are therefore REMAPPED on the only gripper_controller: a single publish, not optional, with both joints, same period and same time_from_start as the Pro, positions 0.005 .. 0.040 in the gripper phases (Pro 0.005 .. 0.065) and 0.010 .. 0.040 in the head_gripper phases (Pro 0.01 .. 0.06, that is the constant background). The time structure does not change: B03 and B09 stay the gripper regime, B05 and B10 stay head_gripper with the same periods.
+#
+# 2. The torso. On the Pro B06_torso_1 and B11_torso_2 move torso_lift_joint, and B12_idle_4 brings it back to 0.15. On the TIAGo the torso is NOT commanded (campaign constraint: the robot does not move in the room, only head and gripper; in the catalogue and in the backgrounds of the TIAGo only head_controller and gripper_controller appear). The two phases stay in the timeline with the same length, so the phase boundaries fall at the same minutes as on the Pro and the cycle stays 3600 s, but they command NOTHING: they are still, and they are called idle_ex_torso because in the activity log it must be clear that there the Pro moved the torso and the TIAGo did not. In the analysis they must be treated as idle, and the Pro against TIAGo comparison on those two phases compares a torso regime with a still one. The torso one-shot in B12 has been removed. Movement regimes: three on the TIAGo (head, gripper, head_gripper) against four on the Pro. The torso of the TIAGo simulation sits at 0.15 m after start-up (read from /joint_states); where it sits on the real robot is TO BE VERIFIED ON THE TIAGo ROBOT, and it is not touched.
+#
+# Choice to be arbitrated, NOT decided here: the two ex-torso phases could instead become a fourth head and gripper regime (for example a slow pan with a period different from B02), to keep four movement regimes as on the Pro. Here the still option is kept because it is the only one that does not invent a regime never recorded on either of the two machines: a fourth new regime would have no term of comparison either on the Pro or in session B of the TIAGo. If the fourth regime is chosen, B06 and B11 change (name, requires and publish) and this comment is updated; the rest of the timeline is not touched.
+#
+# ##############################################################
+# # SAFETY                                                     #
+# ##############################################################
+# ONLY head and gripper move. Base, arm and torso are NEVER commanded. "grep -n -e arm_controller -e torso_controller -e cmd_vel regime_background_tiago.yaml" must return only comment lines. The head amplitudes are those of session B of the Pro (±0.5/0.0 and ±0.4/±0.25), inside the limits of the TIAGo read from the live URDF (pan ±1.309, tilt -1.0472 .. +0.7854). The gripper stays in 0.005 .. 0.040 on a stroke of 0.045 m, with 2 or 3 s for a maximum stroke of 0.035 m (0.0175 and 0.0117 m/s on a limit of 0.05).
+#
+# ##############################################################
+# # HOW TO USE IT                                              #
+# ##############################################################
+# A block WITHOUT injection, with the same shape as the light constant background block and the heavy constant background one: long baseline plus a sham. The three are compared with each other and the only difference is the work the robot is doing. No controller is switched off.
+#
+# WARNING: here the phases change every five minutes, so this background must NOT be used for the runs with injection. It serves only for the controls without a fault, otherwise a phase change and an anomaly become indistinguishable, which is the reason anomaly_run_constant_tiago exists.
+#
+# loop: true because the phase must last longer than the longest recording: with the loop, twelve phases of five minutes cover any length, and run_block.sh stops the orchestrator with SIGINT at the end of the run.
+
+name: sfondo_regimi_tiago
+description: >
+  Sfondo a REGIMI ALTERNATI per il controllo del cambio di regime sul TIAGo
+  TIAGo (classico): dodici fasi da cinque minuti che alternano fermo, testa,
+  pinza e testa piu' pinza, in ciclo continuo. Le due fasi del torso del Pro
+  restano nella timeline come fermo. Nessuna iniezione, nessun controller
+  spento: il robot cambia lavoro e sta bene.
+loop: true
+
+phases:
+
+  - name: B01_idle_1
+    duration_seconds: 300
+    description: REGIME idle. Nessun comando. Riferimento di partenza.
+
+  - name: B02_head_1
+    duration_seconds: 300
+    description: >
+      REGIME head. Pan lento sinistra/destra, ampiezza 0.5 rad, ben dentro il
+      limite di 1.309. Tilt fermo al centro. Identico al Pro.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  # On the Pro this phase published on two gripper topics with one joint each; here a single publish on the only gripper_controller with both joints. Period 8 s and 3 s of stroke as on the Pro; opening 0.040 instead of 0.065, because the stroke of the TIAGo ends at 0.045.
+  - name: B03_gripper_1
+    duration_seconds: 300
+    description: >
+      REGIME gripper. Apertura e chiusura periodica. Testa riportata al centro
+      all'inizio della fase, cosi' il regime e' pulito.
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+    periodic_publishes:
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 8.0
+        fields:
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.040, 0.040]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.005, 0.005]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  - name: B04_idle_2
+    duration_seconds: 300
+    description: >
+      REGIME idle, secondo episodio. La ricorrenza e' cio' che permette a L3 di
+      promuovere il regime invece di trattarlo come novita'.
+
+  # Same regime as the constant background anomaly_run_constant_tiago: head every 4 s at ±0.4/±0.25, gripper every 6 s at 0.010 .. 0.040. On the Pro the gripper was on two topics with one joint each.
+  - name: B05_head_gripper_1
+    duration_seconds: 300
+    description: >
+      REGIME head_gripper. Due controller attivi insieme: carico piu' alto e,
+      soprattutto, una CORRELAZIONE fra le loro metriche che nei regimi
+      precedenti non c'era. E' il caso che L2 deve saper distinguere.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.040, 0.040]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.010, 0.010]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  # On the Pro: REGIME torso, rise 0.05 .. 0.25 with period 20 s. On the TIAGo the torso is not commanded: the phase stays in the timeline, still, to keep the phase boundaries at the same minutes as on the Pro.
+  - name: B06_idle_ex_torso_1
+    duration_seconds: 300
+    description: >
+      Fermo al posto del REGIME torso del Pro. Nessun comando: sul TIAGo il torso
+      non si muove per vincolo di campagna. In analisi e' un idle.
+
+  - name: B07_idle_3
+    duration_seconds: 300
+    description: REGIME idle, terzo episodio.
+
+  - name: B08_head_2
+    duration_seconds: 300
+    description: >
+      REGIME head, secondo episodio. Stessa dinamica della fase B02: se L3
+      funziona deve riconoscerlo come regime GIA' VISTO e non come nuovo.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: B09_gripper_2
+    duration_seconds: 300
+    description: REGIME gripper, secondo episodio. Identico a B03, senza il riposizionamento della testa, come sul Pro.
+    periodic_publishes:
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 8.0
+        fields:
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.040, 0.040]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.005, 0.005]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  - name: B10_head_gripper_2
+    duration_seconds: 300
+    description: REGIME head_gripper, secondo episodio. Identico a B05.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.040, 0.040]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.010, 0.010]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  # On the Pro: REGIME torso, second episode. On the TIAGo: still, like B06.
+  - name: B11_idle_ex_torso_2
+    duration_seconds: 300
+    description: >
+      Fermo al posto del REGIME torso del Pro, secondo episodio. Nessun
+      comando.
+
+  # On the Pro this phase also brought the torso back to 0.15: here the torso one-shot is removed, the torso is not touched.
+  - name: B12_idle_4
+    duration_seconds: 300
+    description: >
+      REGIME idle, quarto e ultimo episodio del ciclo. Riporta la testa in
+      posizione neutra e lascia assestare il sistema prima che il ciclo
+      riparta da B01.
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}

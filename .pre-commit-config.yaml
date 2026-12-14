@@ -1,0 +1,28 @@
+# One configuration for the repository: `pre-commit install` once, from the root.
+# analysis/frozen/ is published as it ran, and collector/tools/rclpy_tracing/rclpy_tracing.py is checked by md5 on
+# the robots: no hook rewrites them.
+exclude: ^(analysis/frozen/|collector/tools/rclpy_tracing/rclpy_tracing\.py$)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: end-of-file-fixer
+        files: ^analysis/
+      - id: trailing-whitespace
+        files: ^analysis/
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      # the analysis: lint with fixes and format, with the rules of analysis/pyproject.toml
+      - id: ruff
+        args: ["--fix"]
+        files: ^analysis/
+      - id: ruff-format
+        files: ^analysis/
+      # the collector: lint only, never a rewrite, with the rules of collector/pyproject.toml
+      - id: ruff
+        files: ^collector/

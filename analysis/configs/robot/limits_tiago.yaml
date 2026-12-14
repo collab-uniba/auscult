@@ -1,0 +1,79 @@
+# configs/robot/limits_tiago.yaml, the REAL limits of the TIAGo, for robot/validate_scenario.py.
+#
+# What it is for. It lets you validate a scenario without having the robot in front of you, for example on the server while writing or inside an automatic check. The live robot remains the best source, because it is the only one that says what the robot actually has mounted today: this file is a snapshot verified and must be redone if the configuration changes.
+#
+#   python3 robot/validate_scenario.py scenario.yaml --limiti configs/robot/limits_tiago.yaml
+#
+# The robot: TIAGo, a CLASSIC TIAGo, not a Pro. Configuration read from the TIAGo launch file of the PAL simulation image:
+#   base_type pmb2 (two-wheel differential base), arm_type tiago-arm (ONE arm with 7 degrees of freedom), wrist_model wrist-2017, end_effector pal-gripper (two-finger parallel gripper), ft_sensor no-ft-sensor, laser_model sick-561, camera_model orbbec-astra.
+#
+# ############################################################################
+# # THE TWO TRAPS, both verified, that invalidate a copy-paste from the Pro scenarios
+# ############################################################################
+#
+# 1. The gripper of the classic reaches 0.045 m, the Pro 0.07. The Pro scenarios command 0.06 and 0.065, which on this robot are OUT OF LIMIT: the controller would have rejected or truncated the trajectory, and the session would have looked normal while the gripper was not doing what was written. Use values within 0.005 .. 0.040, which leave a margin on both sides.
+#
+# 2. gripper_controller declares TWO joints together, read from pal_gripper_controller_configuration/config/gripper_controller.yaml: joints: [gripper_right_finger_joint, gripper_left_finger_joint]. A JointTrajectory that lists only one of them is REJECTED, because allow_partial_joints_goal is false by default in the joint_trajectory_controller. Every gripper command must list BOTH joints with BOTH positions. This is why the controller key below exists: without it check 3 of robot/validate_scenario.py cannot be done.
+#
+# A third difference, less dangerous but worth knowing: the classic has ONE SINGLE gripper_controller, the Pro has gripper_left_controller and gripper_right_controller. A topic /gripper_left_controller/... on this robot publishes into the void.
+#
+# ############################################################################
+# # MINIMUM TIMES imposed by the maximum velocities
+# ############################################################################
+# A time_from_start shorter than the displacement/velocity ratio produces a trajectory that is rejected or executed halfway. The theoretical minimum is not enough, because the real trajectory accelerates and decelerates: the recommended values keep 2 to 3 times the minimum.
+#   gripper, stroke 0.035 m at 0.05 m/s  -> minimum 0.7 s, use 2 s
+#   torso, stroke 0.20 m at 0.07 m/s     -> minimum 2.9 s, use 8 s   (since the torso is forbidden, see controller.torso_controller: the line stays as nameplate data)
+#   head, 0.8 rad at 3.0 rad/s           -> minimum 0.3 s, use 3 or 4 s
+
+# Joint limits, from the URDF files of the container. The tipo field (type) is optional and only serves to print the right unit in messages: rad for a revolute joint, m for a prismatic one.
+giunti:
+
+  # head.urdf.xacro lines 25-26: in the xacro they are written in degrees, from -75 to +75.
+  head_1_joint:  {min: -1.309,   max: 1.309,   vel: 3.0,  tipo: revolute}   # pan
+  # head.urdf.xacro: from -60 to +45 degrees. The Pro only reaches +0.34907, so a Pro tilt fits inside this limit, not the other way round.
+  head_2_joint:  {min: -1.0472,  max: 0.7854,  vel: 3.0,  tipo: revolute}   # tilt
+
+  # torso.urdf.xacro line 157. The Pro goes at 0.035 m/s, HALF: a time_from_start calibrated on the Pro is generous here, never the opposite. The limit stays written because it is true, but the joint is NOT commanded: see controller.torso_controller below.
+  torso_lift_joint: {min: 0.0, max: 0.35, vel: 0.07, tipo: prismatic}
+
+  # gripper.urdf.xacro lines 86 and 126. HERE is trap number 1: 0.045, not 0.07.
+  gripper_left_finger_joint:  {min: 0.0, max: 0.045, vel: 0.05, tipo: prismatic}
+  gripper_right_finger_joint: {min: 0.0, max: 0.045, vel: 0.05, tipo: prismatic}
+
+  # The seven arm joints are NOT listed with their limits, on purpose. We have not measured them and there is no need: they are forbidden, so any command involving them is an error before being a question of limits. They appear under controller.arm_controller, which is enough to have them recognised as existing and forbidden joints.
+
+# Controller -> joints mapping, used by check 3 (partial commands rejected). On the live robot the same information is read from the "joints" parameter of each controller, which is the list the joint_trajectory_controller compares the goal against.
+#
+# Active controllers on the TIAGo and their command topics:
+#   joint_state_broadcaster   no command topic, does not appear here
+#   head_controller           /head_controller/joint_trajectory
+#   torso_controller          /torso_controller/joint_trajectory   NEVER COMMAND (vietato: true below)
+#   gripper_controller        /gripper_controller/joint_trajectory
+#   arm_controller            /arm_controller/joint_trajectory      NEVER COMMAND
+#   mobile_base_controller    /mobile_base_controller/cmd_vel       NEVER COMMAND
+controller:
+
+  head_controller:
+    giunti: [head_1_joint, head_2_joint]
+    parziale_ammesso: false
+
+  # vietato: true (forbidden). Campaign constraint: the TIAGo does not move, only head and gripper are commanded, as on the Pro (catalogue configs/faults/tiago.yaml: controller_comandabili [head_controller, gripper_controller], torso_controller among the controller_vietati). The torso does not move the robot in the room, but if its controller drops during a recording the column sinks under its own weight and the regime changes in the middle of a window: it is outside the two-regime head+gripper design used on the Pro. For robot/validate_scenario.py (check 4, the branch 'nome_controller(topic) in robot.vietati') a scenario that publishes on /torso_controller/joint_trajectory is now an ERROR and not a warning; the text of that message says 'governa base o braccio' (drives base or arm) because it was written for arm and base, and the torso is the third case. giunti and parziale_ammesso stay: the controller exists, and if someone commanded it anyway a partial goal would be rejected regardless.
+  torso_controller:
+    giunti: [torso_lift_joint]
+    parziale_ammesso: false
+    vietato: true
+
+  # The order is that of the configuration file, right before left. For the joint_trajectory_controller the order in the goal does not matter, joints are matched by name: what matters is that BOTH are there.
+  gripper_controller:
+    giunti: [gripper_right_finger_joint, gripper_left_finger_joint]
+    parziale_ammesso: false
+
+  # vietato: true is the way of saying "this controller exists, and that is exactly why no baseline scenario must touch it". The moving arm is the only thing on this robot that can hit a person at chest height.
+  arm_controller:
+    giunti: [arm_1_joint, arm_2_joint, arm_3_joint, arm_4_joint, arm_5_joint, arm_6_joint, arm_7_joint]
+    vietato: true
+
+  # The differential base does not take a JointTrajectory but a Twist on cmd_vel. We list it without joints only to mark it forbidden: if the robot moves during a baseline session, the session is lost in the best case.
+  mobile_base_controller:
+    giunti: []
+    vietato: true

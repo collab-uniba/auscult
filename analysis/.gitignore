@@ -1,0 +1,119 @@
+# analysis/ of the Auscult repository
+
+# Data and model artefacts live outside git (see data/README.md).
+/data/raw/*
+/data/interim/*
+/data/processed/*
+/data/external/*
+!/data/**/.gitkeep
+!/data/**/*.dvc
+!/data/**/.gitignore
+/models/*
+!/models/.gitkeep
+/reports/figures/*
+!/reports/figures/.gitkeep
+*.pt
+*.pth
+*.h5
+*.pkl
+*.joblib
+*.onnx
+*.ckpt
+*.safetensors
+*.npz
+*.parquet
+checkpoints/
+mlruns/
+mlruns_*/
+
+# Run outputs
+results/
+**/results/
+result/
+**/result/
+out/
+out_*/
+**/out/
+**/out_*/
+l1_output/
+**/l1_output/
+live_output/
+**/live_output/
+experiments/dataset*/
+experiments/risultati_*/
+
+# Collector traces
+traces/
+**/traces/
+*.lttng
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# ROS 2 / colcon
+**/build/
+**/install/
+**/log/
+*.colcon_*
+ros2_ws/
+
+# Editors and OS
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs, temporary files, local backups
+*.log
+logs/
+**/logs/
+*.tmp
+*.bak
+*.bak_*
+*.orig
+*.rej
+*.pid
+core.*
+*.prima_*
+
+# Local working material that must never reach the public repository
+*.zip
+*.pdf
+*.pptx
+*.pptx.png
+doc/no_commit/
+
+# Local machine paths (see configs/paths.example.toml)
+configs/paths.local.toml
+
+# The documentation built by make docs-build
+/docs/site/

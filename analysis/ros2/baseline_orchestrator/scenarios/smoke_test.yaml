@@ -1,0 +1,33 @@
+# Very short scenario used for smoke-testing the orchestrator.
+# Three quick phases, no robot-specific assumptions. Useful to check
+# that the runner loads the YAML correctly and actually sleeps through
+# each phase without crashing.
+
+name: smoke_test
+description: Minimal scenario for orchestrator self-test (no robot required).
+loop: false
+
+phases:
+  - name: warmup
+    duration_seconds: 2.0
+    description: Small wait phase to exercise the sleep logic.
+
+  - name: publish_something
+    duration_seconds: 2.0
+    description: Publish one Twist on /cmd_vel to exercise the publisher path.
+    one_shot_publishes:
+      - topic: /cmd_vel
+        message_type: geometry_msgs.msg.Twist
+        fields:
+          linear: {x: 0.0, y: 0.0, z: 0.0}
+          angular: {x: 0.0, y: 0.0, z: 0.0}
+
+  - name: periodic_phase
+    duration_seconds: 4.0
+    description: Run a periodic publisher for a few seconds.
+    periodic_publishes:
+      - topic: /test_periodic
+        message_type: std_msgs.msg.String
+        period_seconds: 1.0
+        fields:
+          data: heartbeat

@@ -1,0 +1,1 @@
+import os; (os.environ.get("RCLPY_TRACING") != "0" and (os.environ.get("RCLPY_TRACING") == "1" or os.path.exists(os.path.expanduser("~/.rclpy_tracing_on")))) and __import__("rclpy_tracing").install()

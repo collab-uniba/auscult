@@ -1,0 +1,173 @@
+# Varied baseline scenario A: LIFECYCLE STRESS (no movement).
+#
+# Goal: populate the L1 reference buffer with EVERY combination of
+# controller activation states observed on this TIAGo Pro. Robot stays
+# still; we only toggle controllers on and off via
+# /controller_manager/switch_controller.
+#
+# Target duration: ~30 minutes.
+# Coverage: each controller cycles through at least three transitions
+# (active -> inactive -> active, or vice versa), so the L1 threshold
+# on count-like metrics (cb_count, pub_count, cb_cpu_share) sees both
+# states for every series.
+#
+# Run this scenario IN PARALLEL with the collector (ros2_collector).
+
+name: tiago_pro_lifecycle_stress_v1
+description: >
+  Version A: lifecycle-only stress baseline. Cycles all controllers
+  through active/inactive states without moving the robot. Use this
+  when you suspect false positives in the L1 detector are driven by
+  controllers being in different lifecycle states between sessions.
+loop: false
+
+phases:
+  # ------------------------------------------------------------------
+  # Phase 0: BASELINE REFERENCE - everything active and idle.
+  # Establishes the canonical "all on" state. 3 min to give the
+  # reference buffer a solid starting point.
+  # ------------------------------------------------------------------
+  - name: "0_all_active_idle"
+    duration_seconds: 180
+    description: >
+      [Phase 0/9] All 7 main controllers active, robot idle. Canonical
+      baseline state for the L1 reference buffer.
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  # ------------------------------------------------------------------
+  # Phase 1: Both grippers OFF.
+  # Both grippers go silent (cb_count drops to 0 on their series).
+  # ------------------------------------------------------------------
+  - name: "1_both_grippers_off"
+    duration_seconds: 180
+    description: >
+      [Phase 1/9] Deactivate BOTH grippers simultaneously. Captures the
+      "no gripper traffic" state. L1 will see cb_count=0, pub_count=0
+      for both gripper controllers.
+    controller_switches:
+      - deactivate:
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  # ------------------------------------------------------------------
+  # Phase 2: Only gripper_left back on.
+  # ------------------------------------------------------------------
+  - name: "2_only_gripper_left_on"
+    duration_seconds: 180
+    description: >
+      [Phase 2/9] Reactivate gripper_left only. gripper_right stays off.
+      Captures the asymmetric state.
+    controller_switches:
+      - activate: [gripper_left_controller]
+
+  # ------------------------------------------------------------------
+  # Phase 3: Swap grippers - right on, left off.
+  # ------------------------------------------------------------------
+  - name: "3_only_gripper_right_on"
+    duration_seconds: 180
+    description: >
+      [Phase 3/9] Swap: gripper_right on, gripper_left off. Mirrors
+      phase 2 on the opposite side.
+    controller_switches:
+      - activate: [gripper_right_controller]
+        deactivate: [gripper_left_controller]
+
+  # ------------------------------------------------------------------
+  # Phase 4: joint_state_broadcaster OFF.
+  # Big signal: cb_count was ~17000 in previous baseline, now 0.
+  # Re-enable the gripper_left to keep symmetry.
+  # ------------------------------------------------------------------
+  - name: "4_joint_state_broadcaster_off"
+    duration_seconds: 180
+    description: >
+      [Phase 4/9] Deactivate joint_state_broadcaster. This is the single
+      most important toggle: the series cb_count and pub_count for
+      joint_state_broadcaster go from ~17000 to 0.
+    controller_switches:
+      - activate: [gripper_left_controller]
+        deactivate: [joint_state_broadcaster]
+
+  # ------------------------------------------------------------------
+  # Phase 5: arm_left OFF.
+  # ------------------------------------------------------------------
+  - name: "5_arm_left_off"
+    duration_seconds: 180
+    description: >
+      [Phase 5/9] Reactivate joint_state_broadcaster, deactivate
+      arm_left_controller.
+    controller_switches:
+      - activate: [joint_state_broadcaster]
+        deactivate: [arm_left_controller]
+
+  # ------------------------------------------------------------------
+  # Phase 6: arm_right OFF (arm_left back on).
+  # ------------------------------------------------------------------
+  - name: "6_arm_right_off"
+    duration_seconds: 180
+    description: >
+      [Phase 6/9] Swap: arm_right off, arm_left on.
+    controller_switches:
+      - activate: [arm_left_controller]
+        deactivate: [arm_right_controller]
+
+  # ------------------------------------------------------------------
+  # Phase 7: gravity compensation controllers ON (arms off).
+  # Captures a rarely-seen state where arms are managed by gravity comp.
+  # ------------------------------------------------------------------
+  - name: "7_gravity_comp_on"
+    duration_seconds: 180
+    description: >
+      [Phase 7/9] Switch arm controllers to gravity compensation mode.
+      Deactivates arm_left/right controllers, activates their gravity
+      compensation counterparts. This captures an alternative arm
+      control state.
+    controller_switches:
+      - activate:
+          - arm_right_controller
+          - arm_left_gravity_compensation_controller
+          - arm_right_gravity_compensation_controller
+        deactivate:
+          - arm_left_controller
+          - arm_right_controller
+        strictness: BEST_EFFORT
+
+  # ------------------------------------------------------------------
+  # Phase 8: head and torso OFF.
+  # ------------------------------------------------------------------
+  - name: "8_head_torso_off"
+    duration_seconds: 180
+    description: >
+      [Phase 8/9] Deactivate head_controller and torso_controller.
+      Restore arm controllers to the standard joint trajectory mode.
+    controller_switches:
+      - activate:
+          - arm_left_controller
+          - arm_right_controller
+        deactivate:
+          - head_controller
+          - torso_controller
+          - arm_left_gravity_compensation_controller
+          - arm_right_gravity_compensation_controller
+
+  # ------------------------------------------------------------------
+  # Phase 9: FINAL - everything back on, settle.
+  # ------------------------------------------------------------------
+  - name: "9_final_all_active"
+    duration_seconds: 180
+    description: >
+      [Phase 9/9] Return to the fully-active state. System settles
+      before the recording ends.
+    controller_switches:
+      - activate:
+          - head_controller
+          - torso_controller

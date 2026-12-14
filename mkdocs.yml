@@ -1,0 +1,59 @@
+site_name: Auscult
+site_description: Runtime monitoring of gray failures in ROS 2-based robotic systems
+site_author: Michele De Carolis and Filippo Lanubile
+repo_url: https://github.com/collab-uniba/auscult
+repo_name: collab-uniba/auscult
+edit_uri: blob/main/docs/
+docs_dir: docs
+site_dir: site
+nav:
+  - Home: index.md
+  - Identifiers kept from the recordings: identifiers.md
+  - Collector:
+      - Overview: collector/index.md
+      - Documentation: collector/DOCUMENTATION.md
+      - The creation session: collector/CREATION_SESSION.md
+      - Tracing on a TIAGo Pro: collector/TRACING_SETUP_TIAGO.md
+      - Simulation and robot: collector/SIM_VS_REAL.md
+  - Analysis:
+      - Overview: analysis/index.md
+      - Data:
+          - Reading the deposit: analysis/deposit.md
+          - The columns: analysis/columns.md
+          - Details of the collector: analysis/collector_details.md
+          - Cost of the instrument and length of a session: analysis/instrument.md
+          - The archive and the reproduction: analysis/archive_and_reproduction.md
+      - Evaluation:
+          - How a detector is judged: analysis/judging.md
+          - Event meter contract: analysis/evaluation/event_metrics_contract.md
+      - Common setup of the detectors: analysis/detectors_setup.md
+      - Alarm methods: analysis/alarm_methods.md
+      - Tables of the paper: analysis/tables.md
+      - Held-out side: analysis/held_out.md
+      - Earlier Step detector (not used in the paper):
+          - Overview: analysis/step/index.md
+          - Detection logic: analysis/step/detection_logic.md
+          - Configuration: analysis/step/configuration.md
+          - Grace period: analysis/step/grace_period.md
+          - Live mode: analysis/step/live_mode.md
+          - Design decisions: analysis/step/design_decisions.md
+          - Departures of two voters: analysis/step/voter_departures.md
+      - Broken Correlation:
+          - Reconstruction models: analysis/broken_correlation/reconstruction.md
+          - Geometry: analysis/broken_correlation/geometry.md
+      - Slow Drift:
+          - Sequential evidence: analysis/slow_drift/index.md
+          - Adaptation policy: analysis/slow_drift/adaptation.md
+      - Data contracts:
+          - gating.csv: analysis/data_contracts/gating_csv_schema.md
+          - alerts.csv: analysis/data_contracts/alerts_csv_schema.md
+          - summary.txt: analysis/data_contracts/summary_txt_schema.md
+      - Robot:
+          - Recording a block: analysis/recording_a_block.md
+          - Recording procedure: analysis/robot_procedure.md
+          - Admission criteria and guards: analysis/admission_and_guards.md
+          - Recovery after a saturation: analysis/recovery_after_saturation.md
+          - Fault injection: analysis/injection.md
+      - Dataset:
+          - The fault catalogue: analysis/fault_catalogue.md
+          - Recording and ground truth: analysis/recording_and_ground_truth.md

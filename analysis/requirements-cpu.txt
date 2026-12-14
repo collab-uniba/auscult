@@ -1,0 +1,4 @@
+# PyTorch 2.13.0 for the processor only: every step that trains no network and runs no pretrained model. Install with
+# --no-deps before requirements-lock.txt, as README.md says.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.13.0+cpu

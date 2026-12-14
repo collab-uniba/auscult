@@ -1,0 +1,8 @@
+fault_class,place,model,configuration,rule,second_protocol_area_tiago,second_protocol_area_tiago_pro,second_protocol_area_simulation,second_protocol_harmonic
+step,1,first_model,first_model__a,S,0.435609,0.271342,0.300178,0.322152
+step,2,first_model,first_model__a@two_robots,K23,0.327388,0.140956,,0.197066
+step,N,second_model,second_model__b,K23,0.457286,0.414590,0.287612,0.371483
+broken_correlation,1,second_model,second_model__b,S,0.254250,0.299082,0.510122,0.324780
+broken_correlation,2,first_model,first_model__a@two_robots,S,0.411085,0.259408,,0.318090
+slow_drift,1,first_model,first_model__a,K23,0.220904,0.319939,0.116931,0.185134
+slow_drift,2,second_model,second_model__b,S,0.421903,0.246298,0.000000,0.000000

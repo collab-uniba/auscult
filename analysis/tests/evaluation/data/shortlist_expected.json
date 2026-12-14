@@ -1,0 +1,306 @@
+{
+ "entries": [
+  {
+   "model": "A4",
+   "without_names": false,
+   "configuration": "A4@two_robots",
+   "rule": "S",
+   "training": "two_robots",
+   "same_detector_under_both_labels": false,
+   "judged_machines": 2,
+   "area_tiago": 0.922683,
+   "area_tiago_pro": 0.819976,
+   "area_simulation": null,
+   "area_harmonic": 0.868303,
+   "area_worst_machine": 0.819976,
+   "same_configuration_in_other_trainings": {
+    "single_machine": {
+     "tiago": 0.886659,
+     "tiago_pro": 0.208149,
+     "simulation": 0.629715
+    },
+    "two_robots": {
+     "tiago": 0.922683,
+     "tiago_pro": 0.819976,
+     "simulation": null
+    },
+    "all_three": {
+     "tiago": 0.74576,
+     "tiago_pro": 0.154493,
+     "simulation": 0.374396
+    }
+   },
+   "best_unit_per_training": {
+    "single_machine": {
+     "configuration": "A4",
+     "rule": "S",
+     "area_harmonic": 0.39893
+    },
+    "all_three": {
+     "configuration": "A4#h2@all_three",
+     "rule": "S",
+     "area_harmonic": 0.742389
+    },
+    "two_robots": {
+     "configuration": "A4@two_robots",
+     "rule": "S",
+     "area_harmonic": 0.868303
+    }
+   }
+  },
+  {
+   "model": "A5",
+   "without_names": false,
+   "configuration": "A5",
+   "rule": "K36",
+   "training": "single_machine",
+   "same_detector_under_both_labels": false,
+   "judged_machines": 3,
+   "area_tiago": 0.800068,
+   "area_tiago_pro": 0.908783,
+   "area_simulation": 0.605995,
+   "area_harmonic": 0.749917,
+   "area_worst_machine": 0.605995,
+   "same_configuration_in_other_trainings": {
+    "single_machine": {
+     "tiago": 0.800068,
+     "tiago_pro": 0.908783,
+     "simulation": 0.605995
+    },
+    "two_robots": {
+     "tiago": 0.505021,
+     "tiago_pro": 0.295868,
+     "simulation": null
+    },
+    "all_three": {
+     "tiago": 0.651186,
+     "tiago_pro": 0.155427,
+     "simulation": 0.348526
+    }
+   },
+   "best_unit_per_training": {
+    "single_machine": {
+     "configuration": "A5",
+     "rule": "K36",
+     "area_harmonic": 0.749917
+    },
+    "all_three": {
+     "configuration": "A5@all_three",
+     "rule": "S",
+     "area_harmonic": 0.46872
+    },
+    "two_robots": {
+     "configuration": "A5@two_robots",
+     "rule": "K36",
+     "area_harmonic": 0.373134
+    }
+   }
+  },
+  {
+   "model": "A3",
+   "without_names": false,
+   "configuration": "A3#h2",
+   "rule": "K36",
+   "training": "single_machine",
+   "same_detector_under_both_labels": false,
+   "judged_machines": 3,
+   "area_tiago": 0.581888,
+   "area_tiago_pro": 0.75107,
+   "area_simulation": 0.804504,
+   "area_harmonic": 0.698816,
+   "area_worst_machine": 0.581888,
+   "same_configuration_in_other_trainings": {
+    "single_machine": {
+     "tiago": 0.581888,
+     "tiago_pro": 0.75107,
+     "simulation": 0.804504
+    },
+    "two_robots": {
+     "tiago": 0.360886,
+     "tiago_pro": 0.219697,
+     "simulation": null
+    },
+    "all_three": {
+     "tiago": 0.886876,
+     "tiago_pro": 0.221555,
+     "simulation": 0.812772
+    }
+   },
+   "best_unit_per_training": {
+    "single_machine": {
+     "configuration": "A3#h2",
+     "rule": "K36",
+     "area_harmonic": 0.698816
+    },
+    "all_three": {
+     "configuration": "A3#h2@all_three",
+     "rule": "S",
+     "area_harmonic": 0.482924
+    },
+    "two_robots": {
+     "configuration": "A3@two_robots",
+     "rule": "K36",
+     "area_harmonic": 0.314705
+    }
+   }
+  },
+  {
+   "model": "A8",
+   "without_names": false,
+   "configuration": "A8@two_robots",
+   "rule": "K36",
+   "training": "two_robots",
+   "same_detector_under_both_labels": false,
+   "judged_machines": 2,
+   "area_tiago": 0.750606,
+   "area_tiago_pro": 0.651167,
+   "area_simulation": null,
+   "area_harmonic": 0.69736,
+   "area_worst_machine": 0.651167,
+   "same_configuration_in_other_trainings": {
+    "single_machine": {
+     "tiago": 0.218406,
+     "tiago_pro": 0.550997,
+     "simulation": 0.267452
+    },
+    "two_robots": {
+     "tiago": 0.750606,
+     "tiago_pro": 0.651167,
+     "simulation": null
+    },
+    "all_three": {
+     "tiago": 0.433065,
+     "tiago_pro": 0.328811,
+     "simulation": 0.650679
+    }
+   },
+   "best_unit_per_training": {
+    "single_machine": {
+     "configuration": "A8",
+     "rule": "S",
+     "area_harmonic": 0.361552
+    },
+    "all_three": {
+     "configuration": "A8@all_three",
+     "rule": "K36",
+     "area_harmonic": 0.435588
+    },
+    "two_robots": {
+     "configuration": "A8@two_robots",
+     "rule": "K36",
+     "area_harmonic": 0.69736
+    }
+   }
+  },
+  {
+   "model": "A7",
+   "without_names": false,
+   "configuration": "A7@two_robots",
+   "rule": "K36",
+   "training": "two_robots",
+   "same_detector_under_both_labels": false,
+   "judged_machines": 2,
+   "area_tiago": 0.890405,
+   "area_tiago_pro": 0.530256,
+   "area_simulation": null,
+   "area_harmonic": 0.66468,
+   "area_worst_machine": 0.530256,
+   "same_configuration_in_other_trainings": {
+    "single_machine": {
+     "tiago": 0.498448,
+     "tiago_pro": 0.292703,
+     "simulation": 0.636552
+    },
+    "two_robots": {
+     "tiago": 0.890405,
+     "tiago_pro": 0.530256,
+     "simulation": null
+    },
+    "all_three": {
+     "tiago": 0.273746,
+     "tiago_pro": 0.670084,
+     "simulation": 0.758323
+    }
+   },
+   "best_unit_per_training": {
+    "single_machine": {
+     "configuration": "A7",
+     "rule": "K36",
+     "area_harmonic": 0.428962
+    },
+    "all_three": {
+     "configuration": "A7@all_three",
+     "rule": "K36",
+     "area_harmonic": 0.464104
+    },
+    "two_robots": {
+     "configuration": "A7@two_robots",
+     "rule": "K36",
+     "area_harmonic": 0.66468
+    }
+   }
+  },
+  {
+   "model": "name_free_X2",
+   "without_names": true,
+   "configuration": "name_free_X2@two_robots",
+   "rule": "S",
+   "training": "two_robots",
+   "same_detector_under_both_labels": false,
+   "judged_machines": 2,
+   "area_tiago": 0.856369,
+   "area_tiago_pro": 0.889718,
+   "area_simulation": null,
+   "area_harmonic": 0.872725,
+   "area_worst_machine": 0.856369,
+   "same_configuration_in_other_trainings": {
+    "single_machine": {
+     "tiago": 0.427087,
+     "tiago_pro": 0.452521,
+     "simulation": 0.725129
+    },
+    "two_robots": {
+     "tiago": 0.856369,
+     "tiago_pro": 0.889718,
+     "simulation": null
+    },
+    "all_three": {
+     "tiago": 0.926618,
+     "tiago_pro": 0.299391,
+     "simulation": 0.817859
+    }
+   },
+   "best_unit_per_training": {
+    "single_machine": {
+     "configuration": "name_free_X2",
+     "rule": "S",
+     "area_harmonic": 0.505872
+    },
+    "all_three": {
+     "configuration": "name_free_X2@all_three",
+     "rule": "S",
+     "area_harmonic": 0.531725
+    },
+    "two_robots": {
+     "configuration": "name_free_X2@two_robots",
+     "rule": "S",
+     "area_harmonic": 0.872725
+    }
+   }
+  }
+ ],
+ "candidates": 11,
+ "models_fitted_on_run": 3,
+ "models_with_mixed_labels": [],
+ "first_excluded_with_names": {
+  "model": "A2",
+  "area_harmonic": 0.637629,
+  "distance_from_last_entered": 0.027051
+ },
+ "second_without_names": {
+  "model": "name_free_X3",
+  "area_harmonic": 0.585711,
+  "distance_from_first": 0.287014
+ },
+ "max_difference_between_the_two_implementations_on_three_machine_units": 1.0000000050247593e-08
+}

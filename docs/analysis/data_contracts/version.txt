@@ -1,0 +1,4 @@
+v1.0  (initial release, ICRA workshop paper)
+  - alerts.csv: 9 columns, see alerts_csv_schema.md
+  - gating.csv: 7 columns, see gating_csv_schema.md
+  - summary.txt: see summary_txt_schema.md

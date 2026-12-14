@@ -1,0 +1,56 @@
+{
+ "synthetic@moving24.CU__fixed_thresholds": [
+  "not_counted.csv",
+  "only_if_wrong.csv",
+  "always_counted.csv",
+  "recordings.csv",
+  "suspensions.csv",
+  "shams.csv",
+  "thresholds.csv"
+ ],
+ "synthetic@moving24.CU__gate_and_scale": [
+  "not_counted.csv",
+  "only_if_wrong.csv",
+  "always_counted.csv",
+  "recordings.csv",
+  "suspensions.csv",
+  "shams.csv",
+  "thresholds.csv"
+ ],
+ "synthetic@moving24.K23__gate_and_scale": [
+  "not_counted.csv",
+  "only_if_wrong.csv",
+  "always_counted.csv",
+  "recordings.csv",
+  "suspensions.csv",
+  "shams.csv",
+  "thresholds.csv"
+ ],
+ "synthetic@moving24.K36__fixed_thresholds": [
+  "not_counted.csv",
+  "only_if_wrong.csv",
+  "always_counted.csv",
+  "recordings.csv",
+  "suspensions.csv",
+  "shams.csv",
+  "thresholds.csv"
+ ],
+ "synthetic@moving24.K36__gate_and_scale": [
+  "not_counted.csv",
+  "only_if_wrong.csv",
+  "always_counted.csv",
+  "recordings.csv",
+  "suspensions.csv",
+  "shams.csv",
+  "thresholds.csv"
+ ],
+ "synthetic@moving24.S__fixed_thresholds": [
+  "not_counted.csv",
+  "only_if_wrong.csv",
+  "always_counted.csv",
+  "recordings.csv",
+  "suspensions.csv",
+  "shams.csv",
+  "thresholds.csv"
+ ]
+}

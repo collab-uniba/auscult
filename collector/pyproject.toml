@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ros2-runtime-collector"
+version = "2.1.2"
+description = "Per-node runtime telemetry of a running ROS 2 stack, from its LTTng tracepoints and the counters of the operating system"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Michele De Carolis"},
+    {name = "Filippo Lanubile"},
+]
+keywords = ["ros2", "tracing", "lttng", "runtime-monitoring", "robotics", "profiling"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: System :: Monitoring",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: POSIX :: Linux",
+]
+
+dependencies = [
+    "psutil>=5.9",
+    "pyyaml>=5.4",
+]
+
+[project.optional-dependencies]
+gpu = ["nvidia-ml-py>=12.0"]
+native = ["numpy>=1.21"]
+dev = ["pytest>=7.0", "ruff>=0.1", "pre-commit>=3.0"]
+all = ["ros2-runtime-collector[gpu,native,dev]"]
+
+[project.scripts]
+ros2-collector = "ros2_collector.cli:main"
+
+[project.urls]
+Repository = "https://github.com/collab-uniba/auscult"
+Documentation = "https://github.com/collab-uniba/auscult/blob/v1.0.0/docs/collector/DOCUMENTATION.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# Syntax errors and pyflakes only: style-only rewrites of the code base are not applied, so that every change stays easy to compare with the code that recorded the data.
+select = ["E9", "F"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

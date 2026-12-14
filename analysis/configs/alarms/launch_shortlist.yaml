@@ -1,0 +1,209 @@
+# The shortlist of the launch: six entries per fault class, five detectors with node names and the best
+# detector without node names, ranked by the harmonic mean over the machines of the area on the development
+# boots. Every entry: the model, whether it is name free, the configuration (model, hyperparameter hash, pool
+# suffix @all_three or @two_robots), the alarm rule, the training (each_machine: one detector per machine;
+# three_machines: one detector on the three machines together; two_robots: one on the two robots), whether the
+# detector is adapted on the run, and the development area per machine, harmonic mean and worst machine.
+# Read by ros2_anomaly/reproduce/launch_shortlist.py, which judges these entries on the held-out boots.
+classes:
+  Step:
+    - model: ridge_cost_on_work_top5
+      name_free: false
+      configuration: "ridge_cost_on_work_top5"
+      rule: K36
+      training: each_machine
+      adapted_on_run: true
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.635188, tiago_pro: 0.978244, simulation: 0.892796}
+        harmonic_mean: 0.807178
+        worst_machine: 0.635188
+    - model: ridge_cost_on_work_max
+      name_free: false
+      configuration: "ridge_cost_on_work_max"
+      rule: K36
+      training: each_machine
+      adapted_on_run: true
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.632917, tiago_pro: 0.978244, simulation: 0.892796}
+        harmonic_mean: 0.805953
+        worst_machine: 0.632917
+    - model: peer_median_shrunk_regression_narrow
+      name_free: false
+      configuration: "peer_median_shrunk_regression_narrow"
+      rule: K23
+      training: each_machine
+      adapted_on_run: true
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.575498, tiago_pro: 0.978244, simulation: 0.779649}
+        harmonic_mean: 0.742117
+        worst_machine: 0.575498
+    - model: tcn_forecaster_node_max
+      name_free: false
+      configuration: "tcn_forecaster_node_max@all_three"
+      rule: K36
+      training: three_machines
+      adapted_on_run: false
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.582928, tiago_pro: 0.778153, simulation: 0.892796}
+        harmonic_mean: 0.728041
+        worst_machine: 0.582928
+    - model: gradient_boosted_trees
+      name_free: false
+      configuration: "gradient_boosted_trees@all_three"
+      rule: S
+      training: three_machines
+      adapted_on_run: false
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 1.0, tiago_pro: 0.418464, simulation: 1.0}
+        harmonic_mean: 0.683419
+        worst_machine: 0.418464
+    - model: name_free_quantile_depth_share_outside
+      name_free: true
+      configuration: "name_free_quantile_depth_share_outside#44136fa355"
+      rule: S
+      training: each_machine
+      adapted_on_run: true
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.451397, tiago_pro: 0.639859, simulation: 0.623719}
+        harmonic_mean: 0.557468
+        worst_machine: 0.451397
+  Broken Correlation:
+    - model: gradient_boosted_trees
+      name_free: false
+      configuration: "gradient_boosted_trees@all_three"
+      rule: K36
+      training: three_machines
+      adapted_on_run: false
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.399433, tiago_pro: 0.413547, simulation: 0.748601}
+        harmonic_mean: 0.479426
+        worst_machine: 0.399433
+    - model: transformer_reference_context_max
+      name_free: false
+      configuration: "transformer_reference_context_max"
+      rule: K36
+      training: each_machine
+      adapted_on_run: false
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.186457, tiago_pro: 0.398268, simulation: 0.342107}
+        harmonic_mean: 0.277852
+        worst_machine: 0.186457
+    - model: ridge_cost_on_work_max
+      name_free: false
+      configuration: "ridge_cost_on_work_max"
+      rule: K36
+      training: each_machine
+      adapted_on_run: true
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.211899, tiago_pro: 0.358683, simulation: 0.280897}
+        harmonic_mean: 0.27107
+        worst_machine: 0.211899
+    - model: theil_sen_pair_residual
+      name_free: false
+      configuration: "theil_sen_pair_residual#ac675e8bda"
+      rule: CU
+      training: each_machine
+      adapted_on_run: true
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.131399, tiago_pro: 0.441397, simulation: 0.640848}
+        harmonic_mean: 0.262321
+        worst_machine: 0.131399
+    - model: tcn_forecaster_node_max
+      name_free: false
+      configuration: "tcn_forecaster_node_max@all_three"
+      rule: K36
+      training: three_machines
+      adapted_on_run: false
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.086495, tiago_pro: 0.073282, simulation: 0.233503}
+        harmonic_mean: 0.101729
+        worst_machine: 0.073282
+    - model: name_free_two_phase_prototypes_hard_negatives
+      name_free: true
+      configuration: "name_free_two_phase_prototypes_hard_negatives#6e25ce2bbc@all_three"
+      rule: K36
+      training: three_machines
+      adapted_on_run: false
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.127244, tiago_pro: 0.217614, simulation: 0.153846}
+        harmonic_mean: 0.158276
+        worst_machine: 0.127244
+  Slow Drift:
+    - model: time_to_exhaustion
+      name_free: false
+      configuration: "time_to_exhaustion"
+      rule: K36
+      training: each_machine
+      adapted_on_run: true
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.403666, tiago_pro: 0.876053, simulation: 0.654717}
+        harmonic_mean: 0.58296
+        worst_machine: 0.403666
+    - model: gradient_boosted_trees
+      name_free: false
+      configuration: "gradient_boosted_trees@all_three"
+      rule: S
+      training: three_machines
+      adapted_on_run: false
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.5, tiago_pro: 0.264561, simulation: 0.666667}
+        harmonic_mean: 0.412097
+        worst_machine: 0.264561
+    - model: robust_zscore_machine_margin
+      name_free: false
+      configuration: "robust_zscore_machine_margin"
+      rule: CU
+      training: each_machine
+      adapted_on_run: true
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.185467, tiago_pro: 0.978244, simulation: 0.216882}
+        harmonic_mean: 0.272113
+        worst_machine: 0.185467
+    - model: theil_sen_slope_cpu
+      name_free: false
+      configuration: "theil_sen_slope_cpu"
+      rule: CU
+      training: each_machine
+      adapted_on_run: true
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.202434, tiago_pro: 0.335835, simulation: 0.246625}
+        harmonic_mean: 0.250579
+        worst_machine: 0.202434
+    - model: voting_ensemble
+      name_free: false
+      configuration: "voting_ensemble#3e0e94a5ac"
+      rule: CU
+      training: each_machine
+      adapted_on_run: true
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.104388, tiago_pro: 0.303598, simulation: 0.588411}
+        harmonic_mean: 0.20586
+        worst_machine: 0.104388
+    - model: name_free_masked_autoencoder_shared
+      name_free: true
+      configuration: "name_free_masked_autoencoder_shared#842644c458"
+      rule: K23
+      training: each_machine
+      adapted_on_run: false
+      development_area:
+        judged_machines: 3
+        per_machine: {tiago: 0.238859, tiago_pro: 0.292623, simulation: 0.553864}
+        harmonic_mean: 0.318829
+        worst_machine: 0.238859

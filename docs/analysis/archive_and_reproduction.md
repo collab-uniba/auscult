@@ -1,0 +1,41 @@
+# The archive and the reproduction
+
+This page says what the data deposit holds for each run and each block, which versions of the code recorded and decoded the data, which numbers of the paper can be computed again and from what, and where the raw traces are. The layout of the deposit and the code that reads it are in [Reading the deposit](deposit.md); the command and the input of every number are in [`REPRODUCE.md`](https://github.com/collab-uniba/auscult/blob/v1.0.0/REPRODUCE.md) at the root of the repository.
+
+## What the deposit holds
+
+The data deposit is DOI [10.5281/zenodo.25203650](https://doi.org/10.5281/zenodo.25203650), version 2.0.0, under CC BY 4.0. Its unit is the block, the recording of one session: the stack is restarted inside the creation session, left to settle, recorded for a clean baseline of 15 minutes, and then the runs follow, back to back.
+
+For every run the deposit holds:
+
+- the aggregate CSV, `traces/session_<stamp>/aggregated_000.csv`, with `session_info.json` beside it (`t0_ns`, window length, capture mode, sources and warnings of the collector);
+- a provenance file, `provenance_pre.json`: host, simulator, ROS and collector versions, and the compatibility fingerprint of the machine;
+- the readings of the validity checks: `ctf_flow.json` and `ctf_streams.json` (the rate of the trace and its per-CPU streams), `memory.json` and `memory.tsv`, `motion_start.json` and `motion_end.json`, `cohabitation.json`, and `guardian.tsv` on the saturation runs ([Admission criteria and guards](admission_and_guards.md));
+- for a fault run, and for a fault-free run, the injection log `anomaly_log.json`, with the target, the onset and the end of the fault, its seeds and the verdict on whether it took effect;
+- `activity.json`, the phases of the background scenario.
+
+For every block the deposit holds its plan, `position_plan.tsv`, with the seed of the block and, for every run, the seed and the drawn wait, fault duration and tail (in the four simulation blocks 120 to 123, which have no such file, the seeds are in each `anomaly_log.json` under `protocol`); its `index.tsv`, one line per recording with its start, duration, windows and outcome, and the verdicts of the guards in its comment lines; and the trace of its creation session, `creation_session/ctf/`, the only raw trace in the deposit. The nodes of the graph of each block that carry no row are listed in `nodes_without_rows.tsv` at the root of the deposit, one line per block.
+
+At the root, `blocks.tsv` has one line per block (machine, session, role, stratum, compatibility fingerprint, recordings and recordings kept, hours recorded and usable, plan) and `runs.tsv` one line per recording, with `kept_by_analysis` and, for every run that the analysis does not keep, the reason in `reason_not_kept`: a run with the same type and seed as a run of a held-out session, an injector that fell back to another mechanism, a saturation that did not reach its ceiling, a run refused by the injector or stopped before its onset, a run whose trace was never decoded. The wait for the stack to settle before the baseline is given by the README of the deposit: five minutes on the robots, and twenty-two in simulation, in the saturation blocks of the TIAGo and in its second clean recording of 120 minutes.
+
+Beside the blocks, in folders of their own, the deposit holds the graph snapshot of every run (`graphs/`), the samples of the cost of the instrument (`instrument_cost/`) and one long recording of the TIAGo Pro at rest (`tiago_pro/long_sessions/`). `MANIFEST.sha256` lists the sha256 of every file.
+
+## Which code recorded and decoded the data
+
+The data were recorded with version 2.0.0 of the collector, in disk mode with its shipped `config.yaml`, and version 1.0.0 of its module `rclpy_tracing`; every `session_info.json` of the dataset gives the collector version 2.0.0. The version string alone does not identify the code: the collector as it was on the machines at the end of the recordings is not part of this repository; the authors keep it and make it available on request.
+
+The collector of this repository, in `collector/` (version 2.1.2, the code of 2.1.1), is the same code translated into English, with one rule of its post-processing corrected: on the TIAGo, the rows of `/controller_manager` and `/laser` that carry process columns carry those of an idle launcher process instead of the process that runs each node, because a substring of the launcher's command line matched the node name. The deposited aggregates keep the values of the original post-processing. Decoding a TIAGo session again with this collector and its creation session moves the two nodes to their own processes, so for those two nodes it gives process columns that differ from the deposited aggregates; their trace columns are right in both, and nothing else in the output changes. The TIAGo Pro and the simulation are not affected. [The README of the collector](https://github.com/collab-uniba/auscult/blob/v1.0.0/collector/README.md#known-issues), under Known issues, gives the processes that run the two nodes and how to take their columns from the deposit as it is.
+
+## Reproducing the numbers of the paper
+
+The code of the paper is the tag `v1.0.0` of this repository. `REPRODUCE.md` gives, for every number and every table cell, the code that computes it, the command and its input, and says which of three provenances applies.
+
+From the deposit alone, on the processor and in about a quarter of an hour, the commands of `REPRODUCE.md` build the launch datasets of the development sessions, check them against those of the launch, and write the rows of Table V for the Mahalanobis baseline of the three classes, the first Step entry and the first Slow Drift entry, cell by cell as the paper prints them, except the measures at k of the Slow Drift rows; the cost of the instrument, the length of a session, the held-out sessions per machine and Table III come from the deposit too. The other rows of Table V, and every other number of the development sessions, are computed from the scores of every candidate on every fold, which are not published: computing them again means running the benchmark again, about twelve days on two GPUs, followed by the stages of `REPRODUCE.md`.
+
+The code of this repository is a port of the code that produced the published numbers. Every ported piece was checked on the development data against that code, both run on the same inputs, and the outputs are the same bit for bit, from the datasets built from the deposit to the tables and macros; on the GPU the check asked for the same bits wherever two runs of the original code agree with each other, and otherwise for the same shapes and missing values with a deviation at most four times the one between those two runs. From a fresh clone of the tag, the path from the deposit to the rows of Table V gives every number the paper prints.
+
+The numbers outside the development sessions, on the held-out sessions and the randomly drawn targets, were computed once, by the original code. The two pieces of that code that only those runs used are in `analysis/frozen/`, to be read and not run. Run again from a fresh clone of the released tag, the code of this repository reproduces the development numbers bit for bit; the held-out sessions and the randomly drawn targets come from the original code and were not run again: computing their numbers again needs code or intermediate inputs that this release does not have.
+
+## Raw traces
+
+The raw LTTng traces of the runs are not in the deposit: they take about 1.5 TB uncompressed for the blocks of the deposit, part of a raw archive of about 1.7 TB, and are kept on the storage of the authors and available from the corresponding author. Every result of the paper is computed from the aggregates. The traces of the creation sessions are deposited. Rebuilding the rows of a session from its trace needs the session folder as the collector wrote it, the trace of its run and the trace of the creation session of its session; [the README of the collector](https://github.com/collab-uniba/auscult/blob/v1.0.0/collector/README.md#rebuilding-rows-from-a-trace) explains how, under Rebuilding rows from a trace, and why a decoding can differ from the deposit by the few callbacks that straddle two slices of a parallel decoding.

@@ -1,0 +1,84 @@
+# The checks of the repository on every push and pull request: the tests of the two components on the processor,
+# without any private data, the documentation site, and the checks of tools/. The steps are the commands of the README.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collector:
+    name: collector tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: collector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -e ".[dev]"
+      - name: Tests (no ROS 2 needed)
+        run: .venv/bin/python -m pytest -q
+      - name: Lint
+        run: .venv/bin/python -m ruff check src tests tools
+
+  analysis:
+    name: analysis tests (Python 3.12, PyTorch for the processor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: analysis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            analysis/requirements-cpu.txt
+            analysis/requirements-lock.txt
+      - name: Install (the environment of the paper, with PyTorch for the processor)
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --no-deps -r requirements-cpu.txt
+          .venv/bin/pip install --no-deps -r requirements-lock.txt
+          .venv/bin/pip install --no-deps -e .
+      - name: Tests (synthetic data and configuration only)
+        run: .venv/bin/python -m pytest -q
+      - name: The original code of the held-out runs is unchanged
+        run: |
+          (cd frozen && sha256sum -c --quiet SHA256SUMS)
+          .venv/bin/python scripts/check_frozen_digests.py
+
+  repository:
+    name: documentation and repository checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Relative links and anchors of the Markdown files
+        run: python tools/check_links.py
+      - name: No private location
+        run: python tools/check_private_locations.py
+      - name: Documentation site
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install mkdocs==1.6.1
+          .venv/bin/python -m mkdocs build --strict

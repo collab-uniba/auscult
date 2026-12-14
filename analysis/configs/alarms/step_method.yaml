@@ -1,0 +1,42 @@
+# The alarm method of the Step and how it is judged, as fixed before the sealed boots were judged.
+# ros2_anomaly/alarms/gate_and_scale.py carries the same values as defaults; tests/alarms/step checks that they agree.
+method: gate_and_scale
+gate:                      # RegimeGate: K nodes jumping together open a suspension of the channel
+  K: 10
+  H: 36
+  return_to_quiet: true
+  guard: 6
+  quiet: 6
+  cap: 2
+  W: 24
+  c: 4.0
+  min_history: 6
+scale:                     # NodeScales: centre and scale per node form on the clean training windows
+  q: 0.99
+  floor: 0.10
+  min_windows: 120
+  cross_fitted: true
+classes: [step, broken_correlation]
+field_of_use:              # the entries of a shortlist the method applies to
+  classes: [step]
+  adapted_on_run: true
+  reference: moving24
+parameters_without_names:  # for the detectors that do not read node names: the gate on the detector score
+  without_names: true
+warning:
+  reading: only_if_wrong   # the reading of the work; not_counted and always_counted are reported next to it
+  tolerance_windows: 6
+regime_change_rule:        # alarms/regime_change.py, with the reference of the first 24 windows
+  reference_windows: 24
+  persistence_windows: 30
+  factor: 3.0
+  min_median: 10.0
+missed_faults_rule:        # a unit keeps the method only if it misses no fault caught by the fixed thresholds
+  point: p1
+  reading: only_if_wrong
+checks: [random_step@moving24]
+random_check:              # the random scores of the check, as the bench builds them
+  seed: 20261126
+  seeds: [0, 1, 2, 3]
+  forms: [as_the_bench, as_the_detectors]
+  configuration_of_the_nodes: ridge_cost_on_work_top5

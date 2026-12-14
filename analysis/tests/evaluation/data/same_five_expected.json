@@ -1,0 +1,812 @@
+{
+ "step": {
+  "worst": {
+   "per_fold": {
+    "entries": {
+     "detector_04": {
+      "prob_in_the_shortlist": 0.995,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       3.0
+      ],
+      "prob_first_place": 0.665
+     },
+     "detector_03": {
+      "prob_in_the_shortlist": 0.98,
+      "median_place": 2.0,
+      "place_q05_q95": [
+       2.0,
+       4.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_06": {
+      "prob_in_the_shortlist": 0.715,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       1.0,
+       7.0
+      ],
+      "prob_first_place": 0.06
+     },
+     "detector_05": {
+      "prob_in_the_shortlist": 0.845,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       1.0,
+       6.0
+      ],
+      "prob_first_place": 0.24
+     },
+     "detector_02": {
+      "prob_in_the_shortlist": 0.535,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       2.0,
+       8.0
+      ],
+      "prob_first_place": 0.035
+     },
+     "name_free_1 (without names)": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       1.0
+      ],
+      "prob_first_place": 1.0
+     }
+    },
+    "share_same_five_models": 0.155,
+    "share_same_five_units": 0.145,
+    "share_same_without_names": 1.0,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.01729524490023676,
+     0.0006612041433941785,
+     0.08060828328625122
+    ]
+   },
+   "per_boot": {
+    "entries": {
+     "detector_04": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       3.0
+      ],
+      "prob_first_place": 0.675
+     },
+     "detector_03": {
+      "prob_in_the_shortlist": 0.995,
+      "median_place": 2.0,
+      "place_q05_q95": [
+       2.0,
+       4.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_06": {
+      "prob_in_the_shortlist": 0.81,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       1.0,
+       6.049999999999983
+      ],
+      "prob_first_place": 0.06
+     },
+     "detector_05": {
+      "prob_in_the_shortlist": 0.8,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       1.0,
+       7.0
+      ],
+      "prob_first_place": 0.175
+     },
+     "detector_02": {
+      "prob_in_the_shortlist": 0.65,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       1.0,
+       7.0
+      ],
+      "prob_first_place": 0.08
+     },
+     "name_free_1 (without names)": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       1.0
+      ],
+      "prob_first_place": 1.0
+     }
+    },
+    "share_same_five_models": 0.34,
+    "share_same_five_units": 0.195,
+    "share_same_without_names": 1.0,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.021832228469784387,
+     0.0016160958171406617,
+     0.07028350479091942
+    ]
+   }
+  },
+  "harmonic": {
+   "per_fold": {
+    "entries": {
+     "detector_04": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.635
+     },
+     "detector_03": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 2.0,
+      "place_q05_q95": [
+       2.0,
+       3.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_05": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 3.0,
+      "place_q05_q95": [
+       1.0,
+       4.0
+      ],
+      "prob_first_place": 0.35
+     },
+     "detector_07": {
+      "prob_in_the_shortlist": 0.935,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       3.0,
+       6.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_06": {
+      "prob_in_the_shortlist": 0.545,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       3.0,
+       7.0
+      ],
+      "prob_first_place": 0.01
+     },
+     "name_free_1 (without names)": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       1.0
+      ],
+      "prob_first_place": 1.0
+     }
+    },
+    "share_same_five_models": 0.48,
+    "share_same_five_units": 0.345,
+    "share_same_without_names": 1.0,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.025537247396159535,
+     0.0021839798295656297,
+     0.06958331384589148
+    ]
+   },
+   "per_boot": {
+    "entries": {
+     "detector_04": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       3.0
+      ],
+      "prob_first_place": 0.56
+     },
+     "detector_03": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 2.0,
+      "place_q05_q95": [
+       2.0,
+       4.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_05": {
+      "prob_in_the_shortlist": 0.995,
+      "median_place": 3.0,
+      "place_q05_q95": [
+       1.0,
+       4.0
+      ],
+      "prob_first_place": 0.385
+     },
+     "detector_07": {
+      "prob_in_the_shortlist": 0.81,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       3.0,
+       6.0
+      ],
+      "prob_first_place": 0.01
+     },
+     "detector_06": {
+      "prob_in_the_shortlist": 0.615,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       4.0,
+       7.0
+      ],
+      "prob_first_place": 0.02
+     },
+     "name_free_1 (without names)": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       1.0
+      ],
+      "prob_first_place": 1.0
+     }
+    },
+    "share_same_five_models": 0.44,
+    "share_same_five_units": 0.335,
+    "share_same_without_names": 1.0,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.017910937258747317,
+     0.002648244674981537,
+     0.06072083963639799
+    ]
+   }
+  }
+ },
+ "broken_correlation": {
+  "worst": {
+   "per_fold": {
+    "entries": {
+     "detector_04": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 2.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.37
+     },
+     "detector_03": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 3.0,
+      "place_q05_q95": [
+       2.0,
+       3.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_00": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       3.0
+      ],
+      "prob_first_place": 0.63
+     },
+     "detector_05": {
+      "prob_in_the_shortlist": 0.98,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       4.0,
+       5.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_06": {
+      "prob_in_the_shortlist": 0.91,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       4.0,
+       6.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "name_free_0 (without names)": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       1.0
+      ],
+      "prob_first_place": 1.0
+     }
+    },
+    "share_same_five_models": 0.89,
+    "share_same_five_units": 0.26,
+    "share_same_without_names": 1.0,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.04470586566803142,
+     0.005386530893823285,
+     0.10496403474705387
+    ]
+   },
+   "per_boot": {
+    "entries": {
+     "detector_04": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 2.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.455
+     },
+     "detector_03": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 3.0,
+      "place_q05_q95": [
+       2.0,
+       3.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_00": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       3.0
+      ],
+      "prob_first_place": 0.545
+     },
+     "detector_05": {
+      "prob_in_the_shortlist": 0.95,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       4.0,
+       5.049999999999983
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_06": {
+      "prob_in_the_shortlist": 0.85,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       4.0,
+       6.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "name_free_0 (without names)": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       1.0
+      ],
+      "prob_first_place": 1.0
+     }
+    },
+    "share_same_five_models": 0.805,
+    "share_same_five_units": 0.245,
+    "share_same_without_names": 1.0,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.045973538179703094,
+     0.0034797686355094956,
+     0.11127252512926947
+    ]
+   }
+  },
+  "harmonic": {
+   "per_fold": {
+    "entries": {
+     "detector_00": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       3.0
+      ],
+      "prob_first_place": 0.75
+     },
+     "detector_04": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 2.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.25
+     },
+     "detector_03": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 3.0,
+      "place_q05_q95": [
+       2.0,
+       3.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_05": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       4.0,
+       5.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_06": {
+      "prob_in_the_shortlist": 0.955,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       4.0,
+       5.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "name_free_0 (without names)": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       1.0
+      ],
+      "prob_first_place": 1.0
+     }
+    },
+    "share_same_five_models": 0.955,
+    "share_same_five_units": 0.6,
+    "share_same_without_names": 1.0,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.07429640938891172,
+     0.018864550141740474,
+     0.12416474594679812
+    ]
+   },
+   "per_boot": {
+    "entries": {
+     "detector_00": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       3.0
+      ],
+      "prob_first_place": 0.7
+     },
+     "detector_04": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 2.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.3
+     },
+     "detector_03": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 3.0,
+      "place_q05_q95": [
+       2.0,
+       3.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_05": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       4.0,
+       5.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_06": {
+      "prob_in_the_shortlist": 0.965,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       4.0,
+       5.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "name_free_0 (without names)": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       1.0
+      ],
+      "prob_first_place": 1.0
+     }
+    },
+    "share_same_five_models": 0.965,
+    "share_same_five_units": 0.565,
+    "share_same_without_names": 1.0,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.07183998592168755,
+     0.011259446913323125,
+     0.1304150752071401
+    ]
+   }
+  }
+ },
+ "slow_drift": {
+  "worst": {
+   "per_fold": {
+    "entries": {
+     "detector_01": {
+      "prob_in_the_shortlist": 0.975,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       4.049999999999983
+      ],
+      "prob_first_place": 0.74
+     },
+     "detector_02": {
+      "prob_in_the_shortlist": 0.93,
+      "median_place": 3.0,
+      "place_q05_q95": [
+       2.0,
+       6.0
+      ],
+      "prob_first_place": 0.04
+     },
+     "detector_00": {
+      "prob_in_the_shortlist": 0.91,
+      "median_place": 3.0,
+      "place_q05_q95": [
+       1.0,
+       6.0
+      ],
+      "prob_first_place": 0.145
+     },
+     "detector_04": {
+      "prob_in_the_shortlist": 0.95,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       2.0,
+       5.049999999999983
+      ],
+      "prob_first_place": 0.045
+     },
+     "detector_03": {
+      "prob_in_the_shortlist": 0.725,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       3.0,
+       6.049999999999983
+      ],
+      "prob_first_place": 0.0
+     },
+     "name_free_1 (without names)": {
+      "prob_in_the_shortlist": 0.605,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.605
+     }
+    },
+    "share_same_five_models": 0.565,
+    "share_same_five_units": 0.215,
+    "share_same_without_names": 0.605,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.011030853278766906,
+     0.0,
+     0.047803147071423094
+    ]
+   },
+   "per_boot": {
+    "entries": {
+     "detector_01": {
+      "prob_in_the_shortlist": 0.96,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       5.0
+      ],
+      "prob_first_place": 0.73
+     },
+     "detector_02": {
+      "prob_in_the_shortlist": 0.895,
+      "median_place": 3.0,
+      "place_q05_q95": [
+       1.0,
+       6.0
+      ],
+      "prob_first_place": 0.065
+     },
+     "detector_00": {
+      "prob_in_the_shortlist": 0.855,
+      "median_place": 3.0,
+      "place_q05_q95": [
+       1.0,
+       6.0
+      ],
+      "prob_first_place": 0.15
+     },
+     "detector_04": {
+      "prob_in_the_shortlist": 0.98,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       2.0,
+       5.0
+      ],
+      "prob_first_place": 0.025
+     },
+     "detector_03": {
+      "prob_in_the_shortlist": 0.84,
+      "median_place": 5.0,
+      "place_q05_q95": [
+       3.0,
+       6.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "name_free_1 (without names)": {
+      "prob_in_the_shortlist": 0.585,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.585
+     }
+    },
+    "share_same_five_models": 0.565,
+    "share_same_five_units": 0.245,
+    "share_same_without_names": 0.585,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.012998458619768283,
+     0.0,
+     0.04843611673470758
+    ]
+   }
+  },
+  "harmonic": {
+   "per_fold": {
+    "entries": {
+     "detector_01": {
+      "prob_in_the_shortlist": 1.0,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.755
+     },
+     "detector_00": {
+      "prob_in_the_shortlist": 0.995,
+      "median_place": 2.0,
+      "place_q05_q95": [
+       1.0,
+       3.0
+      ],
+      "prob_first_place": 0.23
+     },
+     "detector_02": {
+      "prob_in_the_shortlist": 0.575,
+      "median_place": 4.5,
+      "place_q05_q95": [
+       2.0,
+       7.0
+      ],
+      "prob_first_place": 0.005
+     },
+     "detector_07": {
+      "prob_in_the_shortlist": 0.405,
+      "median_place": 6.0,
+      "place_q05_q95": [
+       3.0,
+       7.0
+      ],
+      "prob_first_place": 0.01
+     },
+     "detector_04": {
+      "prob_in_the_shortlist": 0.865,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       3.0,
+       6.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "name_free_1 (without names)": {
+      "prob_in_the_shortlist": 0.65,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.65
+     }
+    },
+    "share_same_five_models": 0.05,
+    "share_same_five_units": 0.02,
+    "share_same_without_names": 0.65,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.006622413633905422,
+     0.0,
+     0.03096014187409497
+    ]
+   },
+   "per_boot": {
+    "entries": {
+     "detector_01": {
+      "prob_in_the_shortlist": 0.985,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.82
+     },
+     "detector_00": {
+      "prob_in_the_shortlist": 0.98,
+      "median_place": 2.0,
+      "place_q05_q95": [
+       1.0,
+       4.0
+      ],
+      "prob_first_place": 0.165
+     },
+     "detector_02": {
+      "prob_in_the_shortlist": 0.66,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       2.0,
+       8.0
+      ],
+      "prob_first_place": 0.005
+     },
+     "detector_07": {
+      "prob_in_the_shortlist": 0.45,
+      "median_place": 6.0,
+      "place_q05_q95": [
+       3.0,
+       8.0
+      ],
+      "prob_first_place": 0.0
+     },
+     "detector_04": {
+      "prob_in_the_shortlist": 0.815,
+      "median_place": 4.0,
+      "place_q05_q95": [
+       3.0,
+       6.0
+      ],
+      "prob_first_place": 0.01
+     },
+     "name_free_1 (without names)": {
+      "prob_in_the_shortlist": 0.615,
+      "median_place": 1.0,
+      "place_q05_q95": [
+       1.0,
+       2.0
+      ],
+      "prob_first_place": 0.615
+     }
+    },
+    "share_same_five_models": 0.1,
+    "share_same_five_units": 0.025,
+    "share_same_without_names": 0.615,
+    "fifth_minus_sixth_median_q05_q95": [
+     0.004656651889571262,
+     0.0,
+     0.026170891539853396
+    ]
+   }
+  }
+ }
+}

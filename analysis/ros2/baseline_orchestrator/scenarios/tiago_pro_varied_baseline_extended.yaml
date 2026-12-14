@@ -1,0 +1,88 @@
+# Extended varied baseline (60 min) for Phase 1 Gazebo characterization.
+#
+# Same logic as tiago_pro_varied_baseline.yaml but with loop=true, so the
+# orchestrator cycles through the phases for as long as it is alive.
+# The collector is supposed to record for 60 minutes; the operator stops
+# both processes manually after the target duration.
+#
+# Used by Phase 1 G2 of PIANO_ESPERIMENTI_v2.md to test whether Gazebo
+# degrades over time under varied workload (vs G1 which records idle).
+
+name: tiago_pro_varied_baseline_extended
+description: >
+  Varied baseline scenario, looped. Used in Phase 1 to characterize
+  long-run Gazebo behavior under realistic varied load.
+loop: true
+
+phases:
+  - name: all_active_idle
+    duration_seconds: 180
+    description: All controllers active, robot idle.
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  - name: gripper_left_off
+    duration_seconds: 180
+    description: Deactivate left gripper.
+    controller_switches:
+      - deactivate: [gripper_left_controller]
+        strictness: BEST_EFFORT
+
+  - name: gripper_left_on_right_off
+    duration_seconds: 180
+    description: Re-activate left gripper, deactivate right.
+    controller_switches:
+      - activate: [gripper_left_controller]
+        strictness: BEST_EFFORT
+      - deactivate: [gripper_right_controller]
+        strictness: BEST_EFFORT
+
+  - name: head_off
+    duration_seconds: 180
+    description: Deactivate head controller.
+    controller_switches:
+      - activate: [gripper_right_controller]
+        strictness: BEST_EFFORT
+      - deactivate: [head_controller]
+        strictness: BEST_EFFORT
+
+  - name: torso_off
+    duration_seconds: 180
+    description: Reactivate head, deactivate torso.
+    controller_switches:
+      - activate: [head_controller]
+        strictness: BEST_EFFORT
+      - deactivate: [torso_controller]
+        strictness: BEST_EFFORT
+
+  - name: moving_head_scan
+    duration_seconds: 180
+    description: All controllers active again, head scans left-right.
+    controller_switches:
+      - activate: [torso_controller]
+        strictness: BEST_EFFORT
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.3, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.3, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  - name: final_idle
+    duration_seconds: 180
+    description: Return to idle, all active. End of cycle (loops back to start).

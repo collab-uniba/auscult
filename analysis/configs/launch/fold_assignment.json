@@ -1,0 +1,880 @@
+{
+ "code": {
+  "file": "repo:ros2_anomaly/orchestration/launch/fold_assignment.py",
+  "sha256": "1c4015eef09d90b76b280e788ee3054066e21587990b53446daf88bdc1277466"
+ },
+ "pool_composition": {
+  "two_robots": [
+   "tiago",
+   "tiago_pro"
+  ],
+  "all_three": [
+   "tiago",
+   "tiago_pro",
+   "simulation"
+  ],
+  "all": [
+   "tiago",
+   "tiago_pro",
+   "simulation"
+  ]
+ },
+ "created": "2026-11-04T01:15:03+00:00",
+ "k": 5,
+ "machines": {
+  "tiago": {
+   "blocks": {
+    "boot_1790176137": [
+     141
+    ],
+    "boot_1790587649": [
+     143
+    ],
+    "boot_1790597301": [
+     144
+    ],
+    "boot_1790663978": [
+     145
+    ],
+    "boot_1790676672": [
+     146
+    ],
+    "boot_1790687248": [
+     147
+    ],
+    "boot_1790866526": [
+     151
+    ],
+    "boot_1790925730": [
+     156
+    ],
+    "boot_1790933893": [
+     157
+    ],
+    "boot_1791189836": [
+     161
+    ],
+    "boot_1791355091": [
+     167
+    ],
+    "boot_1791468216": [
+     170
+    ],
+    "boot_1793260119": [
+     212
+    ],
+    "boot_1793268080": [
+     213
+    ],
+    "boot_1793280621": [
+     214
+    ],
+    "boot_1793293672": [
+     215
+    ],
+    "boot_1793721090": [
+     230
+    ]
+   },
+   "counts": {
+    "broken_correlation": [
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "long_clean": [
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "slow_drift": [
+     1,
+     1,
+     2,
+     2,
+     2
+    ],
+    "step": [
+     1,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "fold": {
+    "boot_1790176137": 1,
+    "boot_1790587649": 1,
+    "boot_1790597301": 1,
+    "boot_1790663978": 3,
+    "boot_1790676672": 0,
+    "boot_1790687248": 4,
+    "boot_1790866526": 2,
+    "boot_1790925730": 1,
+    "boot_1790933893": 4,
+    "boot_1791189836": 0,
+    "boot_1791355091": 3,
+    "boot_1791468216": 4,
+    "boot_1793260119": 0,
+    "boot_1793268080": 3,
+    "boot_1793280621": 2,
+    "boot_1793293672": 2,
+    "boot_1793721090": 0
+   },
+   "per_fold": [
+    [
+     "boot_1790676672",
+     "boot_1791189836",
+     "boot_1793260119",
+     "boot_1793721090"
+    ],
+    [
+     "boot_1790176137",
+     "boot_1790587649",
+     "boot_1790597301",
+     "boot_1790925730"
+    ],
+    [
+     "boot_1790866526",
+     "boot_1793280621",
+     "boot_1793293672"
+    ],
+    [
+     "boot_1790663978",
+     "boot_1791355091",
+     "boot_1793268080"
+    ],
+    [
+     "boot_1790687248",
+     "boot_1790933893",
+     "boot_1791468216"
+    ]
+   ],
+   "stratum": {
+    "boot_1790176137": "long_clean",
+    "boot_1790587649": "slow_drift",
+    "boot_1790597301": "step",
+    "boot_1790663978": "slow_drift",
+    "boot_1790676672": "step",
+    "boot_1790687248": "slow_drift",
+    "boot_1790866526": "step",
+    "boot_1790925730": "broken_correlation",
+    "boot_1790933893": "broken_correlation",
+    "boot_1791189836": "broken_correlation",
+    "boot_1791355091": "broken_correlation",
+    "boot_1791468216": "slow_drift",
+    "boot_1793260119": "slow_drift",
+    "boot_1793268080": "slow_drift",
+    "boot_1793280621": "slow_drift",
+    "boot_1793293672": "slow_drift",
+    "boot_1793721090": "long_clean"
+   }
+  },
+  "tiago_pro": {
+   "blocks": {
+    "boot_1792499177": [
+     181
+    ],
+    "boot_1792566507": [
+     183
+    ],
+    "boot_1792571343": [
+     194
+    ],
+    "boot_1792573666": [
+     184
+    ],
+    "boot_1792583544": [
+     186
+    ],
+    "boot_1792589558": [
+     187
+    ],
+    "boot_1792651027": [
+     188
+    ],
+    "boot_1792659859": [
+     189
+    ],
+    "boot_1792664888": [
+     190
+    ],
+    "boot_1792680997": [
+     192
+    ],
+    "boot_1792686352": [
+     193
+    ],
+    "boot_1792738209": [
+     195
+    ],
+    "boot_1792766655": [
+     197
+    ],
+    "boot_1793003730": [
+     198
+    ],
+    "boot_1793006990": [
+     199
+    ],
+    "boot_1793014570": [
+     200
+    ],
+    "boot_1793030949": [
+     202
+    ],
+    "boot_1793173804": [
+     207
+    ],
+    "boot_1793184923": [
+     208
+    ]
+   },
+   "counts": {
+    "broken_correlation": [
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "long_clean": [
+     0,
+     0,
+     1,
+     1,
+     0
+    ],
+    "slow_drift": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "step": [
+     2,
+     2,
+     2,
+     1,
+     1
+    ]
+   },
+   "fold": {
+    "boot_1792499177": 4,
+    "boot_1792566507": 1,
+    "boot_1792571343": 1,
+    "boot_1792573666": 3,
+    "boot_1792583544": 1,
+    "boot_1792589558": 0,
+    "boot_1792651027": 2,
+    "boot_1792659859": 2,
+    "boot_1792664888": 4,
+    "boot_1792680997": 4,
+    "boot_1792686352": 0,
+    "boot_1792738209": 0,
+    "boot_1792766655": 2,
+    "boot_1793003730": 3,
+    "boot_1793006990": 3,
+    "boot_1793014570": 0,
+    "boot_1793030949": 1,
+    "boot_1793173804": 3,
+    "boot_1793184923": 2
+   },
+   "per_fold": [
+    [
+     "boot_1792589558",
+     "boot_1792686352",
+     "boot_1792738209",
+     "boot_1793014570"
+    ],
+    [
+     "boot_1792566507",
+     "boot_1792571343",
+     "boot_1792583544",
+     "boot_1793030949"
+    ],
+    [
+     "boot_1792651027",
+     "boot_1792659859",
+     "boot_1792766655",
+     "boot_1793184923"
+    ],
+    [
+     "boot_1792573666",
+     "boot_1793003730",
+     "boot_1793006990",
+     "boot_1793173804"
+    ],
+    [
+     "boot_1792499177",
+     "boot_1792664888",
+     "boot_1792680997"
+    ]
+   ],
+   "stratum": {
+    "boot_1792499177": "slow_drift",
+    "boot_1792566507": "broken_correlation",
+    "boot_1792571343": "step",
+    "boot_1792573666": "broken_correlation",
+    "boot_1792583544": "step",
+    "boot_1792589558": "broken_correlation",
+    "boot_1792651027": "slow_drift",
+    "boot_1792659859": "step",
+    "boot_1792664888": "broken_correlation",
+    "boot_1792680997": "step",
+    "boot_1792686352": "step",
+    "boot_1792738209": "step",
+    "boot_1792766655": "step",
+    "boot_1793003730": "step",
+    "boot_1793006990": "slow_drift",
+    "boot_1793014570": "slow_drift",
+    "boot_1793030949": "slow_drift",
+    "boot_1793173804": "long_clean",
+    "boot_1793184923": "long_clean"
+   }
+  },
+  "simulation": {
+   "blocks": {
+    "boot_1789769621": [
+     120
+    ],
+    "boot_1790152535": [
+     121
+    ],
+    "boot_1790182328": [
+     122
+    ],
+    "boot_1790528462": [
+     124
+    ],
+    "boot_1790584661": [
+     125
+    ],
+    "boot_1790612570": [
+     126
+    ],
+    "boot_1790664735": [
+     127
+    ],
+    "boot_1790858126": [
+     152
+    ],
+    "boot_1790878598": [
+     153,
+     154
+    ],
+    "boot_1790954889": [
+     159
+    ],
+    "boot_1791190423": [
+     160
+    ],
+    "boot_1793187133": [
+     210
+    ],
+    "boot_1793206522": [
+     211
+    ],
+    "boot_1793309828": [
+     218
+    ],
+    "boot_1793350854": [
+     219
+    ],
+    "boot_1793364171": [
+     221
+    ],
+    "boot_1793378628": [
+     223
+    ],
+    "boot_1793435492": [
+     224
+    ],
+    "boot_1793454805": [
+     225
+    ],
+    "boot_1793525215": [
+     226
+    ],
+    "boot_1793607686": [
+     227
+    ]
+   },
+   "counts": {
+    "broken_correlation": [
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "long_clean": [
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "slow_drift": [
+     2,
+     2,
+     3,
+     3,
+     2
+    ],
+    "step": [
+     1,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "fold": {
+    "boot_1789769621": 1,
+    "boot_1790152535": 0,
+    "boot_1790182328": 1,
+    "boot_1790528462": 0,
+    "boot_1790584661": 0,
+    "boot_1790612570": 1,
+    "boot_1790664735": 2,
+    "boot_1790858126": 1,
+    "boot_1790878598": 4,
+    "boot_1790954889": 0,
+    "boot_1791190423": 3,
+    "boot_1793187133": 3,
+    "boot_1793206522": 3,
+    "boot_1793309828": 4,
+    "boot_1793350854": 0,
+    "boot_1793364171": 2,
+    "boot_1793378628": 4,
+    "boot_1793435492": 3,
+    "boot_1793454805": 2,
+    "boot_1793525215": 2,
+    "boot_1793607686": 4
+   },
+   "per_fold": [
+    [
+     "boot_1790152535",
+     "boot_1790528462",
+     "boot_1790584661",
+     "boot_1790954889",
+     "boot_1793350854"
+    ],
+    [
+     "boot_1789769621",
+     "boot_1790182328",
+     "boot_1790612570",
+     "boot_1790858126"
+    ],
+    [
+     "boot_1790664735",
+     "boot_1793364171",
+     "boot_1793454805",
+     "boot_1793525215"
+    ],
+    [
+     "boot_1791190423",
+     "boot_1793187133",
+     "boot_1793206522",
+     "boot_1793435492"
+    ],
+    [
+     "boot_1790878598",
+     "boot_1793309828",
+     "boot_1793378628",
+     "boot_1793607686"
+    ]
+   ],
+   "stratum": {
+    "boot_1789769621": "step",
+    "boot_1790152535": "long_clean",
+    "boot_1790182328": "slow_drift",
+    "boot_1790528462": "slow_drift",
+    "boot_1790584661": "step",
+    "boot_1790612570": "slow_drift",
+    "boot_1790664735": "step",
+    "boot_1790858126": "broken_correlation",
+    "boot_1790878598": "broken_correlation",
+    "boot_1790954889": "broken_correlation",
+    "boot_1791190423": "broken_correlation",
+    "boot_1793187133": "slow_drift",
+    "boot_1793206522": "slow_drift",
+    "boot_1793309828": "slow_drift",
+    "boot_1793350854": "slow_drift",
+    "boot_1793364171": "slow_drift",
+    "boot_1793378628": "slow_drift",
+    "boot_1793435492": "slow_drift",
+    "boot_1793454805": "slow_drift",
+    "boot_1793525215": "slow_drift",
+    "boot_1793607686": "long_clean"
+   }
+  }
+ },
+ "perimeter": {
+  "file": "launch_fold_registry.json.input.json",
+  "perimeter_file": "repo:configs/launch/boot_perimeter.json",
+  "sha256": "47f69a2b4ed4c4c4636c6398d60106f7eca2a448ae9285378fcd1d8e2cce1aca",
+  "sha256_file": "7fdbc8b32bd55d9a1639bf119f3c3196cf1cf8f06e41aa9d3c34e6bfcfeda3ad"
+ },
+ "pool": {
+  "two_robots": [
+   [
+    "tiago:boot_1790676672",
+    "tiago:boot_1791189836",
+    "tiago:boot_1793260119",
+    "tiago:boot_1793721090",
+    "tiago_pro:boot_1792589558",
+    "tiago_pro:boot_1792686352",
+    "tiago_pro:boot_1792738209",
+    "tiago_pro:boot_1793014570"
+   ],
+   [
+    "tiago:boot_1790176137",
+    "tiago:boot_1790587649",
+    "tiago:boot_1790597301",
+    "tiago:boot_1790925730",
+    "tiago_pro:boot_1792566507",
+    "tiago_pro:boot_1792571343",
+    "tiago_pro:boot_1792583544",
+    "tiago_pro:boot_1793030949"
+   ],
+   [
+    "tiago:boot_1790866526",
+    "tiago:boot_1793280621",
+    "tiago:boot_1793293672",
+    "tiago_pro:boot_1792651027",
+    "tiago_pro:boot_1792659859",
+    "tiago_pro:boot_1792766655",
+    "tiago_pro:boot_1793184923"
+   ],
+   [
+    "tiago:boot_1790663978",
+    "tiago:boot_1791355091",
+    "tiago:boot_1793268080",
+    "tiago_pro:boot_1792573666",
+    "tiago_pro:boot_1793003730",
+    "tiago_pro:boot_1793006990",
+    "tiago_pro:boot_1793173804"
+   ],
+   [
+    "tiago:boot_1790687248",
+    "tiago:boot_1790933893",
+    "tiago:boot_1791468216",
+    "tiago_pro:boot_1792499177",
+    "tiago_pro:boot_1792664888",
+    "tiago_pro:boot_1792680997"
+   ]
+  ],
+  "all_three": [
+   [
+    "tiago:boot_1790676672",
+    "tiago:boot_1791189836",
+    "tiago:boot_1793260119",
+    "tiago:boot_1793721090",
+    "tiago_pro:boot_1792589558",
+    "tiago_pro:boot_1792686352",
+    "tiago_pro:boot_1792738209",
+    "tiago_pro:boot_1793014570",
+    "simulation:boot_1790152535",
+    "simulation:boot_1790528462",
+    "simulation:boot_1790584661",
+    "simulation:boot_1790954889",
+    "simulation:boot_1793350854"
+   ],
+   [
+    "tiago:boot_1790176137",
+    "tiago:boot_1790587649",
+    "tiago:boot_1790597301",
+    "tiago:boot_1790925730",
+    "tiago_pro:boot_1792566507",
+    "tiago_pro:boot_1792571343",
+    "tiago_pro:boot_1792583544",
+    "tiago_pro:boot_1793030949",
+    "simulation:boot_1789769621",
+    "simulation:boot_1790182328",
+    "simulation:boot_1790612570",
+    "simulation:boot_1790858126"
+   ],
+   [
+    "tiago:boot_1790866526",
+    "tiago:boot_1793280621",
+    "tiago:boot_1793293672",
+    "tiago_pro:boot_1792651027",
+    "tiago_pro:boot_1792659859",
+    "tiago_pro:boot_1792766655",
+    "tiago_pro:boot_1793184923",
+    "simulation:boot_1790664735",
+    "simulation:boot_1793364171",
+    "simulation:boot_1793454805",
+    "simulation:boot_1793525215"
+   ],
+   [
+    "tiago:boot_1790663978",
+    "tiago:boot_1791355091",
+    "tiago:boot_1793268080",
+    "tiago_pro:boot_1792573666",
+    "tiago_pro:boot_1793003730",
+    "tiago_pro:boot_1793006990",
+    "tiago_pro:boot_1793173804",
+    "simulation:boot_1791190423",
+    "simulation:boot_1793187133",
+    "simulation:boot_1793206522",
+    "simulation:boot_1793435492"
+   ],
+   [
+    "tiago:boot_1790687248",
+    "tiago:boot_1790933893",
+    "tiago:boot_1791468216",
+    "tiago_pro:boot_1792499177",
+    "tiago_pro:boot_1792664888",
+    "tiago_pro:boot_1792680997",
+    "simulation:boot_1790878598",
+    "simulation:boot_1793309828",
+    "simulation:boot_1793378628",
+    "simulation:boot_1793607686"
+   ]
+  ],
+  "all": [
+   [
+    "tiago:boot_1790676672",
+    "tiago:boot_1791189836",
+    "tiago:boot_1793260119",
+    "tiago:boot_1793721090",
+    "tiago_pro:boot_1792589558",
+    "tiago_pro:boot_1792686352",
+    "tiago_pro:boot_1792738209",
+    "tiago_pro:boot_1793014570",
+    "simulation:boot_1790152535",
+    "simulation:boot_1790528462",
+    "simulation:boot_1790584661",
+    "simulation:boot_1790954889",
+    "simulation:boot_1793350854"
+   ],
+   [
+    "tiago:boot_1790176137",
+    "tiago:boot_1790587649",
+    "tiago:boot_1790597301",
+    "tiago:boot_1790925730",
+    "tiago_pro:boot_1792566507",
+    "tiago_pro:boot_1792571343",
+    "tiago_pro:boot_1792583544",
+    "tiago_pro:boot_1793030949",
+    "simulation:boot_1789769621",
+    "simulation:boot_1790182328",
+    "simulation:boot_1790612570",
+    "simulation:boot_1790858126"
+   ],
+   [
+    "tiago:boot_1790866526",
+    "tiago:boot_1793280621",
+    "tiago:boot_1793293672",
+    "tiago_pro:boot_1792651027",
+    "tiago_pro:boot_1792659859",
+    "tiago_pro:boot_1792766655",
+    "tiago_pro:boot_1793184923",
+    "simulation:boot_1790664735",
+    "simulation:boot_1793364171",
+    "simulation:boot_1793454805",
+    "simulation:boot_1793525215"
+   ],
+   [
+    "tiago:boot_1790663978",
+    "tiago:boot_1791355091",
+    "tiago:boot_1793268080",
+    "tiago_pro:boot_1792573666",
+    "tiago_pro:boot_1793003730",
+    "tiago_pro:boot_1793006990",
+    "tiago_pro:boot_1793173804",
+    "simulation:boot_1791190423",
+    "simulation:boot_1793187133",
+    "simulation:boot_1793206522",
+    "simulation:boot_1793435492"
+   ],
+   [
+    "tiago:boot_1790687248",
+    "tiago:boot_1790933893",
+    "tiago:boot_1791468216",
+    "tiago_pro:boot_1792499177",
+    "tiago_pro:boot_1792664888",
+    "tiago_pro:boot_1792680997",
+    "simulation:boot_1790878598",
+    "simulation:boot_1793309828",
+    "simulation:boot_1793378628",
+    "simulation:boot_1793607686"
+   ]
+  ]
+ },
+ "rule": "choices 1-6 at the top of the code",
+ "schema": "launch_fold_assignment/1",
+ "seed": 42,
+ "content_sha256": "266fe7e97f1685989f36e0b6c2d43f549b2c333b77937714f64bbbdbcdec93d8",
+ "perimeter_sha256": "f6d0cd973c06f8e063c95157529f8451e9efcb7f8b861eb8933b0c984b8a1bc6",
+ "strata": [
+  "step",
+  "broken_correlation",
+  "slow_drift",
+  "long_clean"
+ ],
+ "forbidden": {
+  "mai": {
+   "boots": [],
+   "blocks": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    70,
+    71,
+    73,
+    101,
+    102,
+    103,
+    104,
+    105,
+    130,
+    131,
+    148,
+    155,
+    162,
+    165,
+    172,
+    176,
+    177,
+    178,
+    185,
+    191,
+    201,
+    203,
+    205,
+    209,
+    216
+   ]
+  },
+  "reserved": {
+   "boots": [
+    "boot_1791822161",
+    "boot_1792079398",
+    "boot_1792167332"
+   ],
+   "blocks": [
+    173,
+    174,
+    175
+   ]
+  },
+  "pilot": {
+   "boots": [],
+   "blocks": [
+    222,
+    228,
+    229,
+    233,
+    234,
+    235,
+    236
+   ]
+  },
+  "sealed": {
+   "boots": [
+    "boot_1790688159",
+    "boot_1790755715",
+    "boot_1790768088",
+    "boot_1790778913",
+    "boot_1791213570",
+    "boot_1791288857",
+    "boot_1792424267",
+    "boot_1792481278",
+    "boot_1792508718",
+    "boot_1792745697",
+    "boot_1793094298",
+    "boot_1793116163",
+    "boot_1793352598",
+    "boot_1793366415",
+    "boot_1793620457",
+    "boot_1793635814"
+   ],
+   "blocks": [
+    128,
+    129,
+    149,
+    150,
+    163,
+    166,
+    179,
+    180,
+    182,
+    196,
+    204,
+    206,
+    217,
+    220,
+    231,
+    232
+   ]
+  },
+  "division_test": {
+   "boots": [
+    "boot_1790155317",
+    "boot_1790245043",
+    "boot_1791219140",
+    "boot_1791457458"
+   ],
+   "blocks": [
+    123,
+    140,
+    164,
+    168
+   ]
+  }
+ }
+}

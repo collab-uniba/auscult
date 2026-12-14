@@ -1,0 +1,147 @@
+# SESSION A for TIAGo (CLASSIC TIAGo, not Pro): clean idle, 163 minutes, no command to the robot.
+#
+# ##############################################################
+# # WHAT THIS SCENARIO DOES                                    #
+# ##############################################################
+#
+# Nothing. That is exactly the point: zero publishes, zero controller_switches, zero lifecycle_transitions. The robot stays where it is and no joint is moved. The phases exist only to mark the timeline in the activity log, so whoever analyses afterwards knows in which Step regime a window falls instead of having to infer it from the minutes.
+#
+# A useful property follows from this: the total length is deterministic, exactly 9800 s, because there is no publish that could be skipped and no requires that could be unmet. The same file runs identically on the TIAGo, on the Pro and on a simulation, and the windows line up across different robots without corrections.
+#
+# ##############################################################
+# # WHAT IT IS FOR                                             #
+# ##############################################################
+#
+# 1. It is the calibration set of the TIAGo: the clean baseline on which Broken Correlation and Slow Drift are trained and the thresholds calibrated. With window_seconds=10 it is 980 windows.
+#
+# 2. It is the validation beyond 120 minutes of the LTTng ring buffer ON THIS MACHINE. On the TIAGo Pro the problem was closed: uniform callback coverage over all the 981 windows, no hole at minute 98. That result does NOT transfer to the TIAGo and must be redone from scratch. The TIAGo is another machine: different CPU, different set of nodes (one arm instead of two, one gripper instead of two, sick-561 laser, orbbec-astra camera), so a different volume of tracepoints per second and a different pressure on the ring buffer. The fact that the buffer holds with the load of the Pro says nothing about how it holds with the load of the TIAGo.
+#
+# 3. It is the measurement of the false alarm rate at fixed configuration on nominal telemetry, which without labels is the only honest metric that can be produced.
+#
+# ##############################################################
+# # WHY 163 MINUTES                                            #
+# ##############################################################
+#
+# Warning: the session A scenarios of the Pro justify the length with a WRONG calculation, "n_min_samples=150 are ~25 minutes before a series becomes active, and grace_period_windows=240 are another ~40 minutes". Do not repeat it. The readiness condition in detector.py lines 533-536 is a DISJUNCTION:
+#
+#     ready = (current_size >= self.n_min_samples
+#              or current_span >= self.t_max_seconds)
+#
+# With t_max_seconds=600 (config.yaml line 36) and 10 s windows, the time branch always fires first: a series present from the start becomes active at TEN minutes, and n_min_samples=150 never binds. The comment of the config says it explicitly, "wall-clock cap: if a series hasn't reached n_min_samples after this many seconds, the detector proceeds anyway, accepting a noisier threshold rather than staying silent forever".
+#
+# So the long length is not needed to pass an activation threshold: at ten minutes Step already judges, only with a noisier threshold because it is computed on ~60 samples instead of 150. The length serves three measurable things:
+#
+#   a. having enough samples per series so that median and MAD, and therefore the band, are stable and no longer move from one block to the next;
+#   b. going through the complete turnover of the Step ring buffer, 500 samples (config.yaml line 47) at one 10 s window, that is 5000 s, about 83 minutes: from there on no sample of the initial settling is in the reference window any more;
+#   c. going well beyond the 120 minutes, which is the non-validated zone of the collector on the TIAGo.
+#
+# Step times used here, all referred to the start of the session and valid if Step reads the session from its first window_id (offline batch, or live started together with the collector):
+#
+#   minute 0.8    end of warm-up, k_warmup_windows=5
+#   minute 10     the series present from the start become active, t_max_seconds branch
+#   minute 41     the grace period closes: grace_period_windows=240 counted AFTER the warm-up (detector.py line 365, live_windows = windows_closed - k_warmup_windows), that is at window 245
+#   minute 83     complete turnover of the Step ring buffer
+#   minute 98     point where the delivery of the LTTng tracepoints stopped silently on the Pro
+#   minute 120    beyond here, on the TIAGo, nothing has been validated
+#
+# If Step is started later than the collector these minutes all shift forward by the same amount. This is why the phase boundaries leave margin instead of falling exactly on the marker.
+#
+# ##############################################################
+# # STRUCTURE AND LENGTHS                                      #
+# ##############################################################
+#
+#   phase                    length   minutes     windows   what it marks
+#   A00_settle                 300 s    0 -  5        30     start-up transient
+#   A01_readiness_L1           300 s    5 - 10        30     at the end the series are active
+#   A02_grace                 2400 s   10 - 50       240     adaptation, closes at minute 41
+#   A03_strict_1              1200 s   50 - 70       120     false alarms, block 1
+#   A04_strict_2_turnover     1200 s   70 - 90       120     turnover of the Step ring buffer
+#   A05_strict_3_min98        1200 s   90 -110       120     WATCH, minute 98 falls here
+#   A06_strict_4_oltre_120    1200 s  110 -130       120     crosses the 120 minutes
+#   A07_strict_5              1200 s  130 -150       120     false alarms, block 5
+#   A08_coda                   800 s  150 -163.3      80     draining of the collector
+#                            ------                 -----
+#                            9800 s               980
+#
+# The five blocks in steady regime have deliberately IDENTICAL length, 1200 s that is 120 windows each. It serves to count the alarms block by block and compare them with each other: a rate growing from A03 to A07 is a drift of the baseline or a degradation of the collector, and a constant rate is a true false alarm rate. A single number aggregated over 600 windows does not allow telling the two cases apart.
+#
+# ##############################################################
+# # SAFETY                                                     #
+# ##############################################################
+#
+# This file publishes nothing, so the clamping to the joint limits that the orchestrator does at runtime from /robot_state_publisher is never exercised here. There is no risk of touching arm_controller or mobile_base_controller because there is no topic. Launch it without --allow-base: it is not needed and must not be needed.
+#
+# The notes that follow do NOT concern this scenario, which is inert, but they serve whoever will derive a session B for the TIAGo from here. They are two verified traps that invalidate a copy-paste from the scenarios of the Pro:
+#
+#   1. the gripper_controller of the classic declares TWO joints together, from pal_gripper_controller_configuration/config/gripper_controller.yaml: joints: [gripper_right_finger_joint, gripper_left_finger_joint]. A JointTrajectory that lists only one of them is REJECTED, because allow_partial_joints_goal is false by default. Every command to the gripper must list both joints with both positions. The Pro has separate gripper_left_controller and gripper_right_controller: those names do not exist here.
+#   2. the gripper of the classic reaches 0.045 m (gripper.urdf.xacro lines 86 and 126). The scenarios of the Pro command 0.06, which on this robot is OUT OF LIMIT. Stay inside 0.005 .. 0.040.
+#
+# Other limits of the TIAGo read from the URDF in the container, different from those of the Pro: head_2_joint reaches +0.7854 rad against +0.34907 of the Pro, and torso_lift_joint has max vel 0.07 m/s against 0.035 of the Pro, so TWICE as much.
+#
+# ##############################################################
+# # LAUNCH                                                     #
+# ##############################################################
+#
+#   ros2 run baseline_orchestrator orchestrator_v2 --scenario session_a_idle_130min_tiago.yaml \
+#       --log-file <out>/activity_A.json
+#
+# or, without installing the package:
+#
+#   python3 orchestrator_v2.py --scenario session_a_idle_130min_tiago.yaml --log-file ...
+#
+# At the end of the session, before archiving: check that aggregated.csv has 980 distinct and contiguous window_ids, and that the rows with callbacks are present uniformly over all of them, with particular attention around minute 98 and to the whole stretch after minute 120. It is this check, not the length alone, that closes point 2.
+
+name: session_a_idle_130min_tiago
+description: >
+  Idle pulito di 163 minuti sul TIAGo (TIAGo classico) senza alcun comando.
+  Baseline di calibrazione per L2 e L3, validazione del ring buffer LTTng oltre i
+  120 minuti su questa macchina, e misura del tasso di falsi allarmi di L1 su
+  telemetria nominale. Le fasi non muovono niente: marcano solo la timeline.
+loop: false
+
+phases:
+
+  - name: "A00_settle"
+    duration_seconds: 300
+    description: >
+      Assestamento iniziale. Le prime finestre contengono il transitorio di avvio del collector e la scoperta dei nodi, che sul TIAGo include il caricamento dei controller del braccio singolo e della pinza: vanno scartate in analisi, non sono telemetria di regime.
+
+  - name: "A01_readiness_L1"
+    duration_seconds: 300
+    description: >
+      Al termine di questa fase sono passati 600 s dal primo campione, quindi il ramo temporale della readiness (t_max_seconds=600) e' scattato e le serie presenti dall'inizio sono attive. Non perche' abbiano raggiunto n_min_samples=150, che a 10 s per finestra non e' ancora vicino: la soglia qui e' calcolata su circa 60 campioni ed e' percio' piu' rumorosa del regime.
+
+  - name: "A02_grace"
+    duration_seconds: 2400
+    description: >
+      Adattamento. Con grace_period_windows=240 contati dopo il warm-up, il grace chiude alla finestra 245, cioe' verso il minuto 41: fino a li' L1 ammette nel buffer di riferimento anche i campioni flaggati e la banda segue il regime invece di irrigidirsi su di esso. La fase dura fino al minuto 50 e non fino al 41 di proposito, per lasciare margine se L1 viene avviato in ritardo rispetto al collector.
+
+  - name: "A03_strict_1"
+    duration_seconds: 1200
+    description: >
+      Primo blocco in modalita' strict, 120 finestre. Da qui in poi exclude_flagged_from_buffer=true e' effettivo e i dati sono quelli buoni per contare i falsi allarmi.
+
+  - name: "A04_strict_2_turnover"
+    duration_seconds: 1200
+    description: >
+      Secondo blocco strict. Verso il minuto 83, dentro questa fase, il ring buffer di L1 (ring_buffer_capacity=500, una finestra da 10 s, quindi 5000 s) si e' rinnovato completamente: nessun campione dell'assestamento iniziale e' piu' nella finestra di riferimento. Se il tasso di allarmi cambia fra A03 e A05, questa e' la fase in cui cercare il motivo.
+
+  - name: "A05_strict_3_min98"
+    duration_seconds: 1200
+    description: >
+      Terzo blocco strict, e il punto da SORVEGLIARE dal vivo. Il minuto 98 cade in mezzo a questa fase: e' li' che il 2026-05-03 la consegna dei tracepoint LTTng si e' fermata in silenzio (Phase 1 G2). Il conteggio eventi deve continuare a crescere linearmente, senza gradini. Sul Pro il problema e' chiuso dal 2026-07-29, sul TIAGo non e' mai stato osservato.
+
+  - name: "A06_strict_4_oltre_120"
+    duration_seconds: 1200
+    description: >
+      Quarto blocco strict, e attraversa il minuto 120. Oltre quel confine, su questa macchina, nessuna sessione e' mai arrivata: ogni finestra da qui in avanti e' informazione nuova sul comportamento del collector a lungo termine, non solo telemetria di calibrazione.
+
+  - name: "A07_strict_5"
+    duration_seconds: 1200
+    description: >
+      Quinto e ultimo blocco strict, interamente nella zona non validata. Chiude i 600 campioni per blocco necessari al confronto blocco per blocco del tasso di falsi allarmi.
+
+  - name: "A08_coda"
+    duration_seconds: 800
+    description: >
+      Coda finale. Lasciare che il collector chiuda le finestre pendenti e, in modalita' disk, che LTTng finisca di scrivere il CTF, prima del Ctrl+C. Un Ctrl+C anticipato tronca l'ultima finestra e produce esattamente il tipo di buco che questa sessione deve escludere.

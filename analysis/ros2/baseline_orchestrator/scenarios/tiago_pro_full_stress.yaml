@@ -1,0 +1,246 @@
+# Varied baseline scenario C: FULL STRESS (combined).
+#
+# Goal: the most comprehensive baseline. Combines lifecycle toggling
+# (from scenario A) with real movement (from scenario B) and finishes
+# with a "chaos" phase where multiple things happen simultaneously.
+# This produces the widest coverage and therefore the most permissive
+# L1 thresholds.
+#
+# Target duration: ~45 minutes. If you have 45 minutes to give to the
+# baseline recording, this is the scenario to pick.
+#
+# Structure:
+#   PART 1: lifecycle stress   (minutes 0-18)
+#   PART 2: movement stress    (minutes 18-36)
+#   PART 3: chaos              (minutes 36-45)
+
+name: tiago_pro_full_stress_v1
+description: >
+  Version C: full stress baseline. Cycles lifecycle states in part 1,
+  exercises movement in part 2, then runs a final chaotic phase where
+  multiple stressors overlap.
+loop: false
+
+phases:
+
+  # ==================================================================
+  # PART 1: LIFECYCLE STRESS
+  # ==================================================================
+
+  - name: "P1_0_all_active_idle"
+    duration_seconds: 180
+    description: "[PART 1 | Phase 0/6] All controllers active, robot idle."
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  - name: "P1_1_both_grippers_off"
+    duration_seconds: 180
+    description: "[PART 1 | Phase 1/6] Both grippers deactivated."
+    controller_switches:
+      - deactivate:
+          - gripper_left_controller
+          - gripper_right_controller
+
+  - name: "P1_2_swap_grippers"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 2/6] Left gripper on, right gripper remains off.
+    controller_switches:
+      - activate: [gripper_left_controller]
+
+  - name: "P1_3_jsb_off"
+    duration_seconds: 180
+    description: >
+      [PART 1 | Phase 3/6] joint_state_broadcaster off. Most informative
+      single toggle for L1 (cb_count falls from ~17000 to 0).
+    controller_switches:
+      - activate: [gripper_right_controller]
+        deactivate: [joint_state_broadcaster]
+
+  - name: "P1_4_arms_off"
+    duration_seconds: 180
+    description: "[PART 1 | Phase 4/6] Both arm controllers off."
+    controller_switches:
+      - activate: [joint_state_broadcaster]
+        deactivate: [arm_left_controller, arm_right_controller]
+
+  - name: "P1_5_part1_end_all_active"
+    duration_seconds: 120
+    description: >
+      [PART 1 | Phase 5/6] Restore all controllers, settle before
+      part 2 begins.
+    controller_switches:
+      - activate:
+          - arm_left_controller
+          - arm_right_controller
+
+  # ==================================================================
+  # PART 2: MOVEMENT STRESS
+  # ==================================================================
+
+  - name: "P2_0_head_scan"
+    duration_seconds: 180
+    description: "[PART 2 | Phase 0/4] Head scans left-right."
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  - name: "P2_1_torso_updown"
+    duration_seconds: 180
+    description: "[PART 2 | Phase 1/4] Torso up/down cycling."
+    periodic_publishes:
+      - topic: /torso_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.15]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.30]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: "P2_2_both_arms"
+    duration_seconds: 240
+    description: "[PART 2 | Phase 2/4] Both arms moving together."
+    periodic_publishes:
+      - topic: /arm_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [0.2, 0.2, -1.5, 1.0, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [-0.1, 0.4, -1.2, 1.05, 0.1, 0.1, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+      - topic: /arm_right_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [0.2, 0.2, 1.5, 1.0, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [-0.1, 0.4, 1.2, 1.05, 0.1, 0.1, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  - name: "P2_3_cooldown"
+    duration_seconds: 120
+    description: >
+      [PART 2 | Phase 3/4] Cooldown, all motion stopped before
+      part 3 begins.
+
+  # ==================================================================
+  # PART 3: CHAOS - everything happens at once.
+  # ==================================================================
+
+  - name: "P3_0_chaos_full"
+    duration_seconds: 300
+    description: >
+      [PART 3 | Phase 0/2] CHAOS: head + arms + torso moving, gripper
+      toggled mid-phase. The goal is to capture the most stressful
+      realistic state.
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 3.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.3, 0.1]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.3, -0.1]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /torso_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 8.0
+        fields:
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.20]
+                time_from_start: {sec: 5, nanosec: 0}
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.32]
+                time_from_start: {sec: 5, nanosec: 0}
+      - topic: /arm_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [0.1, 0.3, -1.4, 1.0, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names:
+              [arm_left_1_joint, arm_left_2_joint, arm_left_3_joint,
+               arm_left_4_joint, arm_left_5_joint, arm_left_6_joint,
+               arm_left_7_joint]
+            points:
+              - positions: [0.0, 0.5, -1.1, 1.05, 0.2, 0.2, 0.1]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /arm_right_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [0.1, 0.3, 1.4, 1.0, 0.0, 0.0, 0.0]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names:
+              [arm_right_1_joint, arm_right_2_joint, arm_right_3_joint,
+               arm_right_4_joint, arm_right_5_joint, arm_right_6_joint,
+               arm_right_7_joint]
+            points:
+              - positions: [0.0, 0.5, 1.1, 1.05, 0.2, 0.2, 0.1]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  - name: "P3_1_final_settle"
+    duration_seconds: 180
+    description: >
+      [PART 3 | Phase 1/2] Final settle: no motion, restore standard
+      controller configuration.

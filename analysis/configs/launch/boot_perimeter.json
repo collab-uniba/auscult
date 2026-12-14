@@ -1,0 +1,1190 @@
+{
+ "schema": "boot_perimeter/2",
+ "written": "written by the perimeter builder; root campaign:datasets_launch_20261104",
+ "sources": [
+  "the declared decisions on the blocks of the launch",
+  "the method register of the study",
+  "the pre-registration of the pilot with drawn targets",
+  "the maps of the blocks and of their boots",
+  "the README of the launch datasets"
+ ],
+ "key": "(machine, block); machine = the machine field of the manifests; boot = boot_id of folds.json, or of the boot map for the blocks without runs",
+ "reader": "perimeter.py (the only reader); the fold assignment receives it from perimeter.for_fold_assignment",
+ "note": [
+  "167 is development",
+  "153 and 154 are one boot (development)",
+  "216 is out of the launch: its run 02 has the same seed as the sealed 220",
+  "the removed runs do not change the stratum of the block (180 stays Broken Correlation, 197 Step)",
+  "the division test enters the final test, declared as read",
+  "230 of the TIAGo declared development (long clean run) before it was recorded: without a boot it stays out of the folds"
+ ],
+ "machines": {
+  "simulation": {
+   "dataset_of_origin": "campaign:datasets_launch_20261104/simulation",
+   "development": [
+    {
+     "block": 120,
+     "boot": "boot_1789769621",
+     "stratum": "step"
+    },
+    {
+     "block": 121,
+     "boot": "boot_1790152535",
+     "stratum": "long_clean"
+    },
+    {
+     "block": 122,
+     "boot": "boot_1790182328",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 124,
+     "boot": "boot_1790528462",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 125,
+     "boot": "boot_1790584661",
+     "stratum": "step"
+    },
+    {
+     "block": 126,
+     "boot": "boot_1790612570",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 127,
+     "boot": "boot_1790664735",
+     "stratum": "step"
+    },
+    {
+     "block": 152,
+     "boot": "boot_1790858126",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 153,
+     "boot": "boot_1790878598",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 154,
+     "boot": "boot_1790878598",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 159,
+     "boot": "boot_1790954889",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 160,
+     "boot": "boot_1791190423",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 210,
+     "boot": "boot_1793187133",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 211,
+     "boot": "boot_1793206522",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 218,
+     "boot": "boot_1793309828",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 219,
+     "boot": "boot_1793350854",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 221,
+     "boot": "boot_1793364171",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 223,
+     "boot": "boot_1793378628",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 224,
+     "boot": "boot_1793435492",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 225,
+     "boot": "boot_1793454805",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 226,
+     "boot": "boot_1793525215",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 227,
+     "boot": "boot_1793607686",
+     "stratum": "long_clean"
+    }
+   ],
+   "sealed": [
+    {
+     "group": "campaign_17ott",
+     "state": "fixed",
+     "blocks": [
+      {
+       "block": 128,
+       "boot": "boot_1790688159",
+       "stratum": "slow_drift"
+      },
+      {
+       "block": 129,
+       "boot": "boot_1790755715",
+       "stratum": "step"
+      }
+     ],
+     "source": "the sealed blocks declared before the campaign"
+    },
+    {
+     "group": "saturation",
+     "state": "fixed",
+     "blocks": [
+      {
+       "block": 231,
+       "boot": "boot_1793620457",
+       "stratum": "slow_drift"
+      },
+      {
+       "block": 232,
+       "boot": "boot_1793635814",
+       "stratum": "slow_drift"
+      }
+     ],
+     "source": "recorded and sealed: 231 (seed 7, CPU saturation and shadow memory saturation) and 232 (seed 8)",
+     "note": "declared before recording: the boot is written when the blocks are recorded"
+    }
+   ],
+   "division_test": [
+    {
+     "block": 123,
+     "boot": "boot_1790245043"
+    },
+    {
+     "block": 164,
+     "boot": "boot_1791219140"
+    }
+   ],
+   "reserved": [],
+   "pilot": [],
+   "outside_launch": [
+    {
+     "block": 15,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 16,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 17,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 18,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 19,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 20,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 21,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 22,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 23,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 24,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 25,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 26,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 27,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 28,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 29,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 30,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 31,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 32,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 40,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 41,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 42,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 43,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 44,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 45,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 46,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 47,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 48,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 49,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 50,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 51,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 52,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 53,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 54,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 55,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    }
+   ],
+   "never_in_paper": []
+  },
+  "tiago": {
+   "dataset_of_origin": "campaign:datasets_launch_20261104/tiago",
+   "development": [
+    {
+     "block": 141,
+     "boot": "boot_1790176137",
+     "stratum": "long_clean"
+    },
+    {
+     "block": 143,
+     "boot": "boot_1790587649",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 144,
+     "boot": "boot_1790597301",
+     "stratum": "step"
+    },
+    {
+     "block": 145,
+     "boot": "boot_1790663978",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 146,
+     "boot": "boot_1790676672",
+     "stratum": "step"
+    },
+    {
+     "block": 147,
+     "boot": "boot_1790687248",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 151,
+     "boot": "boot_1790866526",
+     "stratum": "step"
+    },
+    {
+     "block": 156,
+     "boot": "boot_1790925730",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 157,
+     "boot": "boot_1790933893",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 161,
+     "boot": "boot_1791189836",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 167,
+     "boot": "boot_1791355091",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 170,
+     "boot": "boot_1791468216",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 212,
+     "boot": "boot_1793260119",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 213,
+     "boot": "boot_1793268080",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 214,
+     "boot": "boot_1793280621",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 215,
+     "boot": "boot_1793293672",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 230,
+     "boot": "boot_1793721090",
+     "stratum": "long_clean",
+     "source": "second long clean block of the TIAGo (seed 18, sham on a real node), declared before recording"
+    }
+   ],
+   "sealed": [
+    {
+     "group": "campaign_17ott",
+     "state": "fixed",
+     "blocks": [
+      {
+       "block": 149,
+       "boot": "boot_1790768088",
+       "stratum": "slow_drift"
+      },
+      {
+       "block": 150,
+       "boot": "boot_1790778913",
+       "stratum": "step"
+      },
+      {
+       "block": 163,
+       "boot": "boot_1791213570",
+       "stratum": "broken_correlation"
+      },
+      {
+       "block": 166,
+       "boot": "boot_1791288857",
+       "stratum": "broken_correlation"
+      }
+     ],
+     "source": "the sealed blocks declared before the campaign (163 and 166 Broken Correlation)"
+    },
+    {
+     "group": "saturation",
+     "state": "extracted",
+     "blocks": [
+      {
+       "block": 217,
+       "boot": "boot_1793352598",
+       "stratum": "slow_drift"
+      },
+      {
+       "block": 220,
+       "boot": "boot_1793366415",
+       "stratum": "slow_drift"
+      }
+     ],
+     "extraction": "extraction.outcomes[2:4]",
+     "source": "one block per composition; 216 is not a candidate (CPU saturation failed)"
+    }
+   ],
+   "division_test": [
+    {
+     "block": 140,
+     "boot": "boot_1790155317"
+    },
+    {
+     "block": 168,
+     "boot": "boot_1791457458"
+    }
+   ],
+   "reserved": [
+    {
+     "block": 173,
+     "boot": "boot_1791822161"
+    },
+    {
+     "block": 174,
+     "boot": "boot_1792079398"
+    },
+    {
+     "block": 175,
+     "boot": "boot_1792167332"
+    }
+   ],
+   "pilot": [
+    {
+     "block": 222,
+     "boot": null,
+     "source": "attribution.PILOT_BLOCKS; the pre-registration of the pilot with drawn targets"
+    },
+    {
+     "block": 228,
+     "boot": null,
+     "source": "attribution.PILOT_BLOCKS; the pre-registration of the pilot with drawn targets"
+    },
+    {
+     "block": 229,
+     "boot": null,
+     "source": "attribution.PILOT_BLOCKS; the pre-registration of the pilot with drawn targets"
+    },
+    {
+     "block": 233,
+     "boot": null,
+     "source": "attribution.PILOT_BLOCKS; the pre-registration of the pilot with drawn targets"
+    },
+    {
+     "block": 234,
+     "boot": null,
+     "source": "attribution.PILOT_BLOCKS; the pre-registration of the pilot with drawn targets"
+    },
+    {
+     "block": 235,
+     "boot": null,
+     "source": "attribution.PILOT_BLOCKS; the pre-registration of the pilot with drawn targets"
+    },
+    {
+     "block": 236,
+     "boot": null,
+     "source": "attribution.PILOT_BLOCKS; the pre-registration of the pilot with drawn targets"
+    }
+   ],
+   "outside_launch": [
+    {
+     "block": 148,
+     "boot": null,
+     "reason": "excluded: partial stack, recorded again as 151"
+    },
+    {
+     "block": 209,
+     "boot": null,
+     "reason": "excluded: temperature check and three attempts"
+    },
+    {
+     "block": 70,
+     "boot": null,
+     "reason": "first pass of the TIAGo (a statistics daemon was running)"
+    },
+    {
+     "block": 71,
+     "boot": null,
+     "reason": "first pass of the TIAGo"
+    },
+    {
+     "block": 73,
+     "boot": null,
+     "reason": "first pass of the TIAGo"
+    },
+    {
+     "block": 216,
+     "boot": null,
+     "reason": "its only development run, 216/02 (shadow memory saturation), has seed 5 like the sealed 220, that is the same draws (run seed 410359607)"
+    }
+   ],
+   "never_in_paper": []
+  },
+  "tiago_pro": {
+   "dataset_of_origin": "campaign:datasets_launch_20261104/tiago_pro",
+   "development": [
+    {
+     "block": 181,
+     "boot": "boot_1792499177",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 183,
+     "boot": "boot_1792566507",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 184,
+     "boot": "boot_1792573666",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 186,
+     "boot": "boot_1792583544",
+     "stratum": "step"
+    },
+    {
+     "block": 187,
+     "boot": "boot_1792589558",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 188,
+     "boot": "boot_1792651027",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 189,
+     "boot": "boot_1792659859",
+     "stratum": "step"
+    },
+    {
+     "block": 190,
+     "boot": "boot_1792664888",
+     "stratum": "broken_correlation"
+    },
+    {
+     "block": 192,
+     "boot": "boot_1792680997",
+     "stratum": "step"
+    },
+    {
+     "block": 193,
+     "boot": "boot_1792686352",
+     "stratum": "step"
+    },
+    {
+     "block": 194,
+     "boot": "boot_1792571343",
+     "stratum": "step"
+    },
+    {
+     "block": 195,
+     "boot": "boot_1792738209",
+     "stratum": "step"
+    },
+    {
+     "block": 197,
+     "boot": "boot_1792766655",
+     "stratum": "step"
+    },
+    {
+     "block": 198,
+     "boot": "boot_1793003730",
+     "stratum": "step"
+    },
+    {
+     "block": 199,
+     "boot": "boot_1793006990",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 200,
+     "boot": "boot_1793014570",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 202,
+     "boot": "boot_1793030949",
+     "stratum": "slow_drift"
+    },
+    {
+     "block": 207,
+     "boot": "boot_1793173804",
+     "stratum": "long_clean"
+    },
+    {
+     "block": 208,
+     "boot": "boot_1793184923",
+     "stratum": "long_clean"
+    }
+   ],
+   "sealed": [
+    {
+     "group": "step",
+     "state": "extracted",
+     "blocks": [
+      {
+       "block": 179,
+       "boot": "boot_1792424267",
+       "stratum": "step"
+      },
+      {
+       "block": 182,
+       "boot": "boot_1792508718",
+       "stratum": "step"
+      }
+     ],
+     "extraction": "extraction.outcomes[0]",
+     "source": "the drawing of the sealed boots"
+    },
+    {
+     "group": "broken_correlation",
+     "state": "extracted",
+     "blocks": [
+      {
+       "block": 180,
+       "boot": "boot_1792481278",
+       "stratum": "broken_correlation"
+      },
+      {
+       "block": 196,
+       "boot": "boot_1792745697",
+       "stratum": "broken_correlation"
+      }
+     ],
+     "extraction": "extraction.outcomes[1]",
+     "source": "the drawing of the sealed boots"
+    },
+    {
+     "group": "saturation",
+     "state": "extracted",
+     "blocks": [
+      {
+       "block": 204,
+       "boot": "boot_1793094298",
+       "stratum": "slow_drift"
+      },
+      {
+       "block": 206,
+       "boot": "boot_1793116163",
+       "stratum": "slow_drift"
+      }
+     ],
+     "extraction": "extraction.outcomes[4:6]",
+     "source": "one block per composition"
+    }
+   ],
+   "division_test": [],
+   "reserved": [],
+   "pilot": [],
+   "outside_launch": [
+    {
+     "block": 203,
+     "boot": null,
+     "reason": "spontaneous regime change of the nodes of one process inside run 01, run 02 in a different regime; not even as a row of the figure of the blocks"
+    },
+    {
+     "block": 176,
+     "boot": null,
+     "reason": "excluded: partial stack"
+    },
+    {
+     "block": 177,
+     "boot": null,
+     "reason": "excluded"
+    },
+    {
+     "block": 178,
+     "boot": null,
+     "reason": "excluded"
+    },
+    {
+     "block": 185,
+     "boot": null,
+     "reason": "excluded: partial stack"
+    },
+    {
+     "block": 191,
+     "boot": null,
+     "reason": "excluded: partial stack"
+    },
+    {
+     "block": 201,
+     "boot": null,
+     "reason": "excluded: changed stack, recorded again as 202"
+    },
+    {
+     "block": 205,
+     "boot": null,
+     "reason": "excluded: changed stack, recorded again as 206"
+    },
+    {
+     "block": 0,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 1,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 2,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 3,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 5,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 6,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 7,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 8,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 9,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 10,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 11,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 12,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 13,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 14,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 15,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 16,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 21,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 22,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 23,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 24,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 25,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 26,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 27,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 28,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 101,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 102,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 103,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 104,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    },
+    {
+     "block": 105,
+     "boot": null,
+     "reason": "campaign before the second pass: out of the launch datasets"
+    }
+   ],
+   "never_in_paper": [
+    {
+     "block": 130,
+     "boot": null,
+     "reason": "never in training, validation or the paper"
+    },
+    {
+     "block": 131,
+     "boot": null,
+     "reason": "never in training, validation or the paper"
+    }
+   ]
+  }
+ },
+ "outside_launch_all_machines": [
+  {
+   "block": 155,
+   "reason": "excluded; machine not resolved in the perimeter, number forbidden on every machine"
+  },
+  {
+   "block": 162,
+   "reason": "excluded; machine not resolved in the perimeter, number forbidden on every machine"
+  },
+  {
+   "block": 165,
+   "reason": "excluded; machine not resolved in the perimeter, number forbidden on every machine"
+  },
+  {
+   "block": 172,
+   "reason": "excluded; machine not resolved in the perimeter, number forbidden on every machine"
+  }
+ ],
+ "pilot_seeds": {
+  "seeds": [
+   2001,
+   2003,
+   2027,
+   3001,
+   3003,
+   3004,
+   3005
+  ],
+  "source": "attribution.PILOT_SEEDS (pre-registration of the pilot): a block with this master seed belongs to the pilot even before it has a number"
+ },
+ "removed_runs": {
+  "2026-10-05_block163__03_corr_link_stack_node": {
+   "machine": "tiago",
+   "reason": "injection fell back",
+   "source": "removed runs"
+  },
+  "2026-10-20_block180__01_corr_link_stack_node": {
+   "machine": "tiago_pro",
+   "reason": "injection fell back",
+   "source": "removed runs"
+  },
+  "2026-10-23_block197__03_node_cpu_runaway": {
+   "machine": "tiago_pro",
+   "reason": "emergency stop before the onset",
+   "source": "the recording plan of the TIAGo Pro"
+  },
+  "2026-10-27_block203__01_saturate_mem": {
+   "machine": "tiago_pro",
+   "reason": "spontaneous regime change of the nodes of one process inside the run (window 108)",
+   "source": "runs with a regime change"
+  },
+  "2026-10-27_block203__02_saturate_cpu_shadow": {
+   "machine": "tiago_pro",
+   "reason": "starts in a regime different from the baseline (change inside run 01)",
+   "source": "runs with a regime change"
+  },
+  "2026-10-02_block157__01_corr_thread_leak": {
+   "machine": "tiago",
+   "reason": "same type and run seed as the sealed 163: same draws of wait, fault and tail",
+   "source": "runs with the same draws as a sealed run"
+  },
+  "2026-10-02_block157__02_corr_broken_link": {
+   "machine": "tiago",
+   "reason": "same type and run seed as the sealed 163: same draws of wait, fault and tail",
+   "source": "runs with the same draws as a sealed run"
+  },
+  "2026-10-02_block157__03_corr_link_stack_node": {
+   "machine": "tiago",
+   "reason": "same type and run seed as the sealed 163: same draws of wait, fault and tail",
+   "source": "runs with the same draws as a sealed run"
+  },
+  "2026-10-22_block190__01_cpu_impulse_stack_node": {
+   "machine": "tiago_pro",
+   "reason": "same type and run seed as the sealed 179: same draws of wait, fault and tail",
+   "source": "runs with the same draws as a sealed run"
+  },
+  "2026-10-21_block194__01_cpu_impulse_stack_node": {
+   "machine": "tiago_pro",
+   "reason": "same type and run seed as the sealed 179: same draws of wait, fault and tail",
+   "source": "runs with the same draws as a sealed run"
+  },
+  "2026-10-21_block184__01_corr_broken_link": {
+   "machine": "tiago_pro",
+   "reason": "same type and run seed as the sealed 180: same draws of wait, fault and tail",
+   "source": "runs with the same draws as a sealed run"
+  },
+  "2026-10-21_block183__01_callback_correlation": {
+   "machine": "tiago_pro",
+   "reason": "same type and run seed as the sealed 196: same draws of wait, fault and tail",
+   "source": "runs with the same draws as a sealed run"
+  },
+  "2026-10-30_block216__02_saturate_mem_shadow": {
+   "machine": "tiago",
+   "reason": "seed 5 like the sealed 220 (block out of the launch)",
+   "source": "runs with the same draws as a sealed run"
+  },
+  "2026-10-30_block216__01_saturate_cpu": {
+   "machine": "tiago",
+   "reason": "CPU saturation failed the run verification",
+   "source": "runs that failed the run verification"
+  },
+  "2026-10-28_block210__01_saturate_cpu": {
+   "machine": "simulation",
+   "reason": "CPU saturation failed the run verification",
+   "source": "runs that failed the run verification"
+  },
+  "2026-10-28_block211__02_saturate_cpu_shadow": {
+   "machine": "simulation",
+   "reason": "CPU saturation failed the run verification",
+   "source": "runs that failed the run verification"
+  },
+  "2026-10-29_block218__01_saturate_cpu": {
+   "machine": "simulation",
+   "reason": "CPU saturation failed the run verification",
+   "source": "runs that failed the run verification"
+  }
+ },
+ "pool": {
+  "two_robots": [
+   "tiago",
+   "tiago_pro"
+  ],
+  "all_three": [
+   "tiago",
+   "tiago_pro",
+   "simulation"
+  ]
+ },
+ "extraction": {
+  "rule": "a new random.Random(42) per stratum, sorted(sample(sorted(valid), 2)); for the saturation two sub-strata per composition, visible CPU and shadow memory (odd seeds) and shadow CPU and visible memory (even seeds), each with a new random.Random(42) and sample(..., 1)",
+  "seed": 42,
+  "source": "the drawing of the sealed boots, one block per composition",
+  "outcomes": [
+   {
+    "machine": "tiago_pro",
+    "stratum": "step",
+    "candidates": [
+     179,
+     182,
+     186,
+     189,
+     192,
+     193,
+     194,
+     195,
+     197,
+     198
+    ],
+    "how_many": 2,
+    "result": [
+     179,
+     182
+    ],
+    "source": "the drawing of the sealed boots",
+    "recheck": "sorted(random.Random(42).sample(sorted(candidates), 2)) = [179, 182]"
+   },
+   {
+    "machine": "tiago_pro",
+    "stratum": "broken_correlation",
+    "candidates": [
+     180,
+     183,
+     184,
+     187,
+     190,
+     196
+    ],
+    "how_many": 2,
+    "result": [
+     180,
+     196
+    ],
+    "source": "the drawing of the sealed boots",
+    "recheck": "sorted(random.Random(42).sample(sorted(candidates), 2)) = [180, 196]"
+   },
+   {
+    "machine": "tiago",
+    "stratum": "saturation/cpu_visible_mem_shadow",
+    "candidates": [
+     212,
+     214,
+     220
+    ],
+    "how_many": 1,
+    "result": [
+     220
+    ],
+    "source": "one block per composition",
+    "recheck": "sorted(random.Random(42).sample(sorted(candidates), 1)) = [220]"
+   },
+   {
+    "machine": "tiago",
+    "stratum": "saturation/cpu_shadow_mem_visible",
+    "candidates": [
+     213,
+     215,
+     217
+    ],
+    "how_many": 1,
+    "result": [
+     217
+    ],
+    "source": "one block per composition",
+    "recheck": "sorted(random.Random(42).sample(sorted(candidates), 1)) = [217]"
+   },
+   {
+    "machine": "tiago_pro",
+    "stratum": "saturation/cpu_visible_mem_shadow",
+    "candidates": [
+     199,
+     202,
+     204
+    ],
+    "how_many": 1,
+    "result": [
+     204
+    ],
+    "source": "one block per composition",
+    "recheck": "sorted(random.Random(42).sample(sorted(candidates), 1)) = [204]"
+   },
+   {
+    "machine": "tiago_pro",
+    "stratum": "saturation/cpu_shadow_mem_visible",
+    "candidates": [
+     200,
+     203,
+     206
+    ],
+    "how_many": 1,
+    "result": [
+     206
+    ],
+    "source": "one block per composition",
+    "recheck": "sorted(random.Random(42).sample(sorted(candidates), 1)) = [206]"
+   }
+  ],
+  "simulation": "231 (seed 7) and 232 (seed 8), balanced by construction, no drawing",
+  "pending": [],
+  "note": "203 was among the candidates of the sub-stratum cpu_shadow_mem_visible when the drawing was made and became never-in-paper afterwards: the drawing stays as written"
+ }
+}

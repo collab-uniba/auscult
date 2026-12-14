@@ -1,0 +1,88 @@
+# HEAVY BACKGROUND for the BENIGN LOAD control on the TIAGo (CLASSIC TIAGo, not Pro).
+#
+# It is heavy_background.yaml of the Pro with the topics and joints of the classic. Same phases, same length, same logic; only the gripper changes, and it changes because of the limits of the TIAGo, not by choice.
+#
+# ##############################################################
+# # WHAT IT IS FOR                                             #
+# ##############################################################
+# All the clean recordings are made with the same light and always identical background (anomaly_run_constant_tiago.yaml): head every 4 seconds, gripper every 6. The clean part is therefore clean AND quiet, and no number rules out that the detectors are flagging "different from usual" instead of "sick". It is the first objection of a reviewer, and it is family E of the census.
+#
+# This scenario is the answer: the robot works more and is perfectly fine. A recording with this background and WITHOUT any injection says whether the detectors tell a busy robot from a sick robot. On the Pro in simulation (block 45 against 43) doubling the pace moved no metric, median 1.00 over eleven nodes: on the TIAGo the number must be measured again, not copied.
+#
+# ##############################################################
+# # WHAT CHANGES WITH RESPECT TO THE NORMAL BACKGROUND          #
+# ##############################################################
+# ONLY the intensity changes, not the repertoire: the same two topics, the same joints, the same limits. The pace doubles (head every 2 seconds instead of 4, gripper every 3 instead of 6), the head moves wider and faster as on the Pro (±0.6/±0.3 in 1.5 s instead of ±0.4/±0.25 in 3 s), the gripper opens more (0.005 .. 0.040 instead of 0.010 .. 0.040) but NOT faster: see the section on the gripper. This way the only variable stays how much the robot works.
+#
+# ##############################################################
+# # SAFETY: THE SAME RULES AS THE NORMAL BACKGROUND             #
+# ##############################################################
+# Base, arm and torso are NEVER commanded: the TIAGo must not move in the room. Only head and gripper move. "grep -n -e arm_controller -e torso_controller -e cmd_vel heavy_background_tiago.yaml" must return only comment lines; the validator does not check the torso (see anomaly_run_constant_tiago.yaml).
+#
+# Limits from the live URDF of the TIAGo simulation, equal to configs/robot/limits_tiago.yaml:
+#   head_1_joint  ±0.6  on a limit of ±1.309 (46%, as on the Pro)
+#   head_2_joint  ±0.3  on [-1.0472, 0.7854] (38% of the upper limit; on the Pro, with +0.34907, it was 86%: here there is much more margin)
+#   gripper       0.005 .. 0.040 on [-0.001, 0.045], max vel 0.05 m/s
+#
+# The gripper: why the time_from_start is NOT halved. On the Pro the gripper travels 0.06 m in 1 s on a maximum velocity of 2.0 m/s (URDF of the Pro), that is 3% of the limit: halving from 2 s to 1 s costs nothing. On the TIAGo the maximum velocity is 0.05 m/s: the 0.035 m stroke in 1 s would make 0.035 m/s, 70% of the limit, and robot/validate_scenario.py warns because 1 s is below 1.5 times the theoretical minimum of 0.7 s. configs/robot/limits_tiago.yaml prescribes 2 s for the 0.035 m stroke, and 2 s is kept here: 0.0175 m/s, 35% of the limit, 2.9 times the minimum. With a 3 s period the 2 s trajectory ends before the next command (it needs period > 1.2 x length = 2.4 s). The intensity on the gripper therefore doubles on the pace (one stroke every 3 s instead of every 6: the gripper is moving 67% of the time instead of 33%) and on the amplitude (0.035 m instead of 0.030), not on the velocity. TO BE VERIFIED ON THE TIAGo ROBOT: if by eye the gripper holds, 1.5 s (0.023 m/s, 47% of the limit, 2.1 times the minimum, clean validator) is the alternative closest to the Pro; 1 s must not be used.
+#
+# WARNING BEFORE USING IT ON THE PHYSICAL ROBOT: it must be tried in simulation and then watched once by eye on the robot, before recording on it for two hours. A wider and faster movement of the head is still a new movement for that machine, and on the TIAGo it has never been executed.
+#
+# Every command to the gripper lists BOTH finger joints (gripper_controller of the TIAGo declares them together and allow_partial_joints_goal is False, verified in the container), and the publish is not optional: the gripper is one and the topic must exist.
+#
+# ##############################################################
+# # DURATION                                                   #
+# ##############################################################
+# 6600 seconds like the normal background, for the same reason: the phase must be longer than the longest recording, otherwise it switches off half way and introduces a regime change at a fixed position.
+
+name: sfondo_pesante_tiago
+description: >
+  Sfondo testa+pinza a ritmo doppio e ampiezza maggiore sul TIAGo
+  (classico), per il controllo del carico benigno: il robot lavora di piu' e
+  sta bene. Nessuna iniezione. Pinza unica a due giunti, 0.005 .. 0.040 m.
+loop: false
+
+phases:
+  - name: sfondo_head_gripper_pesante
+    # 10800 s (3 hours), before 6600 (110 min). With 6600 the
+    # 120-minute clean recording of the second power-on (block 22
+    # of campaign 2) stayed with the robot STILL in the last 60 windows out of
+    # 719: the background had ended at 16:59:16 and the session went on
+    # until 7222 s (orchestrator.log and activity.json of block 22; audit of the
+    # paper, point C1). A regime change at 110 minutes inside the
+    # recording that must measure the ageing of the reference. Three hours
+    # cover any recording below the ceiling of 168 minutes; the regime
+    # does NOT change, it is the same longer phase, and run_block.sh stops
+    # the orchestrator at the end of the recording as before.
+    duration_seconds: 10800
+    description: >
+      Stesso repertorio di anomaly_run_constant_tiago, intensita' doppia.
+      Unica variabile rispetto allo sfondo normale: quanto lavora il robot.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 2.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.6, -0.3]
+                time_from_start: {sec: 1, nanosec: 500000000}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.6, 0.3]
+                time_from_start: {sec: 1, nanosec: 500000000}
+      # Stroke 0.035 m in 2 s, period 3 s: see the header for why the time is not halved as on the Pro.
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 3.0
+        fields:
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.040, 0.040]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.005, 0.005]
+                time_from_start: {sec: 2, nanosec: 0}

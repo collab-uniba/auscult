@@ -1,0 +1,505 @@
+# SESSION B for TIAGo (CLASSIC TIAGo, not Pro): 60 minutes of safe movement with recurring regimes.
+#
+# ##############################################################
+# # SAFETY                                                     #
+# ##############################################################
+#
+# The base is NEVER commanded. The arm is NEVER commanded. NOT EVEN the torso is commanded: only head and gripper move. It is the campaign constraint of the TIAGo (the robot does not move in the room, only head and gripper: catalogue configs/faults/tiago.yaml with controller_comandabili [head_controller, gripper_controller] and torso_controller among the controller_vietati; configs/robot/limits_tiago.yaml with vietato: true on torso_controller), and it is the same choice already made in regime_background_tiago.yaml, where the two torso phases of the Pro became idle_ex_torso. The torso does not move the robot in the room, but if its controller drops during a recording the column comes down under its own weight and the regime changes half way through a window: outside the two-regime head+gripper design of the campaign. On the Pro session B really moves the torso (B06_torso_1 and B11_torso_2 in session_b_safe_motion_60min.yaml): that parity is lost on purpose. In the whole file neither /mobile_base_controller/cmd_vel nor /arm_controller/joint_trajectory nor /torso_controller/joint_trajectory appear: the check is mechanical, "grep -n 'arm_controller\|torso_controller\|mobile_base' session_b_safe_motion_60min_tiago.yaml" must return only comment lines and nothing else, and "python3 robot/validate_scenario.py <this file> --limiti configs/robot/limits_tiago.yaml" must pass with zero errors, because a publish on the torso is a validator error.
+#
+# It is worth knowing that of the two things the orchestrator protects only ONE. The base is protected twice: the topics that move it are blacklisted by name pattern and by message type (BASE_TOPIC_PATTERNS and BASE_MSG_TYPES in orchestrator_v2.py) and the preflight fails if a scenario names them without --allow-base. The ARM is protected by nothing: no pattern catches it, and the clamp to the URDF limits (clamp_trajectory) prevents commanding a joint OUT of its range but does not at all prevent commanding the arm inside its range, which with the arm extended is half a metre of sweep. The only barrier against an arm movement is that this file does not name it. This is why the barrier must be verified by reading the file, not taken for granted. The torso, is protected by robot/validate_scenario.py with --limiti configs/robot/limits_tiago.yaml (vietato: true, error) and by the preflight of run_block.sh on the controller_vietati of the catalogue; the orchestrator alone does not catch it.
+#
+# Limits read from the URDF files in the container of the TIAGo and amplitudes chosen here. The amplitudes are not the limits reduced by an epsilon: they leave a margin that stays valid even if the controller overshoots or a joint is recalibrated.
+#
+#   joint                        URDF limit           amplitude used    margin per side         max vel     vel commanded here
+#   head_1_joint (pan)           -1.309  .. +1.309    -0.50 .. +0.50    0.81 rad                3.0 rad/s   0.25 rad/s   (1.0 rad in 4 s); 0.125 rad/s in B07 and B09 (1.0 rad in 8 s)
+#   head_2_joint (tilt)          -1.0472 .. +0.7854   -0.25 .. +0.25    0.80 below, 0.54 above  3.0 rad/s   0.125 rad/s  (0.5 rad in 4 s)
+#   torso_lift_joint              0.0    ..  0.35      NOT COMMANDED; the limit stays as nameplate data
+#   gripper_left_finger_joint     0.0    ..  0.045     0.005 .. 0.040   0.005 m                 0.05 m/s    0.0175 m/s   (0.035 m in 2 s)
+#   gripper_right_finger_joint    0.0    ..  0.045     0.005 .. 0.040   0.005 m                 0.05 m/s    0.0175 m/s   (0.035 m in 2 s)
+#
+# Sources of the limits: head.urdf.xacro lines 25-26 for pan and tilt, where the values are in degrees, -75..+75 and -60..+45; torso.urdf.xacro line 157 for the torso; gripper.urdf.xacro lines 86 and 126 for the two fingers. Robot configuration from the TIAGo launch file of the PAL simulation image: base_type pmb2, arm_type tiago-arm (one 7-degree arm), wrist-2017, end_effector pal-gripper, no-ft-sensor, laser sick-561, camera orbbec-astra.
+#
+# No commanded velocity exceeds a third of the limit: the margin factor is 12x on the pan (24x in the slow phases B07 and B09), 24x on the tilt, 2.9x on the gripper. The tightest margin, the gripper, is the one that matters because it is the slow actuator, and it stays above 2.5x; the torso, which had 2.8x, is no longer commanded. The intermediate rest positions (reference pose) are head 0.0/0.0 and gripper 0.020/0.020, in the middle of the stroke; the torso stays where the power-on leaves it, see REFERENCE POSE.
+#
+# Safety acceptance criterion, to run before every session: "python3 orchestrator_v2.py --scenario session_b_safe_motion_60min_tiago.yaml --validate-only" builds every message of every phase and triggers the clamp against the limits read at runtime from /robot_state_publisher. The log must contain ZERO CLAMP lines. A single CLAMP line means that the real limits of the robot are not those written here, that is that this file was written for another robot: stop and reread the URDF, do not shrug because "it clamps anyway". The clamp is the net, not the plan.
+#
+# ##############################################################
+# # THE TWO TRAPS OF THE CLASSIC, VERIFIED                     #
+# ##############################################################
+#
+# 1. The gripper of the classic reaches 0.045 m. The scenarios of the Pro command 0.06 and 0.065, which on this robot are OUT of limit. Here it stays inside 0.005 .. 0.040.
+#
+# 2. The gripper_controller of the classic declares TWO joints together, from pal_gripper_controller_configuration/config/gripper_controller.yaml: joints: [gripper_right_finger_joint, gripper_left_finger_joint]. A JointTrajectory that lists only one of them is REJECTED by the controller, because allow_partial_joints_goal is false by default. Every command to the gripper in this file lists BOTH joints with BOTH positions, in the same order in which the configuration file declares them, so the comparison between the two files is immediate. The order in joint_names would be free, the controller maps by name, but an order different from that of the config forces whoever checks to do the matching in their head.
+#
+# The classic has ONE SINGLE gripper_controller. gripper_left_controller and gripper_right_controller are names of the Pro and do not exist on this robot: a publish on those topics does not fail, it publishes into the void. This is why they do not appear here at all, not even marked optional: an optional topic that does not exist produces a phase that seems to work and moves nothing.
+#
+# ##############################################################
+# # WHY THIS SHAPE: THE SLOW DRIFT POLICY DETERMINES IT        #
+# ##############################################################
+#
+# Slow Drift recognises the regimes with a GMM trained on session A and admits a new regime only if it passes three guards together (regimes.py lines 231-236): stable, n_windows >= min_stability = 30 (line 55); recurring, n_episodes >= min_recurrence = 2 (line 56); multi-node, mean of the node_fractions >= min_node_fraction = 0.5 (line 57). At 10 s per window, 30 windows are 5 minutes. A session that passes only once through each mode does not allow validating anything, because the recurrence guard is never satisfied and the candidates stay candidates.
+#
+# So far it is the known constraint. What really determines the ORDER of the phases, and what the scenarios of the Pro do not take into account, is how an episode opens and closes:
+#
+#   a. an episode opens when hysteresis = 3 consecutive novel windows have accumulated (line 53 and _on_novel_window, lines 319-325);
+#   b. an episode closes ONLY after hysteresis = 3 consecutive windows of KNOWN regime (_on_known_window, lines 306-310). Nothing else closes it;
+#   c. as long as an episode is open, EVERY novel window is appended to the active candidate without asking whether it is the same phenomenon (lines 316-318);
+#   d. there is ONE SINGLE active candidate at a time.
+#
+# From b, c and d follows a hard consequence: two ADJACENT movement phases, without idle in between, end up in the SAME episode of the SAME candidate. Not two regimes, one: the centroid is smeared between the two and n_episodes stays 1. The alternating order of session B of the Pro (head, gripper, idle, head_gripper, torso, idle, head, gripper, head_gripper, torso, idle) does exactly this at five points out of eleven. Do not copy it.
+#
+# So the two visits to a regime must be separated by idle, and must be separated by idle ONLY, that is by no other movement regime. The reason why the separation with idle works is the geometric test that decides whether the new episode belongs to the candidate being followed (_open_episode, lines 335-343): it compares the distance between the centroid of the new episode and that of the candidate with the distance from the nearest accepted regime, and if the new episode is closer to the nominal than to the candidate, it withdraws the candidate and opens another one. With the pattern "X, idle, X" the second episode is the same phenomenon as the first, so it passes the test, n_episodes reaches 2 and the regime is admitted. With "X, idle, Y" it would be withdrawn, and X would never get back to 2 episodes.
+#
+# At this point the structure is not a choice, it is the only solution: twelve phases of five minutes, four movement regimes, each with two visits separated by an idle, are 4 x 3 = 12 phases exactly, with idle appearing four times as a separator. There is no room for an initial idle nor for a final one, and there is no room for a fifth movement regime.
+#
+#   phase                  regime         length  minutes    windows    role in the Slow Drift policy
+#   B01_head_1             head            300 s   0 -  5      30       opens episode 1 of head
+#   B02_idle_1             idle            300 s   5 - 10      30       closes the head episode (3 windows are enough)
+#   B03_head_2             head            300 s  10 - 15      30       episode 2: here head reaches 2 episodes and is admitted
+#   B04_gripper_1          gripper         300 s  15 - 20      30       opens episode 1 of gripper
+#   B05_idle_2             idle            300 s  20 - 25      30       closes the gripper episode
+#   B06_gripper_2          gripper         300 s  25 - 30      30       episode 2 of gripper
+#   B07_torso_1            head_slow       300 s  30 - 35      30       opens episode 1 of head_slow (until it was torso; phase name unchanged, see the comment of B07)
+#   B08_idle_3             idle            300 s  35 - 40      30       closes the head_slow episode
+#   B09_torso_2            head_slow       300 s  40 - 45      30       episode 2 of head_slow (it was torso)
+#   B10_head_gripper_1     head_gripper    300 s  45 - 50      30       opens episode 1 of head_gripper
+#   B11_idle_4             idle            300 s  50 - 55      30       closes the head_gripper episode
+#   B12_head_gripper_2     head_gripper    300 s  55 - 60      30       episode 2 of head_gripper
+#                                        ------                ---
+#                                        3600 s                360
+#
+# Five regimes, idle visited 4 times and the others 2 each. Idle does not need episodes: it is the regime the GMM already knows from session A, so its windows are known by construction and serve to close the episodes, not to be admitted. head_slow is the regime that has taken the place of the torso in B07 and B09: it uses the same controller as head, at half speed, one command per window instead of two and the pan only. If Slow Drift assigns those windows to the head regime already admitted in B03, no candidate opens, the admitted regimes become three and the session stays valid: it is the outcome to verify on the data, not a fault.
+#
+# The promotion comes early: n_windows accumulates over ALL the episodes of the candidate (add_window, lines 90-96), so at the FIRST window of the second episode the candidate has 31 windows and 2 episodes and is admitted at once (_promote, lines 364-383, which resets _active_candidate and _episode_open). It is this reset that frees the slot before the next regime arrives, and that is why the three boundaries between groups (B03 to B04, B06 to B07, B09 to B10) are safe even without an idle in between. If a promotion does NOT happen, the candidate stays open and drags the following group along: it is not a silent fault, because once grace_windows = 120 windows (line 61) are passed the candidate goes into fail_loud (line 249), and 120 windows fall around minute 40. If a fail_loud around minute 40 appears in the Slow Drift log, that is the cause and not an anomaly of the robot.
+#
+# ##############################################################
+# # WHAT TO CHECK BEFORE LAUNCHING, OTHERWISE THE HOUR IS LOST  #
+# ##############################################################
+#
+# The multi-node guard is the one that can make the whole session useless. update accepts node_change_fraction with default 0.0 (line 256) and the mean of the node_fractions must reach 0.5: if the caller does not pass that value, node_fraction stays 0.0, multi_node is false and NO regime is admitted, however stable and recurring it is. in this repo the only code that passes node_change_fraction is the tests (test_regimes.py lines 171, 180, 201, with 0.8 and 0.9): there is no production caller. Before burning an hour of robot time it must be checked who computes that number and with which values, because a perfect session B against an always-false multi_node produces only four candidates that do not become regimes. It is also the reason why the head_gripper regime, with two active controllers, is the one with the highest probability of passing the guard: it involves more nodes than the others.
+#
+# The file is calibrated on 10 s windows, which is the default of the collector used by the session scripts (run_session.sh and robot/verify_run.py read window_seconds with fallback 10.0). With 5 s windows the property described in the next section breaks.
+#
+# ##############################################################
+# # WHY ALL THE PERIODS ARE 5 s                                 #
+# ##############################################################
+#
+# Every periodic publish has two variants and a 5 s period, so the command sequence has a 10 s period: exactly the analysis window. The exceptions are the phases B07 and B09 (since slow pan of the head instead of the torso): 10 s period with 8 s trajectories, so exactly one command per window and a sequence with a 20 s period, see the comment of B07. Two properties follow that hold by construction and not by luck.
+#
+# The first: the content of a window does not depend on where the boundary falls. Integrating a pattern of period 10 s over a window of 10 s always gives the same number of commands and the same amount of movement, whatever the phase shift between the collector and the orchestrator, which are not synchronised and cannot be. With periods that do not divide the window (the Pro uses 4, 6, 8, 20 s) the number of commands per window oscillates, the variance of the features grows without the robot doing anything different, and the candidate Slow Drift is evaluating has a wider radius than it should. This variance is not information: it is sampling noise that passes for regime.
+#
+# The second: every window contains a forward AND a return stroke of every commanded joint. It mattered above all for the torso, where going up works against gravity and going down does not, so the current profile of the rise and that of the descent are different: with the 20 s period of the Pro a 10 s window contains only rises and the next one only descents, the GMM sees two clouds where there is one regime, and the torso fails the stability guard because of a sampling artefact instead of a physical fact. the torso is not commanded. For head and gripper the property holds with a 5 s period and two variants; in the slow phases B07 and B09 (10 s period) every window contains a single pan stroke, but forward and return are symmetric because on the pan gravity does not work, so the 30 windows of the phase stay interchangeable with each other.
+#
+# The duty cycle of the slow phases B07 and B09 is 8 s of motion and 2 s still, 80 per cent, for 5 minutes twice, on the head, which is the lightest actuator, at 0.125 rad/s, one twenty-fourth of the limit. this paragraph did the same calculation on the torso (80 per cent, 6 m of stroke per episode, 12 m in the session) and said that, if the duty had been judged excessive, the right knob was to SHORTEN the stroke and not to lengthen the period: the rule stays the same for the head (0.5 becomes 0.4), because lengthening the period breaks both properties above.
+#
+# ##############################################################
+# # WHY head_gripper IS THE EXACT SUM OF head AND gripper       #
+# ##############################################################
+#
+# The head_gripper regime is the one that matters for Broken Correlation: two controllers active together produce a CORRELATION between their metrics that is not there in the other regimes. For that correlation to be attributable to the presence of the second controller and to nothing else, the phases B10 and B12 use the SAME publishes as the head and gripper phases, identical period by period and position by position: head_gripper is the exact superposition of the two single regimes, not a faster version of head with the gripper added. Session B of the Pro changes together the presence of the gripper AND the dynamics of the head (period 6.0 with 4 s in the head regime, period 4.0 with 3 s in head_gripper): with two variables changing together, a difference observed between the two regimes cannot be attributed to either of them.
+#
+# As it is, the question Broken Correlation must be able to answer becomes measurable: is the signature of the combined regime different from the sum of the signatures of the two single regimes? If it is, the difference is interaction between the two controllers, because it is the only thing the three regimes do not have in common. Moreover the two publishes have the same 5 s period and are started at the same instant (_start_periodics creates the timers in sequence, with a few milliseconds of offset), so the commands are in phase and their load peaks overlap: it is the condition that maximises the correlation to be detected.
+#
+# ##############################################################
+# # REFERENCE POSE BETWEEN THE PHASES                           #
+# ##############################################################
+#
+# Every phase brings to a fixed pose the joints that are NOT part of its regime: head 0.0/0.0, gripper 0.020/0.020. The torso is not part of the pose: it is not commanded in any phase and stays where the power-on leaves it, which in simulation is 0.15 m (read from /joint_states, see regime_background_tiago.yaml) and on the real robot is TO BE VERIFIED ON THE TIAGo ROBOT; since it never moves, its holding current is the same in all twelve phases, which is exactly what the pose served to guarantee. The reason for the pose is that a regime must be a single cloud. If the head stayed where the previous phase leaves it, the idle of B08 would have it at one end of the pan and that of B02 at the other: two clouds where the name says one regime, and a GMM that sees them separates them, which is exactly the way a badly made session produces a false novelty alarm.
+#
+# The pose is declared in ALL the phases, even where the joint is already in place, and not only where it is needed. It costs almost nothing: a command towards a position where the joint already is produces no movement, so it produces no current nor contamination of the window. In exchange the invariant does not depend on the order of the phases, and whoever reorders the phases in the future cannot break it by distraction. The real repositioning movement happens in at most eight phases out of twelve (B01 only if the gripper does not already start from 0.020, then B02, B04, B05, B07, B08 and B11) and lasts at most 3 s, that is it fits inside one window; in the second visits of every regime (B03, B06, B09) the non-commanded joints are already in pose and it does not happen at all, and that is a further advantage because they are the phases in which the promotion falls. B10 and B12 have no one-shot: head and gripper are both the regime, and the torso, which was posed at 0.15 m right there, is no longer commanded.
+#
+# A cost remains, and it is honest to write it: the first window of every phase in which the repositioning really moves contains a transient that does not belong to the regime. With 300 s phases they are 30 windows, one of them dirty: the analysis assigns the windows to the phases by containment using start_ns and end_ns of the activity log, which has nanosecond resolution, and discards the first. Twenty-nine clean windows per episode are below min_stability = 30 for a single episode, but the guard applies to the TOTAL of the candidate, which after two episodes is 58: the margin is there and it is no accident, it is the reason why the episodes are 5 minutes and not 2.5, which reading only the threshold would seem enough.
+#
+# Another consequence, which works in favour: B does not touch the torso, like session A of the TIAGo which poses nothing, so the idle windows of B and those of A have the same torso pose, the one left by the power-on, and differ only in head and gripper (0.0/0.0 and 0.020/0.020 in B, wherever it finds them in A). B brought the torso to 0.15 m while A left it where it was, and the idles of the two sessions were not directly comparable. The four idle phases inside B stay identical to each other by construction and serve this purpose too: four blocks of 30 windows of the same regime distributed over the hour, which measure the drift of the session separating it from the effect of the regimes.
+#
+# ##############################################################
+# # WHY requires LISTS TOPICS AND NOT CONTROLLER NAMES          #
+# ##############################################################
+#
+# requires accepts both forms: a name starting with '/' is looked for in the topic graph, everything else among the known controllers (_unmet_requirements). Here the topic form is used, for two reasons.
+#
+# The first is a way of failing that costs an hour. preflight() collects the controllers to validate ONLY from the controller_switches, and this scenario has none, so no controller is validated in a blocking way. If /controller_manager/list_controllers does not answer within --service-timeout, list_controllers returns an empty dictionary, available_controllers stays empty, and every requires by controller name is unmet: the twelve phases would run IDLE for their length (run_phase), session B would become an hour of idle and the orchestrator would exit with code 0. The topic form goes through the graph, which does not depend on that service.
+#
+# The second is that the requirement is written with the same string as the publish that uses it, so they cannot diverge when somebody renames a topic.
+#
+# The requires of a phase lists only the topics that DEFINE its regime, and the publishes of those topics are not optional: if they are missing, the phase runs idle for its length and the timeline stays aligned, which is what is needed to compare the windows across different robots. The pose publishes are instead optional: they are hygiene, not regime, and a phase must not be skipped because it could not reposition a joint it is not using. The idle phases have no requires: an idle missing a controller is still an idle.
+#
+# Note on head_gripper: B10 and B12 require BOTH topics. If the gripper is missing, the phase does not run in a reduced version moving only the head. It would be the convenient choice, and it is wrong: it would produce 30 windows labelled head_gripper that contain the head regime, that is two names for the same cloud in the set that trains Slow Drift. Better an empty phase, which in the activity log is marked skipped with the list of the missing requirements and in the analysis is discarded without ambiguity.
+#
+# ##############################################################
+# # WHAT NOT TO COPY FROM THE SCENARIOS OF THE PRO              #
+# ##############################################################
+#
+# Summary of the verified differences between TIAGo and Pro, all in the direction that makes a copy-paste wrong and not harmless: the gripper reaches 0.045 and not 0.07, so 0.06 is out of limit; there is a single gripper_controller and it wants the two joints together; torso_lift_joint has max vel 0.07 m/s against 0.035 of the Pro, that is TWICE, so the times calibrated on the Pro are conservative here and not dangerous, but the times calibrated here would be dangerous there (since the torso is not commanded on the TIAGo: the difference stays written because it is true); head_2_joint reaches +0.7854 against +0.34907 of the Pro, so a tilt that is comfortable here is out of limit there. The only identical things are the limits of head_1_joint and the maximum velocities of the head. And the difference that weighs most in the comparison: session B of the Pro moves the torso in B06_torso_1 and B11_torso_2, this one does not.
+#
+# ##############################################################
+# # LAUNCH                                                     #
+# ##############################################################
+#
+# The file name is what the per-robot selection mechanism of run_session.sh needs: with ROBOT set, <scenario>_<ROBOT>.yaml is looked for first, so
+#
+#   ROBOT=$ROBOT_TIAGO_SHORT bash robot/run_session.sh B
+#
+# uses this file and not that of the Pro. Without ROBOT the generic one is used, which for historical reasons is that of the Pro: on the TIAGo it would command the gripper to 0.06, out of limit, and the controller would truncate silently.
+#
+# Dry, before touching the robot:
+#
+#   python3 orchestrator_v2.py --scenario session_b_safe_motion_60min_tiago.yaml --validate-only
+#   python3 orchestrator_v2.py --scenario session_b_safe_motion_60min_tiago.yaml --dry-run
+#
+# At the end of the session, before archiving: aggregated.csv must have 360 distinct and contiguous window_ids; the activity log must contain 12 phases without skipped and without clamp events; in the Slow Drift log the candidates (four, or three if Slow Drift assigns B07 and B09 to the head regime already admitted) must appear and close in the phases B03, B06, B09 and B12, that is in the second visits. A candidate that opens in B01 and never closes, or a fail_loud around minute 40, are the symptom described in the section on the Slow Drift policy, not an anomaly of the robot.
+
+name: session_b_safe_motion_60min_tiago
+description: >
+  60 minuti di movimento sicuro sul TIAGo (TIAGo classico): testa e
+  pinza, mai la base, mai il braccio e, dal 2026-09-13, mai il torso. Cinque
+  regimi, idle visitato quattro
+  volte e gli altri due ciascuno, con le due visite separate da un idle perche'
+  e' l'unico ordine in cui la policy di ammissione di L3 puo' contare due
+  episodi distinti dello stesso regime.
+loop: false
+
+phases:
+
+  # ------------------------------------------------------------ head 1/2
+  # First phase of the session, so the most exposed: the first 3 or 4 windows contain the start-up transient of the collector and the discovery of the nodes, which on the TIAGo includes the loading of the controllers of the single arm and of the gripper. Those windows are novel and are appended to the first candidate, so it is the head centroid that pays for the start-up. It is an accepted cost: with twelve phases of five minutes there is no room for an initial idle (see the derivation at the top of the file), and the regime that pays is the simplest one, with a single controller, which is also the easiest to refit afterwards by discarding the first windows.
+  - name: "B01_head_1"
+    duration_seconds: 300
+    description: >
+      REGIME head, episodio 1. Pan e tilt alternati con periodo 5 s: ogni finestra da 10 s contiene un movimento verso sinistra-basso e uno verso destra-alto, quindi le 30 finestre della fase sono fra loro intercambiabili. Ampiezze 0.5 rad sul pan e 0.25 sul tilt, su limiti di 1.309 e -1.0472..+0.7854.
+    requires: ["/head_controller/joint_trajectory"]
+    one_shot_publishes:
+      # Pose of the joints not used by this regime. See "REFERENCE POSE" at the top of the file. The torso is not commanded.
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+          points:
+            - positions: [0.020, 0.020]
+              time_from_start: {sec: 2, nanosec: 0}
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, -0.25]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, 0.25]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  # ------------------------------------------------------------ idle 1/4
+  # This idle is not a pause: it is the mechanism that closes the head episode. 3 consecutive known windows are needed, that is 30 s; here there are 30 windows, and the other 27 serve two different things. They give Step a block of known regime between two movement blocks, and they give the analysis one of the four idle blocks of 30 windows distributed over the hour, which, being identical to each other by construction, measure the drift of the session separating it from the effect of the regimes.
+  - name: "B02_idle_1"
+    duration_seconds: 300
+    description: >
+      REGIME idle, prima visita. Nessun comando periodico. I due one-shot portano testa e pinza alla posa di riferimento (il torso non si comanda dal 2026-09-13): qui la testa si muove davvero, perche' la fase precedente l'ha lasciata a un estremo della scansione, e la prima finestra della fase contiene quel transitorio.
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+          points:
+            - positions: [0.020, 0.020]
+              time_from_start: {sec: 2, nanosec: 0}
+
+  # ------------------------------------------------------------ head 2/2
+  # Second visit: identical to the first, command by command. It must be, because the _open_episode test compares the centroid of this episode with that of the candidate it is following: if the two visits differed in their dynamics, the second would turn out closer to the nominal than to the candidate and the head candidate would be withdrawn instead of reaching two episodes.
+  - name: "B03_head_2"
+    duration_seconds: 300
+    description: >
+      REGIME head, episodio 2. Alla prima finestra novel di questa fase il candidato head ha 31 finestre e 2 episodi, quindi soddisfa min_stability e min_recurrence e viene ammesso (se la guardia multi nodo lo consente). La promozione azzera il candidato attivo, ed e' questo che rende sicuro il passaggio diretto alla fase gripper senza un idle in mezzo.
+    requires: ["/head_controller/joint_trajectory"]
+    one_shot_publishes:
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+          points:
+            - positions: [0.020, 0.020]
+              time_from_start: {sec: 2, nanosec: 0}
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, -0.25]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, 0.25]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  # --------------------------------------------------------- gripper 1/2
+  # Every command lists BOTH joints of the gripper, in the order in which gripper_controller.yaml declares them: joints: [gripper_right_finger_joint, gripper_left_finger_joint]. With allow_partial_joints_goal false by default, a command with a single joint is rejected by the controller and the phase would produce 30 idle windows labelled gripper.
+  - name: "B04_gripper_1"
+    duration_seconds: 300
+    description: >
+      REGIME gripper, episodio 1. Apertura a 0.040 e chiusura a 0.005 con periodo 5 s, quindi ogni finestra da 10 s contiene una apertura e una chiusura complete. La corsa e' 0.035 m in 2 s, cioe' 0.0175 m/s su un limite di 0.05: il tempo minimo imposto dalla velocita' e' 0.7 s e ce ne sono 2. A 0.005 le dita restano a 10 mm di distanza fra loro e non si toccano, e non c'e' nulla fra le dita da stringere.
+    requires: ["/gripper_controller/joint_trajectory"]
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+    periodic_publishes:
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.040, 0.040]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.005, 0.005]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  # ------------------------------------------------------------ idle 2/4
+  - name: "B05_idle_2"
+    duration_seconds: 300
+    description: >
+      REGIME idle, seconda visita. Chiude l'episodio di gripper. La pinza torna a 0.020, in mezzo alla corsa, perche' la fase precedente l'ha lasciata a uno dei due estremi e le quattro visite all'idle devono avere la stessa posa statica: altrimenti la corrente di tenuta differisce fra due visite allo stesso regime e il GMM le separa.
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+          points:
+            - positions: [0.020, 0.020]
+              time_from_start: {sec: 2, nanosec: 0}
+
+  # --------------------------------------------------------- gripper 2/2
+  - name: "B06_gripper_2"
+    duration_seconds: 300
+    description: >
+      REGIME gripper, episodio 2. Identico a B04 comando per comando. Qui cade la promozione del candidato gripper, e i giunti non comandati sono gia' nella posa di riferimento, quindi i one-shot non producono movimento e nessuna finestra della fase e' contaminata da un transitorio di riposizionamento.
+    requires: ["/gripper_controller/joint_trajectory"]
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+    periodic_publishes:
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.040, 0.040]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.005, 0.005]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  # ----------------------------------------------------------- torso 1/2 SLOW head scan
+  # This phase does not command the torso (campaign constraint: the TIAGo does not move, only head and gripper; see SAFETY at the top of the file) and the phase moves the head, in pan only and slowly: from -0.5 to +0.5 rad in 8 s, that is 0.125 rad/s, half of the head regime and one twenty-fourth of the limit of 3.0 rad/s (head.urdf.xacro), tilt still at 0.0. The phase name stays B07_torso_1 so as not to change the names in the activity log: whoever reads the log should know that "torso" in this file means "slow head". On the Pro session B really moves the torso (B06_torso_1 and B11_torso_2 in session_b_safe_motion_60min.yaml): that parity is lost on purpose.
+  # Timing. The period is 10 s: the trajectory lasts 8 s, every 10 s window contains EXACTLY one command and 8 s of motion whatever the phase shift between collector and orchestrator (with 20 s it would contain a command every other window, that is two clouds for one regime, the artefact described at the top of the file), and on the pan there is no rise and descent to balance because gravity does not work. Duty 80 per cent, the same the periods section gave the torso. For the validator: a 10 s period against an 8 s trajectory is a 25 per cent margin, above the 20 per cent below which robot/validate_scenario.py warns.
+  - name: "B07_torso_1"
+    duration_seconds: 300
+    description: >
+      REGIME head_slow (fase ancora chiamata torso, vedi il commento qui sopra), episodio 1. Pan lento da -0.5 a +0.5 rad in 8 s con periodo 10 s, tilt fermo a 0.0. Si distingue dal regime head per il numero di comandi per finestra (uno contro due), per la durata della traiettoria (8 s contro 4) e per il giunto (solo pan, non pan e tilt). Che L3 lo separi da head e' da verificare sui dati: se lo assegna a head, le finestre risultano note e nessun candidato si apre, il che non rompe il resto della sessione.
+    requires: ["/head_controller/joint_trajectory"]
+    one_shot_publishes:
+      # Pose of the gripper, which is not part of this regime. The head is the regime and is not posed; the torso is not commanded.
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+          points:
+            - positions: [0.020, 0.020]
+              time_from_start: {sec: 2, nanosec: 0}
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 10.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, 0.0]
+                time_from_start: {sec: 8, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, 0.0]
+                time_from_start: {sec: 8, nanosec: 0}
+
+  # ------------------------------------------------------------ idle 3/4
+  - name: "B08_idle_3"
+    duration_seconds: 300
+    description: >
+      REGIME idle, terza visita. Chiude l'episodio della fase B07 (testa lenta, ex torso) e riporta la testa a 0.0/0.0 da dove l'ha lasciata la fase precedente, cioe' al massimo 0.5 rad di pan in 3 s. Fino al 2026-09-13 qui c'era anche il ritorno del torso a 0.15 m in 8 s, il one-shot piu' lento della sessione, che occupava quasi tutta la prima finestra: ora il transitorio dura 3 s e resta dentro la prima finestra, che in analisi si scarta comunque.
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+          points:
+            - positions: [0.020, 0.020]
+              time_from_start: {sec: 2, nanosec: 0}
+
+  # ----------------------------------------------------------- torso 2/2 SLOW head scan
+  # Identical to B07 command by command, for the same reason why B03 is identical to B01: the _open_episode test compares the centroid of this episode with that of the candidate. BEFORE there was the second torso episode (0.10 .. 0.20 m, 8 s, 20 s period): see the comment of B07 for what changed and why.
+  - name: "B09_torso_2"
+    duration_seconds: 300
+    description: >
+      REGIME head_slow (fase ancora chiamata torso), episodio 2. Identico a B07. Se il candidato si e' aperto in B07, qui cade la sua promozione. Il conto del duty cycle del torso che stava in questa descrizione non esiste piu': il torso non si muove in tutta la sessione.
+    requires: ["/head_controller/joint_trajectory"]
+    one_shot_publishes:
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+          points:
+            - positions: [0.020, 0.020]
+              time_from_start: {sec: 2, nanosec: 0}
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 10.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, 0.0]
+                time_from_start: {sec: 8, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, 0.0]
+                time_from_start: {sec: 8, nanosec: 0}
+
+  # ---------------------------------------------------- head+gripper 1/2
+  # The two periodic publishes are EXACT copies of those of the head and gripper phases: same period, same positions, same times. It is the condition that makes the combined regime the sum of the two single regimes, and so makes any difference Broken Correlation observes attributable to the mere presence of the second controller. Do not change the dynamics of the head here: it is the mistake of session B of the Pro.
+  - name: "B10_head_gripper_1"
+    duration_seconds: 300
+    description: >
+      REGIME head_gripper, episodio 1. Due controller attivi insieme producono una CORRELAZIONE fra le loro metriche che negli altri regimi non c'e', ed e' il caso che L2 deve saper distinguere. I due periodici hanno lo stesso periodo di 5 s e partono nello stesso istante, quindi i comandi sono in fase e i picchi di carico si sovrappongono. E' anche il regime con la probabilita' piu' alta di superare la guardia multi nodo di L3, perche' e' il solo che coinvolge due controller.
+    requires: ["/head_controller/joint_trajectory", "/gripper_controller/joint_trajectory"]
+    # No one-shot: head and gripper are both the regime. the torso is not commanded.
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, -0.25]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, 0.25]
+                time_from_start: {sec: 4, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.040, 0.040]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.005, 0.005]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  # ------------------------------------------------------------ idle 4/4
+  - name: "B11_idle_4"
+    duration_seconds: 300
+    description: >
+      REGIME idle, quarta visita. Chiude l'episodio di head_gripper. E' anche l'ultimo blocco idle utile al controllo di deriva: confrontato con B02, misura quanto la baseline si e' spostata in 45 minuti a robot che si muove, che e' un numero che la sessione A non puo' dare perche' la' il robot non si muove.
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+          points:
+            - positions: [0.020, 0.020]
+              time_from_start: {sec: 2, nanosec: 0}
+
+  # ---------------------------------------------------- head+gripper 2/2
+  # Last phase of the session. The timeline leaves no room for a final idle, so the robot stays with the head at one end of the scan and the gripper at one of the two ends of the stroke: both positions inside the limits with margin, neither of them under load. Do not expect a neutral pose at the end of the session. When the orchestrator ends, the timers are destroyed and no further command is sent: the last trajectory completes and the joints stay where they are.
+  - name: "B12_head_gripper_2"
+    duration_seconds: 300
+    description: >
+      REGIME head_gripper, episodio 2. Identico a B10. Qui cade la promozione del candidato head_gripper, l'ultimo dei quattro, e la fase e' anche la piu' pulita della sessione: cade dopo il minuto 45, quindi il grace period di L1 e' chiuso da tempo, il collector e' in regime stazionario da un'ora e i giunti non comandati sono gia' in posa, quindi nessun transitorio di riposizionamento.
+    requires: ["/head_controller/joint_trajectory", "/gripper_controller/joint_trajectory"]
+    # No one-shot: head and gripper are both the regime. the torso is not commanded.
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, -0.25]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, 0.25]
+                time_from_start: {sec: 4, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 5.0
+        fields:
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.040, 0.040]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_right_finger_joint, gripper_left_finger_joint]
+            points:
+              - positions: [0.005, 0.005]
+                time_from_start: {sec: 2, nanosec: 0}

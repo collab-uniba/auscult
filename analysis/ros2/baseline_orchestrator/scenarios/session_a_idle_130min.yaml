@@ -1,0 +1,119 @@
+# SESSION A: clean idle, 130 minutes. No command to the robot.
+#
+# It serves three things at once:
+#
+# 1. It is the calibration set: the clean baseline on which Broken Correlation and Slow Drift are trained
+#    and the thresholds calibrated. With 10 s windows it is 780 windows, against the 61
+#    of all the campaigns done so far.
+#
+# 2. It is the validation beyond 120 minutes of the LTTng ring buffer fix, which
+#    EXPERIMENT_LOG.md line 11 and PHASE5_PLAN.md sec. 3.1.1 have asked for since
+# and which blocks the hardware Phase 5. Watch the event count
+#    cross minute 98: it is there that the delivery
+#    stopped silently.
+#
+# 3. It is the measurement of the false alarm rate at fixed configuration on
+#    nominal telemetry, which is the only honest metric without labels.
+#
+# CORRECTION the numbers of this block were wrong and the names
+# of the phases below still reflect them. They have been verified on the code.
+#
+# A series becomes judgeable after TEN minutes, not twenty-five. The
+# condition in detector.py lines 533-536 is a disjunction:
+#     ready = (current_size >= n_min_samples) or (current_span >= t_max_seconds)
+# and with t_max_seconds=600 the time branch fires first. n_min_samples=150
+# never binds: at ten minutes Step goes ahead anyway, on about sixty
+# samples, "accepting a noisier threshold rather than staying silent forever"
+# as the comment of config.yaml says. The twenty-five minutes remain the time
+# to have a STABLE band, not to have one.
+#
+# The strict mode starts at minute 41, not 70. The grace is counted in
+# windows closed since the end of the warmup (detector.py line 365,
+# live_windows = _windows_closed - k_warmup_windows), so with
+# k_warmup_windows=5 and grace_period_windows=240 the strict starts at window
+# 245, that is at 2450 seconds.
+#
+# WARNING FOR WHOEVER ANALYSES THE SESSIONS ALREADY COLLECTED: the phase names
+# were chosen on the wrong model. The strict starts INSIDE the phase
+# A02_grace, not at A03_strict_1. Do not trust the names, use the minutes.
+#
+# The constraint that really justifies the 163 minutes is another one, and it holds: the ring
+# buffer of 500 samples renews in ~83 minutes, and before then the reference
+# band still contains samples of the start-up transient. To
+# measure the false alarms on a band made only of steady regime you need
+# quite a few minutes beyond the 83, and this length leaves eighty of them.
+#
+# The robot does NOT move. The phases exist only to mark the timeline
+# in the activity log: they serve to segment the analysis afterwards.
+#
+# Launch:
+#   ros2 run baseline_orchestrator orchestrator_v2 --scenario session_a_idle_130min.yaml \
+#       --log-file <out>/activity_A.json
+# or, without installing the package:
+#   python3 orchestrator_v2.py --scenario session_a_idle_130min.yaml --log-file ...
+
+name: session_a_idle_130min
+description: >
+  Idle pulito di 130 minuti senza alcun comando. Baseline di calibrazione,
+  validazione del ring buffer LTTng oltre i 120 minuti, e misura del tasso di
+  falsi allarmi su telemetria nominale.
+loop: false
+
+phases:
+
+  - name: "A00_settle"
+    duration_seconds: 300
+    description: >
+      Assestamento iniziale. Le prime finestre contengono il transitorio di
+      avvio del collector e la scoperta dei nodi: vanno scartate in analisi.
+
+  - name: "A01_warmup_L1"
+    duration_seconds: 1500
+    description: >
+      Il nome della fase e' fuorviante e si tiene solo per non rompere le
+      etichette delle sessioni gia' archiviate. L1 giudica gia' dal minuto 10,
+      perche' la condizione di readiness e' una disgiunzione e t_max_seconds=600
+      scatta prima di n_min_samples=150. Quello che succede qui e' che le serie
+      passano da una sessantina di campioni ai 150 scelti in Phase 2, cioe' la
+      banda smette di essere rumorosa. Gli allarmi di questa fascia esistono ma
+      valgono poco.
+
+  - name: "A02_grace"
+    duration_seconds: 2400
+    description: >
+      Grace period: L1 ammette nel buffer anche i campioni flaggati, cosi' si
+      adatta al regime invece di irrigidirsi sul primo che vede. Le 240
+      finestre si contano dalla fine del warmup, che e' k_warmup_windows=5,
+      quindi il grace chiude alla finestra 245 e lo strict comincia al minuto
+      41, DENTRO questa fase e non alla successiva. Il confine fra le due
+      modalita' non coincide con il confine fra le fasi.
+
+  - name: "A03_strict_1"
+    duration_seconds: 1200
+    description: >
+      Primo blocco in modalita' strict. DA QUI IN POI i dati sono quelli buoni
+      per misurare il tasso di falsi allarmi.
+
+  - name: "A04_strict_2"
+    duration_seconds: 1200
+    description: "Secondo blocco strict."
+
+  - name: "A05_ring_buffer_turnover"
+    duration_seconds: 1200
+    description: >
+      A questo punto il ring buffer di L1 (capacita' 500 campioni, ~83 minuti)
+      si e' rinnovato completamente: nessun campione della fase di assestamento
+      e' piu' nella finestra di riferimento.
+
+  - name: "A06_oltre_98_minuti"
+    duration_seconds: 1200
+    description: >
+      SORVEGLIARE QUI. E' la zona in cui il 2026-05-03 la consegna dei
+      tracepoint LTTng si e' fermata in silenzio (Phase 1 G2, minuto 98).
+      Il conteggio eventi deve continuare a crescere linearmente.
+
+  - name: "A07_coda"
+    duration_seconds: 800
+    description: >
+      Coda finale. Lasciare che il collector chiuda le finestre pendenti prima
+      del Ctrl+C.

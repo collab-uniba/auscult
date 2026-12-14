@@ -1,0 +1,26 @@
+# Local paths of the analysis part of Auscult (analysis/). Copy this file to ~/.config/ros2_anomaly/paths.toml (or anywhere, and set
+# AUSCULT_PATHS to it), then fill in the locations of this machine. Any key can also be set with the environment
+# variable AUSCULT_<KEY> (for example AUSCULT_CAMPAIGN_DIR). Keys left out point to /unconfigured/<key>.
+# `python -m ros2_anomaly.config` prints the resolved table. Folder names below campaign_dir are the ones written
+# by the campaign and stay as they are on disk.
+[paths]
+# raw archive of the collector sessions (robots and simulation)
+raw_archive = "/data/auscult/raw_archive"
+# git + DVC data registry of the versioned datasets
+data_registry = "/data/auscult/datasets"
+# working folder of the model campaign; runs_dir, bench_dir, launch_dir and the dataset folders default to
+# subfolders of it, so this key alone is enough for the standard layout
+campaign_dir = "/data/auscult/campaign_20261017"
+# forecast cache of the pretrained forecasting models of the bench
+bench_forecast_cache = "/data/auscult/forecast_cache"
+# tracking deposit of the screening (fingerprints, declarations)
+tracking_dir = "/data/auscult/tracking"
+# MLflow store; the default is campaign_dir/mlruns_lancio
+# mlflow_uri = "file:/data/auscult/campaign_20261017/mlruns_lancio"
+# checkout of the code in the layout used up to the launch (only to read or rerun the frozen launch)
+old_checkout_dir = "/data/auscult/old_checkout"
+# interpreters: the one that runs the cells (default old_checkout_dir/.venv/bin/python3) and the Toto environment
+# launch_python = "/usr/bin/python3"
+toto_python = "/data/auscult/venv_toto/bin/python"
+# MLflow of the final launch
+launch_mlflow_dir = "/data/auscult/mlflow_launch"

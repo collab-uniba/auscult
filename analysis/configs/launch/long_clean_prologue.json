@@ -1,0 +1,9 @@
+{
+ "schema": "long_clean_prologue/1",
+ "rule": "the prologue of the long clean runs of the launch datasets, per machine: n_pre_windows, the integer closest to the median prologue of the runs of the machine with ceil(0.6 n_pre_windows) = ceil(0.6 median), where the median was taken over every run of the machine in the launch datasets, held-out sessions included. ros2_anomaly/data/build_launch_dataset.py takes it from here, so that a dataset built from the development blocks of the deposit has the long clean runs of the launch.",
+ "n_pre_windows": {
+  "tiago": 86,
+  "tiago_pro": 77,
+  "simulation": 81
+ }
+}

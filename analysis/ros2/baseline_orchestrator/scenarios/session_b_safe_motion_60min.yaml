@@ -1,0 +1,351 @@
+# SESSION B: 60 minutes of SAFE movement, with recurring regimes.
+#
+# ##############################################################
+# # SAFETY                                                     #
+# ##############################################################
+# The base is NEVER commanded. The arms are NEVER commanded.
+# Only head, gripper and torso move, inside the URDF limits.
+# Orchestrator v2 rejects the base topics unless --allow-base, and clamps
+# every position to the limits read at runtime from /robot_state_publisher.
+#
+# Limits verified on the TIAGo Pro (URDF):
+#   head_1_joint               [-1.309,  1.309]   vel 3.0    (pan)
+#   head_2_joint               [-1.0472, 0.34907] vel 3.0    (tilt)
+#   torso_lift_joint           [-0.001,  0.35]    vel 0.035  <- VERY SLOW
+#   gripper_*_finger_joint     [-0.001,  0.07]    vel 2.0
+#
+# The torso at 0.035 m/s takes at least 4.3 s for 0.15 m: the time_from_start values are
+# calibrated accordingly (8 s for 0.15 m). With tighter values the controller
+# rejects the trajectory or executes it truncated.
+#
+# ##############################################################
+# # WHY THIS STRUCTURE                                         #
+# ##############################################################
+# The Slow Drift level recognises the operating regimes with a GMM and admits them only if
+# they are STABLE and RECURRING: the design needs at least 30 consecutive windows
+# (= 5 minutes at 10 s per window) and at least 2 distinct episodes per regime.
+# A session that passes only once through each mode does not allow
+# validating anything.
+#
+# So: 12 phases of 5 minutes, 5 regimes, each visited at least 2 times.
+#   idle          x4    (no command)
+#   head          x2    (head only)
+#   gripper       x2    (gripper only)
+#   head_gripper  x2    (head + gripper together, higher load)
+#   torso         x2    (torso only, slow)
+#
+# The order alternates the regimes instead of grouping them: it serves to tell a
+# legitimate regime change from a drift, which is exactly the decision that
+# the Slow Drift policy must take.
+#
+# ##############################################################
+# # PORTABILITY                                                #
+# ##############################################################
+# The TIAGo Pro simulation has gripper_left_controller and gripper_right_controller.
+# The physical TIAGo Pro traced in April has a single gripper_controller.
+# The gripper publications are therefore marked optional: those whose topic
+# does not exist are skipped with an explicit message, and the phase runs anyway.
+# The torso phases declare requires: if the controller is missing, the phase runs
+# idle for its length, so the timeline stays aligned across different robots.
+
+name: session_b_safe_motion_60min
+description: >
+  60 minuti di movimento sicuro su TIAGo Pro: testa, gripper e torso, mai la
+  base e mai le braccia. Cinque regimi operativi, ognuno visitato almeno due
+  volte, per permettere a L3 di validare stabilita' e ricorrenza.
+loop: false
+
+phases:
+
+  # ---------------------------------------------------------------- idle 1/4
+  - name: "B01_idle_1"
+    duration_seconds: 300
+    description: "REGIME idle. Nessun comando. Riferimento di partenza."
+
+  # ---------------------------------------------------------------- head 1/2
+  - name: "B02_head_1"
+    duration_seconds: 300
+    description: >
+      REGIME head. Pan lento sinistra/destra, ampiezza 0.5 rad, ben dentro il
+      limite di 1.309. Tilt fermo al centro.
+    requires: [head_controller]
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  # ------------------------------------------------------------- gripper 1/2
+  - name: "B03_gripper_1"
+    duration_seconds: 300
+    description: >
+      REGIME gripper. Apertura e chiusura periodica. Testa riportata al centro
+      all'inizio della fase, cosi' il regime e' pulito.
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+    periodic_publishes:
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 8.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.065]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.005]
+                time_from_start: {sec: 3, nanosec: 0}
+      # Physical TIAGo Pro: single gripper. One of the two exists, never both.
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 8.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.065]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.005]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  # ---------------------------------------------------------------- idle 2/4
+  - name: "B04_idle_2"
+    duration_seconds: 300
+    description: >
+      REGIME idle, secondo episodio. La ricorrenza e' cio' che permette a L3 di
+      promuovere il regime invece di trattarlo come novita'.
+
+  # --------------------------------------------------------- head+gripper 1/2
+  - name: "B05_head_gripper_1"
+    duration_seconds: 300
+    description: >
+      REGIME head_gripper. Due controller attivi insieme: carico piu' alto e,
+      soprattutto, una CORRELAZIONE fra le loro metriche che nei regimi
+      precedenti non c'era. E' il caso che L2 deve saper distinguere.
+    requires: [head_controller]
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  # ---------------------------------------------------------------- torso 1/2
+  - name: "B06_torso_1"
+    duration_seconds: 300
+    description: >
+      REGIME torso. Salita e discesa lente. Il torso e' l'attuatore piu' lento
+      (0.035 m/s) e il piu' pesante: il suo profilo di corrente e di CPU e'
+      diverso da quello di testa e gripper, quindi e' un regime distinto.
+    requires: [torso_controller]
+    periodic_publishes:
+      - topic: /torso_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 20.0
+        fields:
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.25]
+                time_from_start: {sec: 9, nanosec: 0}
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.05]
+                time_from_start: {sec: 9, nanosec: 0}
+
+  # ---------------------------------------------------------------- idle 3/4
+  - name: "B07_idle_3"
+    duration_seconds: 300
+    description: "REGIME idle, terzo episodio."
+
+  # ---------------------------------------------------------------- head 2/2
+  - name: "B08_head_2"
+    duration_seconds: 300
+    description: >
+      REGIME head, secondo episodio. Stessa dinamica della fase B02: se L3
+      funziona deve riconoscerlo come regime GIA' VISTO e non come nuovo.
+    requires: [head_controller]
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 6.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.5, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.5, 0.0]
+                time_from_start: {sec: 4, nanosec: 0}
+
+  # ------------------------------------------------------------- gripper 2/2
+  - name: "B09_gripper_2"
+    duration_seconds: 300
+    description: "REGIME gripper, secondo episodio."
+    periodic_publishes:
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 8.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.065]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.005]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 8.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.065]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.005]
+                time_from_start: {sec: 3, nanosec: 0}
+
+  # --------------------------------------------------------- head+gripper 2/2
+  - name: "B10_head_gripper_2"
+    duration_seconds: 300
+    description: "REGIME head_gripper, secondo episodio."
+    requires: [head_controller]
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  # ---------------------------------------------------------------- torso 2/2
+  - name: "B11_torso_2"
+    duration_seconds: 300
+    description: "REGIME torso, secondo episodio."
+    requires: [torso_controller]
+    periodic_publishes:
+      - topic: /torso_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 20.0
+        fields:
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.25]
+                time_from_start: {sec: 9, nanosec: 0}
+          - joint_names: [torso_lift_joint]
+            points:
+              - positions: [0.05]
+                time_from_start: {sec: 9, nanosec: 0}
+
+  # ---------------------------------------------------------------- idle 4/4
+  - name: "B12_idle_4"
+    duration_seconds: 300
+    description: >
+      REGIME idle, quarto e ultimo episodio. Riporta testa e torso in posizione
+      neutra e lascia assestare il sistema prima della chiusura.
+    one_shot_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [head_1_joint, head_2_joint]
+          points:
+            - positions: [0.0, 0.0]
+              time_from_start: {sec: 3, nanosec: 0}
+      - topic: /torso_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        fields:
+          joint_names: [torso_lift_joint]
+          points:
+            - positions: [0.15]
+              time_from_start: {sec: 9, nanosec: 0}

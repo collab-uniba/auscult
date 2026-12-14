@@ -1,0 +1,154 @@
+{
+ "schema": "launch_registry/1",
+ "created": "2026-11-04T02:14:46",
+ "source": "the declared decisions on the blocks of the launch and the method register of the study (root, assignment)",
+ "rule": "a launch dataset opens only if its folder is here, not superseded, with the manifest of this md5 and without removed runs; the perimeter in use must have perimeter.sha256; the fold assignment in use must have perimeter_sha256 = perimeter.sha256 and content_sha256 = assignment_sha256",
+ "launch_root": {
+  "active": "campaign:datasets_launch_20261104",
+  "superseded": [
+   "campaign:datasets_launch_20261102",
+   "campaign:datasets_launch_20261103"
+  ],
+  "note": "bare dataset names belong to the active root; the entries <root>/<name> belong to superseded roots"
+ },
+ "dataset": {
+  "simulation": {
+   "folder": "campaign:datasets_launch_20261104/simulation",
+   "md5_manifest": "9588ff6237ca9c12372d6bbf79f520af",
+   "md5_folds": "2c87433ce31a1bca04090fa2aa901bca"
+  },
+  "tiago": {
+   "folder": "campaign:datasets_launch_20261104/tiago",
+   "md5_manifest": "afbb00467aa89d7b8e04fb5736a2ffd6",
+   "md5_folds": "249c73d42b58b488f0122b932432a8f2"
+  },
+  "tiago_pro": {
+   "folder": "campaign:datasets_launch_20261104/tiago_pro",
+   "md5_manifest": "a19d03020955186e025bfc2f9592504a",
+   "md5_folds": "471acb8188bc709ce29104d4f8e10827"
+  },
+  "two_robots": {
+   "folder": "campaign:datasets_launch_20261104/two_robots",
+   "md5_manifest": "243e9c869b319a7a3980e3d154a4c436",
+   "md5_folds": "01beda278b619d2b3850fb8782862091"
+  },
+  "all_three": {
+   "folder": "campaign:datasets_launch_20261104/all_three",
+   "md5_manifest": "550a2895a953656b8f6a8c7b7caffaf0",
+   "md5_folds": "21d40d9caa7c5bec33581e26d9e413fb"
+  },
+  "datasets_launch_20261103/simulation": {
+   "folder": "campaign:datasets_launch_20261103/simulation",
+   "md5_manifest": "dd5721ed6241dee0ea7a70ddea3c5b0c",
+   "md5_folds": "13ccaf8aa9d77c69b392f7bd9a536bba",
+   "state": "superseded",
+   "superseded_from_root": true,
+   "reason": "launch root replaced by campaign:datasets_launch_20261104"
+  },
+  "datasets_launch_20261103/tiago": {
+   "folder": "campaign:datasets_launch_20261103/tiago",
+   "md5_manifest": "1bd82257c62f3921f8947647f7363ec2",
+   "md5_folds": "ed42106cfb6798a424162e8c81d59f02",
+   "state": "superseded",
+   "superseded_from_root": true,
+   "reason": "launch root replaced by campaign:datasets_launch_20261104"
+  },
+  "datasets_launch_20261103/tiago_pro": {
+   "folder": "campaign:datasets_launch_20261103/tiago_pro",
+   "md5_manifest": "75bcb77e4b0c4c29670a8df87b9d1eaa",
+   "md5_folds": "1b7c52b17a64fe3855ec54e6b5ee11c3",
+   "state": "superseded",
+   "superseded_from_root": true,
+   "reason": "launch root replaced by campaign:datasets_launch_20261104"
+  },
+  "datasets_launch_20261103/two_robots": {
+   "folder": "campaign:datasets_launch_20261103/two_robots",
+   "md5_manifest": "b8af4d955d030585dfe2cff3918e4e11",
+   "md5_folds": "4fbca4161e59884de497efd6c08e63e8",
+   "state": "superseded",
+   "superseded_from_root": true,
+   "reason": "launch root replaced by campaign:datasets_launch_20261104"
+  },
+  "datasets_launch_20261103/all_three": {
+   "folder": "campaign:datasets_launch_20261103/all_three",
+   "md5_manifest": "6d4c349f2c9c25758c85b75e6cce839b",
+   "md5_folds": "2ab04311cdee94fc8cbdddbc23badd0b",
+   "state": "superseded",
+   "superseded_from_root": true,
+   "reason": "launch root replaced by campaign:datasets_launch_20261104"
+  },
+  "datasets_launch_20261102/simulation": {
+   "folder": "campaign:datasets_launch_20261102/simulation",
+   "md5_manifest": "d53551487860ef5c00f7d0e8cfe0c8ed",
+   "md5_folds": "cd98e1380bba1673dda0f2076f92794a",
+   "state": "superseded",
+   "reason": "they hold runs that were removed (203, 216/02, seed duplicates) or the P1 protocol on forbidden baselines; rebuilt in new folders"
+  },
+  "datasets_launch_20261102/tiago": {
+   "folder": "campaign:datasets_launch_20261102/tiago",
+   "md5_manifest": "0fc0cb3579963c2850235709b3d2afba",
+   "md5_folds": "533143dc94557e976c1d876083070ac6",
+   "state": "superseded",
+   "reason": "they hold runs that were removed (203, 216/02, seed duplicates) or the P1 protocol on forbidden baselines; rebuilt in new folders"
+  },
+  "datasets_launch_20261102/tiago_pro": {
+   "folder": "campaign:datasets_launch_20261102/tiago_pro",
+   "md5_manifest": "a2231793dd8546d1150c32eeea121d39",
+   "md5_folds": "65497c71ec9ede1422c4930aff76f4cc",
+   "state": "superseded",
+   "reason": "they hold runs that were removed (203, 216/02, seed duplicates) or the P1 protocol on forbidden baselines; rebuilt in new folders"
+  },
+  "datasets_launch_20261102/two_robots": {
+   "folder": "campaign:datasets_launch_20261102/two_robots",
+   "md5_manifest": "f066e9dab7c903ca1c9fe4e7dd78fbff",
+   "md5_folds": "2857eaeaeaf9d06c1dae0bf7cf3dd305",
+   "state": "superseded",
+   "reason": "they hold runs that were removed (203, 216/02, seed duplicates) or the P1 protocol on forbidden baselines; rebuilt in new folders"
+  },
+  "datasets_launch_20261102/all_three": {
+   "folder": "campaign:datasets_launch_20261102/all_three",
+   "md5_manifest": "d891a461d9e66118324ddc5badb5ea98",
+   "md5_folds": "0668d499e75d9046f0bf11b6e43894ee",
+   "state": "superseded",
+   "reason": "they hold runs that were removed (203, 216/02, seed duplicates) or the P1 protocol on forbidden baselines; rebuilt in new folders"
+  }
+ },
+ "perimeter": {
+  "file": "repo:configs/launch/boot_perimeter.json",
+  "sha256": "f6d0cd973c06f8e063c95157529f8451e9efcb7f8b861eb8933b0c984b8a1bc6",
+  "strata_to_extract": [],
+  "declared_not_recorded": []
+ },
+ "fixed_selection_sha256": null,
+ "fixed_selection_file": null,
+ "code_fingerprint": {
+  "sha256": "4425141c3cc33fa5707dea2acb15db79c9a2b50e624ab98b44fe4420558a61cf",
+  "per_root": {
+   "orchestrator": "cc15543f692d25591e49fb35f92ebdda36eba0d416db5e38d9a71e3361d6b6fa",
+   "bench": "1b037941d7a9c29347e0799f0e9c0a04053d0ded2a7b5a57db281ffdb7ea57cf",
+   "name_free_N": "72a80df07ee488814ae7c070ceec22525556b16976c2b787f6451e6d02ab91ba",
+   "code": "f9036aa46f38947260b6b840ded44578772c232a7c5ede52821ec36a074b64d2",
+   "ros2_l3_evidence": "1bbbc1c9fc1903f843a62ea70f461913ec7054640db7e1529b1aee45744eb6c6"
+  },
+  "n_file": 367,
+  "roots": {
+   "orchestrator": "repo:ros2_anomaly",
+   "bench": "repo:ros2_anomaly/bench",
+   "name_free_N": "repo:ros2_anomaly/detectors/name_free/mechanisms",
+   "code": "repo:ros2_anomaly/data",
+   "ros2_l3_evidence": "repo:ros2_anomaly/detectors/slow_drift"
+  },
+  "computed": "2026-11-08T23:59:13",
+  "state": "frozen"
+ },
+ "assignment_sha256": "266fe7e97f1685989f36e0b6c2d43f549b2c333b77937714f64bbbdbcdec93d8",
+ "assignment_sha256_file": "7249ac38dc2d4c190057c009907dade302b7d463097d92ab166de124721dbdb6",
+ "assignment_file": "repo:configs/launch/fold_assignment.json",
+ "assignment_perimeter_sha256": "f6d0cd973c06f8e063c95157529f8451e9efcb7f8b861eb8933b0c984b8a1bc6",
+ "written_assignment": "2026-11-04T02:15:04",
+ "zeroed_assignment": {
+  "assignment_sha256": "f79e6d558434f21ec10c6ae2e86950b59203a7f76d975e40bc0f5a0f6d84653f",
+  "assignment_perimeter_sha256": "9f5f55e4ecca18351bafaa3355944f31a7ac396bc3a495f1f9e133e88ab270c1",
+  "reason": "perimeter changed: the assignment is made again (perimeter.py fold) and fixed again"
+ }
+}

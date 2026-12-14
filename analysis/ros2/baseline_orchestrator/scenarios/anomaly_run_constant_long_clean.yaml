@@ -1,0 +1,294 @@
+# BACKGROUND OF THE LONG CLEAN SESSION ON THE TIAGO PRO.
+#
+# Exactly the same regime as anomaly_run_constant.yaml (head and gripper,
+# same topics, same amplitudes, same period of 4 and 6 s), split into
+# stretches of 30 minutes by pauses of 90 s without commands. Why: on the TIAGo Pro
+# the 120-minute clean baseline with the continuous background stopped the pan
+# of the head (head_1_joint) two times out of two (blocks 102 and
+# 104): the motion witness at 150 s saw it move, at the end of the
+# baseline it was still while tilt and gripper kept going; the servo reported no
+# errors and from the PAL interface the head answered WITHOUT a restart (after block
+# 104): so it is not the motor, it is the continuous flow of our
+# trajectories that the controller at some point stops executing on the pan.
+# In the run blocks, where the background restarts at every run after a minute of
+# pause and the longest continuous stretch is 45 minutes (creep), the pan has
+# always answered, even 130 minutes after power-on (101, 103, 105); the
+# TIAGo held 120 continuous minutes (71). The pause reproduces exactly the
+# duty cycle of the run blocks. Only the baseline of the long clean session uses
+# this file (run_block.sh, SCENARIO_BASELINE_LUNGA); the sham that follows and
+# all the other blocks use anomaly_run_constant.yaml. The pauses are
+# phases named "riposo_N" in activity.json and their windows leave the
+# reference in build_dataset.py. Five stretches of 1800 s plus four
+# pauses cover 9360 s, beyond the 7200 of the baseline.
+
+name: anomaly_run_constant_pulita_lunga
+description: >
+  Sfondo della pulita lunga sul Pro: il regime di anomaly_run_constant.yaml
+  in tratti di 30 minuti con pause di 90 s, perche' il pan del Pro perde il
+  flusso continuo oltre l'ora e mezza.
+loop: false
+
+phases:
+  - name: sfondo_head_gripper_1
+    duration_seconds: 1800
+    description: >
+      REGIME head_gripper tenuto fisso, tratto 1 di 5: identico a
+      anomaly_run_constant.yaml (stessi topic, stesse ampiezze, stesso
+      periodo), solo spezzato dalle pause di riposo.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+  - name: riposo_1
+    duration_seconds: 90
+    description: >
+      RIPOSO di 90 s: nessun comando alla testa e alla pinza. E' la stessa
+      pausa che nei blocchi a run separa una registrazione dall'altra. Le
+      finestre che cadono qui NON entrano nel riferimento (build_dataset
+      le toglie leggendo activity.json).
+  - name: sfondo_head_gripper_2
+    duration_seconds: 1800
+    description: >
+      REGIME head_gripper tenuto fisso, tratto 2 di 5: identico a
+      anomaly_run_constant.yaml (stessi topic, stesse ampiezze, stesso
+      periodo), solo spezzato dalle pause di riposo.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+  - name: riposo_2
+    duration_seconds: 90
+    description: >
+      RIPOSO di 90 s: nessun comando alla testa e alla pinza. E' la stessa
+      pausa che nei blocchi a run separa una registrazione dall'altra. Le
+      finestre che cadono qui NON entrano nel riferimento (build_dataset
+      le toglie leggendo activity.json).
+  - name: sfondo_head_gripper_3
+    duration_seconds: 1800
+    description: >
+      REGIME head_gripper tenuto fisso, tratto 3 di 5: identico a
+      anomaly_run_constant.yaml (stessi topic, stesse ampiezze, stesso
+      periodo), solo spezzato dalle pause di riposo.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+  - name: riposo_3
+    duration_seconds: 90
+    description: >
+      RIPOSO di 90 s: nessun comando alla testa e alla pinza. E' la stessa
+      pausa che nei blocchi a run separa una registrazione dall'altra. Le
+      finestre che cadono qui NON entrano nel riferimento (build_dataset
+      le toglie leggendo activity.json).
+  - name: sfondo_head_gripper_4
+    duration_seconds: 1800
+    description: >
+      REGIME head_gripper tenuto fisso, tratto 4 di 5: identico a
+      anomaly_run_constant.yaml (stessi topic, stesse ampiezze, stesso
+      periodo), solo spezzato dalle pause di riposo.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+  - name: riposo_4
+    duration_seconds: 90
+    description: >
+      RIPOSO di 90 s: nessun comando alla testa e alla pinza. E' la stessa
+      pausa che nei blocchi a run separa una registrazione dall'altra. Le
+      finestre che cadono qui NON entrano nel riferimento (build_dataset
+      le toglie leggendo activity.json).
+  - name: sfondo_head_gripper_5
+    duration_seconds: 1800
+    description: >
+      REGIME head_gripper tenuto fisso, tratto 5 di 5: identico a
+      anomaly_run_constant.yaml (stessi topic, stesse ampiezze, stesso
+      periodo), solo spezzato dalle pause di riposo.
+    requires:
+      - head_controller
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.4, -0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.4, 0.25]
+                time_from_start: {sec: 3, nanosec: 0}
+      - topic: /gripper_left_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_left_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}
+      - topic: /gripper_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        optional: true
+        period_seconds: 6.0
+        fields:
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.06]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [gripper_finger_joint]
+            points:
+              - positions: [0.01]
+                time_from_start: {sec: 2, nanosec: 0}

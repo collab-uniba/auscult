@@ -1,0 +1,131 @@
+# LITE sanity-check scenario (~5 min).
+#
+# Purpose: quickly verify that the priming trick works on your setup
+# before committing to the 60-minute run. If this scenario produces a
+# baseline where joint_state_broadcaster, grippers, head, arms all have
+# cb_count > 0 in multiple windows, priming is working and you can
+# confidently launch the full scenario.
+#
+# Covers the minimum required to check the priming hypothesis:
+#   1. Priming (deactivate + reactivate all)
+#   2. A short "all active" phase
+#   3. One lifecycle toggle (turn gripper_left off)
+#   4. A short movement burst
+#   5. Final settle
+#
+# Total duration: ~5 minutes. Use it as a smoke test, not as a baseline.
+
+name: tiago_pro_lite_sanity_check
+description: >
+  Fast validation scenario. Runs priming + minimal lifecycle + minimal
+  movement in about 5 minutes so you can verify the tracing captures
+  all controllers before running the full 60-minute baseline.
+loop: false
+
+phases:
+
+  # --------------------------------------------------------------------
+  # PRIMING: force all callback handles to re-register within the trace.
+  # --------------------------------------------------------------------
+
+  - name: "PHASE_000a_deactivate_all"
+    duration_seconds: 10
+    description: >
+      [PRIMING 1/2] Deactivate every main controller so their callback
+      handles get torn down. The next phase will reactivate them while
+      LTTng is tracing, so the new callback_register events are captured.
+    controller_switches:
+      - deactivate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  - name: "PHASE_000b_reactivate_all"
+    duration_seconds: 20
+    description: >
+      [PRIMING 2/2] Reactivate every main controller. The callback
+      registrations now happen inside the trace window.
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  # --------------------------------------------------------------------
+  # VALIDATION 1: short "all active idle" phase. Every controller must
+  # show cb_count > 0 in the aggregated CSV during this window.
+  # --------------------------------------------------------------------
+
+  - name: "V1_all_active_idle"
+    duration_seconds: 60
+    description: >
+      [VALIDATION 1/4] All controllers active, robot idle. If priming
+      worked, every controller produces callbacks and the aggregated
+      CSV shows non-zero cb_count for all of them during this minute.
+
+  # --------------------------------------------------------------------
+  # VALIDATION 2: quick lifecycle toggle. gripper_left goes off for
+  # 60 seconds, then comes back. Both states must appear in the trace.
+  # --------------------------------------------------------------------
+
+  - name: "V2_gripper_left_off"
+    duration_seconds: 60
+    description: >
+      [VALIDATION 2/4] Deactivate gripper_left. For 60 seconds its
+      cb_count should be 0 while everything else keeps running.
+    controller_switches:
+      - deactivate: [gripper_left_controller]
+
+  - name: "V3_gripper_left_back_on"
+    duration_seconds: 60
+    description: >
+      [VALIDATION 3/4] Reactivate gripper_left. cb_count should go back
+      above zero immediately.
+    controller_switches:
+      - activate: [gripper_left_controller]
+
+  # --------------------------------------------------------------------
+  # VALIDATION 4: small movement burst. Head scans left-right for one
+  # minute to confirm that trajectory topics are correctly routed and
+  # head_controller shows elevated callback activity.
+  # --------------------------------------------------------------------
+
+  - name: "V4_head_scan"
+    duration_seconds: 60
+    description: >
+      [VALIDATION 4/4] Head scans left-right. head_controller cb_count
+      should jump compared to the idle phase. If this works, movement
+      publishes are also correctly routed.
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.3, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.3, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  # --------------------------------------------------------------------
+  # Final short settle so the trace file has a clean tail.
+  # --------------------------------------------------------------------
+
+  - name: "V5_settle"
+    duration_seconds: 30
+    description: >
+      Final 30 seconds of idle with all controllers active. Gives the
+      collector time to flush pending windows before you stop it.

@@ -1,0 +1,133 @@
+# SESSION D, control idle on a SECOND POWER-ON. 45 minutes, generic scenario.
+#
+# Twin of session_d_idle_control_45min_tiago.yaml, which existed alone. Without
+# this file D fell back on session_a_idle_130min through SCEN_RICADUTA (run_session.sh)
+# on every robot other than the TIAGo, and A lasts 9800 s, that is 163 minutes.
+# Measured in simulation: sitting 1 spent 130 minutes and 20 GB in the
+# reference and stopped with 2 GB free before the block. On the robot it would have
+# exceeded the ceiling of 2h48 per sitting, twice, once per power-on.
+#
+# The robot stays still and receives no command, so there is nothing specific
+# to the TIAGo to change: the phases are identical.
+#
+# The robot stays still and receives no command, exactly as in session A. The phases exist only to mark the timeline in the activity log.
+#
+# ##############################################################
+# # WHAT IT IS FOR                                             #
+# ##############################################################
+# D measures how much the metrics move between two different power-ons of the same robot, everything else being equal. It is the main confounder of the whole campaign, because every number produced so far comes from intra-session calibration: the Step bands are calibrated on the same windows on which the measurement is then made.
+#
+# How much the confounder weighs is said by GUIDA_RACCOLTA.md line 358: with intra-session calibration the localisation scores 12/14 and 20/20, with the cross-session protocol the PA-F1 drops to 0.278-0.690 and the indicated node is wrong in 4 runs out of 6. So far that collapse has no measured explanation, because D has never been collected.
+#
+# Pay attention to what is a result and what is a problem. If the bands calibrated on one power-on do not hold on the next, the conclusion is not that a piece of data is missing: it is that the method must be recalibrated at every start-up. It is a sentence to write in the paper, with the measured deviation and the list of the series that produce it next to it, not a logistics hitch to be fixed silently. The opposite outcome holds too: if the per-series medians coincide within the band, the calibration transfers across power-ons and the whole campaign can rest on a single baseline. The two answers have the same value, and neither of them is obtained without this session.
+#
+# ##############################################################
+# # WHY 45 MINUTES, AND WHY THE PHASES ARE THOSE OF A           #
+# ##############################################################
+# Session D is a control of its own, not a relaunch of session_a_idle_130min.yaml on another power-on: that file, adding up the phases, lasts 9800 s, that is 163 minutes and not 130 as the name says, and nobody spends almost three hours on a control. run_session.sh keeps A as the fallback (SCEN_RICADUTA), which this file makes unnecessary.
+#
+# The constraint that makes the cut legitimate is a single one: the phases must have the same structure and the same regime names as the opening of A, so the comparison is between homologous windows and not between different things. So here the lengths are not rescaled. The first phases of A are taken with IDENTICAL length and only the LAST one is cut: D00_settle and D01_warmup_L1 last as long as A00_settle and A01_warmup_L1 (300 s and 1500 s), D02_grace is A02_grace truncated to 600 s of its 2400. Total 2700 s, 45 minutes, 270 windows of 10 s.
+#
+# Rescaling proportionally, for example dividing every length by three, would have been the textbook mistake. The internal state of Step depends on the seconds elapsed, not on the fraction of session covered: a series becomes active at 600 s of history and the grace ends at a fixed number of closed windows. With rescaled lengths the window at minute 20 of D and the one at minute 20 of A would fall in two different states of the detector, and comparing them would measure not the power-on but the different maturity of the thresholds. Truncating the last phase is the only change that leaves all the previous boundaries at the same offset from the start.
+#
+# ##############################################################
+# # THE REAL STEP TIMES (the calculation of the Pro scenarios is wrong) #
+# ##############################################################
+# The scenarios of the Pro justify the length saying that with window_seconds=10 and n_min_samples=150 about 25 minutes are needed for a series to become active, plus another 40 of grace. The first number is wrong and must not be repeated. The readiness condition in detector.py lines 533-536 is a DISJUNCTION, not a conjunction: ready = (current_size >= self.n_min_samples or current_span >= self.t_max_seconds).
+#
+# With t_max_seconds = 600 (config.yaml line 36) and 10 s windows the time branch fires first, at TEN minutes, and n_min_samples=150 never binds. The comment of the config says it explicitly: "wall-clock cap: if a series hasn't reached n_min_samples after this many seconds, the detector proceeds anyway, accepting a noisier threshold rather than staying silent forever".
+#
+# So at ten minutes the series is active, but with a noisier threshold, because it is built on about sixty samples instead of 150. The long length is not needed to pass an activation threshold: it is needed to have enough samples for the band to be stable. And it is exactly the quantity this session wants to keep equal between the two power-ons, one more reason not to touch the lengths of the phases taken from A.
+#
+# Where the Step transitions fall in this session, with window_seconds=10:
+#   window   5    50 s     end of the detector warmup (k_warmup_windows=5, config.yaml line 13)
+#   window  60   600 s     every series is active, through the t_max_seconds branch
+#   window 245  2450 s     end of the grace, that is 5 + 240 closed windows
+#   window 500  5000 s     complete renewal of the ring buffer, never reached here
+#
+# Window 245 is not an addition error: in_grace_period counts the windows closed since the START minus the warmup (detector.py lines 361-366), not restarting from the readiness of the series. The 25 minutes and the 40 minutes of the Pro scenarios do not add up in sequence, the two counters run together.
+#
+# Two practical consequences follow. First: the grace ends at minute 40.8, that is inside D99_coda, so D enters strict only for a handful of windows and nothing of D is compared with A03_strict_1 and the following ones. The false alarm rate in strict mode stays a result of A alone, and it must be said so in the paper. Second: the ring buffer (500 samples, config.yaml line 47, that is 83 minutes with 10 s windows) never renews in 45 minutes, so at the end of D it still contains the samples of the initial settling. It is not a defect of the comparison: in the first 45 minutes of A the same holds, and two homologous windows therefore have the same buffer history behind them.
+#
+# ##############################################################
+# # HOW IT IS COMPARED WITH A                                  #
+# ##############################################################
+# The phases correspond like this. The offset is the time from the start of the scenario, not the window index:
+#   D00_settle        0 s ..  300 s   <->  A00_settle        0 s ..  300 s    DISCARD in both
+#   D01_warmup_L1   300 s .. 1800 s   <->  A01_warmup_L1   300 s .. 1800 s    150 windows, 1:1 comparison
+#   D02_grace      1800 s .. 2400 s   <->  A02_grace      1800 s .. 2400 s     60 windows, that is the FIRST 600 s of the 2400 of A02
+#   D99_coda       2400 s .. 2700 s   <->  none                               DISCARD, it has the role of A07_coda but is not a homologue
+#
+# Left out of the comparison, because they do not exist in D: the final 1800 s of A02_grace and all the phases from A03_strict_1 on. Putting them in would mean comparing windows with thresholds of different maturity and attributing to the power-on a difference that belongs to the detector.
+#
+# The windows are not cut by counting indices. The collector starts before the orchestrator (run_session.sh waits 12 s after the start of the collector, and in other sessions there are further waits), so window_id 0 does not coincide with the start of D00_settle and the offset changes from run to run. The window->phase assignment is made with the start_ns and end_ns the activity log writes for every phase (activity.json, schema orchestrator-activity-v2, ActivityLog.phase_start in orchestrator_v2.py), never by position.
+#
+# The sensible comparison is between the PER-SERIES MEDIANS, not between the instantaneous values. For every node::metric series the median over the windows of the homologous phase is computed, once in D and once in A, and the two medians are compared. The window-by-window comparison says nothing: cb_max_us, vol_ctx_per_s and invol_ctx_per_s are heavy-tailed and bursty, and that is why in config.yaml all the metrics use median_mad and the latencies go through the log. On a single window the difference between two power-ons is measurement noise; over 150 windows the median has a stable meaning.
+#
+# The decision criterion is that of Step, not a generic statistical test. The band is built on A, median +- k_gating * MAD over the windows of A01_warmup_L1 (the k are in config.yaml: 4.4478 for the latencies, 6.0 for cpu and rss, 3.0 for pub_count, 8.0 for cb_count and for the context switches, with the absolute_floor values that prevent the collapse of the MAD on hyper-stable series), and one checks whether the median of D for that series fits inside it. The series that leave it are the list of those that must be recalibrated at every power-on, and that list is the result of D: which nodes and which metrics, not only how many.
+#
+# The deviation is reported in units of MAD of A, not as a percentage: it is the same scale on which the detector decides, so the number reads at once as "how close to the alarm" without having to know how much the metric is worth.
+#
+# ##############################################################
+# # WHAT MUST BE IDENTICAL TO A                                #
+# ##############################################################
+# D makes sense only if between the two sessions ONE thing changes, the power-on. Everything else equal: same machine, same container, same simulation world or same physical robot, same window_seconds=10 (the old session0_collector_check.sh checked it and stopped if it was different, because all the Step tuning assumes 10). The compatibility_fingerprint in the manifest must coincide with that of A: it is a hash over hostname, CPU, cores, RAM, simulator, ROS distro, RMW and window_seconds, and two sessions with different fingerprints are not comparable (GUIDA_RACCOLTA.md, section "Il fingerprint"). It is checked with: python3 robot/capture_provenance.py --compare <A>/provenance_pre.json <D>/provenance_pre.json
+#
+# Before starting also check that the SAME set of controllers as A is active, with ros2 control list_controllers. In idle no controller receives commands, but the loaded ones run anyway: joint_state_broadcaster publishes at a fixed rate and every active controller has its callbacks in the graph. If one is missing in a power-on, the idle baseline changes for a reason that is not the power-on, and D ends up measuring two confounders together instead of isolating one.
+#
+# D is compared with the A of the SAME robot. session_a_idle_130min.yaml publishes on no topic, so running it on the TIAGo is legitimate and the A data on the TIAGo are valid: the comparison is D(TIAGo) against A(TIAGo), never against the A of the Pro, where CPU, number of arms and set of active nodes change.
+#
+# ##############################################################
+# # THE ROBOT, AND WHY THERE IS NO COMMAND HERE                 #
+# ##############################################################
+# TIAGo, a CLASSIC TIAGo: differential pmb2 base, ONE tiago-arm with 7 degrees of freedom, wrist-2017, pal-gripper, no-ft-sensor, sick-561 laser, orbbec-astra camera. Configuration read from the TIAGo launch file of the PAL simulation image.
+#
+# This scenario contains no periodic_publishes, no one_shot_publishes, no controller_switches and no lifecycle_transitions: so there is no joint limit to respect. There is no requires either, and it is not an oversight: a phase with unmet requirements would still run idle for its length (ScenarioRunnerV2.run_phase in orchestrator_v2.py, the timeline stays aligned), but it would be marked skipped in the activity log for no reason, since here there is nothing to command and no controller to demand.
+#
+# If you derive one WITH movement from this file, do not copy the values of the Pro. On the TIAGo the gripper reaches 0.045 m (gripper.urdf.xacro lines 86 and 126) while the scenarios of the Pro command 0.06, which is out of limit: stay inside 0.005 .. 0.040. And gripper_controller declares the two joints together, joints: [gripper_right_finger_joint, gripper_left_finger_joint] (pal_gripper_controller_configuration/config/gripper_controller.yaml), so a JointTrajectory that lists only one of them is REJECTED, because allow_partial_joints_goal is false by default: every command to the gripper lists both joints with both positions. torso_lift_joint (0.07 m/s on the classic, twice the Pro) and head_2_joint (up to +0.7854 instead of +0.34907) change too. arm_controller and mobile_base_controller are NEVER commanded.
+#
+# ##############################################################
+# # LAUNCH                                                     #
+# ##############################################################
+#   ROBOT=$ROBOT_TIAGO_SHORT bash robot/run_session.sh D
+#
+# The ROBOT variable is not optional. run_session.sh first looks for <scenario>_<ROBOT>.yaml; without ROBOT it looks for session_d_idle_control_45min.yaml, which does not exist, and falls back on session_a_idle_130min.yaml, that is exactly the 163 minutes this file serves to avoid. If the name of this file does not appear in the start-up log, stop everything: you are recording the wrong session.
+#
+# Dry run, without robot:
+#   ROBOT=$ROBOT_TIAGO_SHORT bash robot/run_session.sh D --dry-run
+#
+# Orchestrator only:
+#   python3 orchestrator_v2.py --scenario session_d_idle_control_45min_tiago.yaml --log-file <out>/activity_D.json
+#
+# With this file session D lasts 45 minutes.
+
+name: session_d_idle_control_45min
+description: >
+  Idle di controllo di 45 minuti su una seconda accensione, senza alcun comando al robot. Ripete le prime fasi della sessione A con le stesse durate e gli stessi nomi, troncando solo l'ultima, per confrontare finestre omologhe fra due accensioni e misurare quanto si spostano le mediane per serie.
+loop: false
+
+phases:
+
+  # ------------------------------------------------------- homologue of A00_settle
+  - name: "D00_settle"
+    duration_seconds: 300
+    description: >
+      SCARTARE in analisi, come la A00_settle di cui e' l'omologa a durata identica. Contiene il transitorio di avvio: il collector che parte, la scoperta dei nodi, e le prime 5 finestre in cui il detector e' ancora nel warmup (k_warmup_windows=5, cioe' 50 s). Queste finestre non descrivono l'accensione, descrivono l'avvio della misura, e sono la parte che cambia di piu' fra due run per ragioni che non c'entrano con il robot: tenerle dentro gonfierebbe lo scostamento fra accensioni con rumore di startup.
+
+  # -------------------------------------------------- homologue of A01_warmup_L1
+  - name: "D01_warmup_L1"
+    duration_seconds: 1500
+    description: >
+      Omologa di A01_warmup_L1, durata identica, 150 finestre. E' il blocco portante del confronto fra le due accensioni: ha il numero di finestre piu' alto, quindi la mediana per serie calcolata qui e' la piu' solida, ed e' su queste finestre che va costruita la banda della A (mediana +- k_gating * MAD) dentro cui verificare la mediana della D. Il nome e' ereditato dalla A perche' il confronto deve avvenire fra fasi con lo stesso nome, ma la giustificazione che la A da' di questo nome e' sbagliata: L1 non sta zitto per 25 minuti. Il warmup vero del detector dura 5 finestre, e dal minuto 10 ogni serie e' attiva per il ramo t_max_seconds=600 della disgiunzione in detector.py righe 533-536, con una soglia costruita su una sessantina di campioni e quindi piu' rumorosa. In pratica: i primi 600 s di questa fase sono accumulo silenzioso, i 900 s successivi hanno L1 attivo in modalita' grace.
+
+  # ------------------------- homologue of the FIRST 600 s of A02_grace (which lasts 2400)
+  - name: "D02_grace"
+    duration_seconds: 600
+    description: >
+      Omologa dei PRIMI 600 s di A02_grace, che nella A dura 2400 s: 60 finestre. Si confronta solo con l'inizio di A02_grace, i 1800 s restanti della A non hanno omologo qui e vanno lasciati fuori. In questa fase L1 ammette nel buffer anche i campioni flaggati, perche' durante il grace effective_exclude_flagged torna False qualunque sia exclude_flagged_from_buffer (detector.py righe 368-379, config.yaml righe 61-79): il buffer sta ancora seguendo il regime, quindi le soglie si stanno muovendo. E' l'ennesima ragione per confrontare solo finestre che stanno nello stesso stato del detector, e la ragione per cui il taglio dei 45 minuti e' stato fatto qui e non spostando i confini prima.
+
+  # --------------- technical tail, role of A07_coda, no homologue in the comparison
+  - name: "D99_coda"
+    duration_seconds: 300
+    description: >
+      SCARTARE in analisi: non e' l'omologa di nessuna fase della A. Ha lo stesso ruolo di A07_coda, cioe' lasciare che il collector chiuda le finestre pendenti prima del Ctrl+C. Si chiama D99 e non D03 di proposito: D03 verrebbe letta come omologa di A03_strict_1, che non lo e' in nessun senso, dato che qui di strict ci sono pochi minuti e nella A ce ne sono venti. Serve anche come verifica di completezza della sessione: il grace finisce alla finestra 245, cioe' al minuto 40.8, quindi la riga di log della transizione a strict deve comparire proprio in questa coda. Se non compare, la sessione non e' arrivata in fondo e il confronto con la A va rifatto.

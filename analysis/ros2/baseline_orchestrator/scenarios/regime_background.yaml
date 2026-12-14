@@ -1,0 +1,482 @@
+# BACKGROUND WITH ALTERNATING REGIMES for the REGIME CHANGE control.
+#
+# ##############################################################
+# # WHAT IT IS FOR                                             #
+# ##############################################################
+# It is the second control of family E of the census,
+# after the benign load. The question is: does a detector calibrated on a robot that
+# always does the same thing ring when the robot does a DIFFERENT thing, while
+# being perfectly fine? In the field a robot changes job all the time, so a
+# detector that does not withstand the regime change is useless.
+#
+# The benign load (heavy_background.yaml) answered only half way: in
+# simulation, measured on block 45 against 43, doubling the pace of
+# head and gripper moves NO metric, median 1.00 over eleven nodes. The
+# robot does not notice it works twice as much, so that comparison put
+# nothing to the test. Here instead the KIND of work changes, not the
+# amount, and that is the difference the detectors should see.
+#
+# ##############################################################
+# # WHERE IT COMES FROM                                        #
+# ##############################################################
+# It is session_b_safe_motion_60min.yaml, already used on the physical robot,
+# with only two changes: the name and loop: true, because the phase must
+# last longer than the longest recording (with the loop, twelve phases of
+# five minutes cover any length).
+#
+# No controller is switched off: that is the difference with
+# tiago_pro_varied_baseline.yaml, where four phases out of seven deactivate the
+# controllers and so look like a fault instead of a different job.
+#
+# ##############################################################
+# # SAFETY                                                     #
+# ##############################################################
+# Head, gripper and torso move. The base is NEVER commanded. The
+# amplitudes are those of session B, verified on the TIAGo Pro on
+# and already recorded for sixty minutes on that machine.
+#
+# ##############################################################
+# # HOW TO USE IT                                              #
+# ##############################################################
+# A block WITHOUT injection, with the same shape as block 43 (light constant
+# background) and 45 (heavy constant background): long baseline plus
+# a sham. The three are compared with each other and the only difference is the work
+# the robot is doing.
+#
+# WARNING: here the phases change every five minutes, so this background
+# must NOT be used for the runs with injection. It serves only for the controls without
+# a fault, otherwise a phase change and an anomaly become
+# indistinguishable, which is the reason anomaly_run_constant exists.
+
+name: sfondo_regimi
+description: 'Sfondo a REGIMI ALTERNATI per il controllo del cambio di regime: dodici
+  fasi da cinque minuti che alternano fermo, testa, gripper, testa piu'' gripper e
+  torso, in ciclo continuo. Nessuna iniezione, nessun controller spento: il robot
+  cambia lavoro e sta bene.'
+loop: true
+phases:
+- name: B01_idle_1
+  duration_seconds: 300
+  description: REGIME idle. Nessun comando. Riferimento di partenza.
+- name: B02_head_1
+  duration_seconds: 300
+  description: 'REGIME head. Pan lento sinistra/destra, ampiezza 0.5 rad, ben dentro
+    il limite di 1.309. Tilt fermo al centro.
+
+    '
+  requires:
+  - head_controller
+  periodic_publishes:
+  - topic: /head_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    period_seconds: 6.0
+    fields:
+    - joint_names:
+      - head_1_joint
+      - head_2_joint
+      points:
+      - positions:
+        - -0.5
+        - 0.0
+        time_from_start:
+          sec: 4
+          nanosec: 0
+    - joint_names:
+      - head_1_joint
+      - head_2_joint
+      points:
+      - positions:
+        - 0.5
+        - 0.0
+        time_from_start:
+          sec: 4
+          nanosec: 0
+- name: B03_gripper_1
+  duration_seconds: 300
+  description: 'REGIME gripper. Apertura e chiusura periodica. Testa riportata al
+    centro all''inizio della fase, cosi'' il regime e'' pulito.
+
+    '
+  one_shot_publishes:
+  - topic: /head_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    fields:
+      joint_names:
+      - head_1_joint
+      - head_2_joint
+      points:
+      - positions:
+        - 0.0
+        - 0.0
+        time_from_start:
+          sec: 3
+          nanosec: 0
+  periodic_publishes:
+  - topic: /gripper_left_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    period_seconds: 8.0
+    fields:
+    - joint_names:
+      - gripper_left_finger_joint
+      points:
+      - positions:
+        - 0.065
+        time_from_start:
+          sec: 3
+          nanosec: 0
+    - joint_names:
+      - gripper_left_finger_joint
+      points:
+      - positions:
+        - 0.005
+        time_from_start:
+          sec: 3
+          nanosec: 0
+  - topic: /gripper_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    period_seconds: 8.0
+    fields:
+    - joint_names:
+      - gripper_finger_joint
+      points:
+      - positions:
+        - 0.065
+        time_from_start:
+          sec: 3
+          nanosec: 0
+    - joint_names:
+      - gripper_finger_joint
+      points:
+      - positions:
+        - 0.005
+        time_from_start:
+          sec: 3
+          nanosec: 0
+- name: B04_idle_2
+  duration_seconds: 300
+  description: 'REGIME idle, secondo episodio. La ricorrenza e'' cio'' che permette
+    a L3 di promuovere il regime invece di trattarlo come novita''.
+
+    '
+- name: B05_head_gripper_1
+  duration_seconds: 300
+  description: 'REGIME head_gripper. Due controller attivi insieme: carico piu'' alto
+    e, soprattutto, una CORRELAZIONE fra le loro metriche che nei regimi precedenti
+    non c''era. E'' il caso che L2 deve saper distinguere.
+
+    '
+  requires:
+  - head_controller
+  periodic_publishes:
+  - topic: /head_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    period_seconds: 4.0
+    fields:
+    - joint_names:
+      - head_1_joint
+      - head_2_joint
+      points:
+      - positions:
+        - -0.4
+        - -0.25
+        time_from_start:
+          sec: 3
+          nanosec: 0
+    - joint_names:
+      - head_1_joint
+      - head_2_joint
+      points:
+      - positions:
+        - 0.4
+        - 0.25
+        time_from_start:
+          sec: 3
+          nanosec: 0
+  - topic: /gripper_left_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    period_seconds: 6.0
+    fields:
+    - joint_names:
+      - gripper_left_finger_joint
+      points:
+      - positions:
+        - 0.06
+        time_from_start:
+          sec: 2
+          nanosec: 0
+    - joint_names:
+      - gripper_left_finger_joint
+      points:
+      - positions:
+        - 0.01
+        time_from_start:
+          sec: 2
+          nanosec: 0
+  - topic: /gripper_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    period_seconds: 6.0
+    fields:
+    - joint_names:
+      - gripper_finger_joint
+      points:
+      - positions:
+        - 0.06
+        time_from_start:
+          sec: 2
+          nanosec: 0
+    - joint_names:
+      - gripper_finger_joint
+      points:
+      - positions:
+        - 0.01
+        time_from_start:
+          sec: 2
+          nanosec: 0
+- name: B06_torso_1
+  duration_seconds: 300
+  description: 'REGIME torso. Salita e discesa lente. Il torso e'' l''attuatore piu''
+    lento (0.035 m/s) e il piu'' pesante: il suo profilo di corrente e di CPU e''
+    diverso da quello di testa e gripper, quindi e'' un regime distinto.
+
+    '
+  requires:
+  - torso_controller
+  periodic_publishes:
+  - topic: /torso_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    period_seconds: 20.0
+    fields:
+    - joint_names:
+      - torso_lift_joint
+      points:
+      - positions:
+        - 0.25
+        time_from_start:
+          sec: 9
+          nanosec: 0
+    - joint_names:
+      - torso_lift_joint
+      points:
+      - positions:
+        - 0.05
+        time_from_start:
+          sec: 9
+          nanosec: 0
+- name: B07_idle_3
+  duration_seconds: 300
+  description: REGIME idle, terzo episodio.
+- name: B08_head_2
+  duration_seconds: 300
+  description: 'REGIME head, secondo episodio. Stessa dinamica della fase B02: se
+    L3 funziona deve riconoscerlo come regime GIA'' VISTO e non come nuovo.
+
+    '
+  requires:
+  - head_controller
+  periodic_publishes:
+  - topic: /head_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    period_seconds: 6.0
+    fields:
+    - joint_names:
+      - head_1_joint
+      - head_2_joint
+      points:
+      - positions:
+        - -0.5
+        - 0.0
+        time_from_start:
+          sec: 4
+          nanosec: 0
+    - joint_names:
+      - head_1_joint
+      - head_2_joint
+      points:
+      - positions:
+        - 0.5
+        - 0.0
+        time_from_start:
+          sec: 4
+          nanosec: 0
+- name: B09_gripper_2
+  duration_seconds: 300
+  description: REGIME gripper, secondo episodio.
+  periodic_publishes:
+  - topic: /gripper_left_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    period_seconds: 8.0
+    fields:
+    - joint_names:
+      - gripper_left_finger_joint
+      points:
+      - positions:
+        - 0.065
+        time_from_start:
+          sec: 3
+          nanosec: 0
+    - joint_names:
+      - gripper_left_finger_joint
+      points:
+      - positions:
+        - 0.005
+        time_from_start:
+          sec: 3
+          nanosec: 0
+  - topic: /gripper_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    period_seconds: 8.0
+    fields:
+    - joint_names:
+      - gripper_finger_joint
+      points:
+      - positions:
+        - 0.065
+        time_from_start:
+          sec: 3
+          nanosec: 0
+    - joint_names:
+      - gripper_finger_joint
+      points:
+      - positions:
+        - 0.005
+        time_from_start:
+          sec: 3
+          nanosec: 0
+- name: B10_head_gripper_2
+  duration_seconds: 300
+  description: REGIME head_gripper, secondo episodio.
+  requires:
+  - head_controller
+  periodic_publishes:
+  - topic: /head_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    period_seconds: 4.0
+    fields:
+    - joint_names:
+      - head_1_joint
+      - head_2_joint
+      points:
+      - positions:
+        - -0.4
+        - -0.25
+        time_from_start:
+          sec: 3
+          nanosec: 0
+    - joint_names:
+      - head_1_joint
+      - head_2_joint
+      points:
+      - positions:
+        - 0.4
+        - 0.25
+        time_from_start:
+          sec: 3
+          nanosec: 0
+  - topic: /gripper_left_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    period_seconds: 6.0
+    fields:
+    - joint_names:
+      - gripper_left_finger_joint
+      points:
+      - positions:
+        - 0.06
+        time_from_start:
+          sec: 2
+          nanosec: 0
+    - joint_names:
+      - gripper_left_finger_joint
+      points:
+      - positions:
+        - 0.01
+        time_from_start:
+          sec: 2
+          nanosec: 0
+  - topic: /gripper_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    period_seconds: 6.0
+    fields:
+    - joint_names:
+      - gripper_finger_joint
+      points:
+      - positions:
+        - 0.06
+        time_from_start:
+          sec: 2
+          nanosec: 0
+    - joint_names:
+      - gripper_finger_joint
+      points:
+      - positions:
+        - 0.01
+        time_from_start:
+          sec: 2
+          nanosec: 0
+- name: B11_torso_2
+  duration_seconds: 300
+  description: REGIME torso, secondo episodio.
+  requires:
+  - torso_controller
+  periodic_publishes:
+  - topic: /torso_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    period_seconds: 20.0
+    fields:
+    - joint_names:
+      - torso_lift_joint
+      points:
+      - positions:
+        - 0.25
+        time_from_start:
+          sec: 9
+          nanosec: 0
+    - joint_names:
+      - torso_lift_joint
+      points:
+      - positions:
+        - 0.05
+        time_from_start:
+          sec: 9
+          nanosec: 0
+- name: B12_idle_4
+  duration_seconds: 300
+  description: 'REGIME idle, quarto e ultimo episodio. Riporta testa e torso in posizione
+    neutra e lascia assestare il sistema prima della chiusura.
+
+    '
+  one_shot_publishes:
+  - topic: /head_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    fields:
+      joint_names:
+      - head_1_joint
+      - head_2_joint
+      points:
+      - positions:
+        - 0.0
+        - 0.0
+        time_from_start:
+          sec: 3
+          nanosec: 0
+  - topic: /torso_controller/joint_trajectory
+    message_type: trajectory_msgs.msg.JointTrajectory
+    optional: true
+    fields:
+      joint_names:
+      - torso_lift_joint
+      points:
+      - positions:
+        - 0.15
+        time_from_start:
+          sec: 9
+          nanosec: 0

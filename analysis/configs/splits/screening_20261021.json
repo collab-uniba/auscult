@@ -1,0 +1,81 @@
+{
+ "scritto": "screening split: C1 and C2 from the non-nested division of the core, C3 as the union of C1 and C2",
+ "dataset": {
+  "C1_sim": {
+   "addestramento": [
+    "boot_1790182328",
+    "boot_1790528462",
+    "boot_1790584661",
+    "boot_1790664735",
+    "boot_1790858126",
+    "boot_1790878598",
+    "boot_1790954889"
+   ],
+   "validazione": [
+    "boot_1789769621",
+    "boot_1790612570",
+    "boot_1791190423"
+   ],
+   "test": [
+    "boot_1790245043",
+    "boot_1791219140"
+   ]
+  },
+  "C2_robot": {
+   "addestramento": [
+    "boot_1790176137",
+    "boot_1790587649",
+    "boot_1790597301",
+    "boot_1790663978",
+    "boot_1790676672",
+    "boot_1790925730",
+    "boot_1790933893",
+    "boot_1791189836",
+    "boot_1791468216"
+   ],
+   "validazione": [
+    "boot_1790687248",
+    "boot_1790866526",
+    "boot_1791355091"
+   ],
+   "test": [
+    "boot_1790155317",
+    "boot_1791457458"
+   ]
+  },
+  "C3_sim_robot": {
+   "addestramento": [
+    "boot_1790176137",
+    "boot_1790182328",
+    "boot_1790528462",
+    "boot_1790584661",
+    "boot_1790587649",
+    "boot_1790597301",
+    "boot_1790663978",
+    "boot_1790664735",
+    "boot_1790676672",
+    "boot_1790858126",
+    "boot_1790878598",
+    "boot_1790925730",
+    "boot_1790933893",
+    "boot_1790954889",
+    "boot_1791189836",
+    "boot_1791468216"
+   ],
+   "validazione": [
+    "boot_1789769621",
+    "boot_1790612570",
+    "boot_1790687248",
+    "boot_1790866526",
+    "boot_1791190423",
+    "boot_1791355091"
+   ],
+   "test": [
+    "boot_1790155317",
+    "boot_1790245043",
+    "boot_1791219140",
+    "boot_1791457458"
+   ]
+  }
+ }
+}

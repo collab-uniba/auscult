@@ -1,0 +1,130 @@
+# Varied baseline scenario for TIAGo Pro.
+#
+# Drives the robot through phases that activate and deactivate each
+# lifecycle-dependent subsystem at least twice, so the L1 detector's
+# reference buffer sees both active and inactive states for every
+# series. The target is a ~30 minute total duration, which produces
+# 60 windows at W=30s.
+#
+# Nodes targeted here are those that showed systematic lifecycle
+# divergence between sessions in the analysis:
+# * /joint_state_broadcaster
+# * /gripper_left_controller, /gripper_right_controller
+# * /head_controller
+# * /torso_controller
+# * /head_video_stream (indirect: driven by a client subscription)
+#
+# Edit controller names if your TIAGo configuration uses different
+# labels. The scenario is schematic; it assumes controllers are spawned
+# (spawner) and active at start, and toggles via switch_controller.
+
+name: tiago_pro_varied_baseline
+description: >
+  Varied baseline: cycles controllers and camera stream on and off so
+  the L1 reference buffer captures both states of each lifecycle-driven
+  node.
+loop: false
+
+phases:
+  # ------------------------------------------------------------------
+  # Phase 1: idle with everything active.
+  # Establishes the "nominal" state that most monitoring tools would see.
+  # ------------------------------------------------------------------
+  - name: all_active_idle
+    duration_seconds: 180
+    description: >
+      All controllers active, robot idle. Captures the baseline under
+      which everything is running but not moving.
+    controller_switches:
+      - activate:
+          - joint_state_broadcaster
+          - head_controller
+          - torso_controller
+          - arm_left_controller
+          - arm_right_controller
+          - gripper_left_controller
+          - gripper_right_controller
+        strictness: BEST_EFFORT
+
+  # ------------------------------------------------------------------
+  # Phase 2: gripper_left deactivated.
+  # Captures the "gripper off" state that the first baseline missed.
+  # ------------------------------------------------------------------
+  - name: gripper_left_off
+    duration_seconds: 180
+    description: >
+      Deactivate left gripper controller so its callback metrics show
+      the "zero traffic" state in the baseline.
+    controller_switches:
+      - deactivate: [gripper_left_controller]
+        strictness: BEST_EFFORT
+
+  # ------------------------------------------------------------------
+  # Phase 3: gripper_left active, gripper_right off.
+  # ------------------------------------------------------------------
+  - name: gripper_right_off
+    duration_seconds: 180
+    description: >
+      Mirror the previous phase on the right gripper.
+    controller_switches:
+      - activate: [gripper_left_controller]
+        deactivate: [gripper_right_controller]
+
+  # ------------------------------------------------------------------
+  # Phase 4: joint_state_broadcaster deactivated.
+  # This is one of the most informative toggles: cb_count goes from
+  # ~17000 to 0 in that series.
+  # ------------------------------------------------------------------
+  - name: joint_state_broadcaster_off
+    duration_seconds: 180
+    description: >
+      Stop the joint state broadcaster to create the zero-callback state
+      in its series. Re-activate everything else.
+    controller_switches:
+      - activate: [gripper_right_controller]
+        deactivate: [joint_state_broadcaster]
+
+  # ------------------------------------------------------------------
+  # Phase 5: head controller off.
+  # ------------------------------------------------------------------
+  - name: head_controller_off
+    duration_seconds: 180
+    description: Stop head controller.
+    controller_switches:
+      - activate: [joint_state_broadcaster]
+        deactivate: [head_controller]
+
+  # ------------------------------------------------------------------
+  # Phase 6: everything active and moving.
+  # A moderate activity phase: head does slow scans, torso raises and
+  # lowers slightly. Captures an "active but healthy" state that is
+  # closer to real operation than Phase 1.
+  # ------------------------------------------------------------------
+  - name: all_active_moving
+    duration_seconds: 300
+    description: >
+      Reactivate everything and introduce mild head oscillation so the
+      head_controller callbacks show non-trivial load.
+    controller_switches:
+      - activate: [head_controller]
+    periodic_publishes:
+      - topic: /head_controller/joint_trajectory
+        message_type: trajectory_msgs.msg.JointTrajectory
+        period_seconds: 4.0
+        # Cycle between two head positions: gentle left-right scan.
+        fields:
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [-0.3, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+          - joint_names: [head_1_joint, head_2_joint]
+            points:
+              - positions: [0.3, 0.0]
+                time_from_start: {sec: 2, nanosec: 0}
+
+  # ------------------------------------------------------------------
+  # Phase 7: return to idle with all controllers active.
+  # ------------------------------------------------------------------
+  - name: final_idle
+    duration_seconds: 180
+    description: Return to idle; let the system settle before the end.
