@@ -1,13 +1,30 @@
-"""No private location in the repository: paths of the machines that recorded and computed the data, host names of
+"""No private location in the analysis: paths of the machines that recorded and computed the data, host names of
 the robots and private network addresses. A location the code needs is configured (environment variable or local
-paths file, see configs/paths.example.toml) or written as «campaign:...» or «repo:...» in configs/launch."""
+paths file, see configs/paths.example.toml) or written as «campaign:...» or «repo:...» in configs/launch.
+
+The test does not say what it looks for: it checks generic forms (a home folder of a person, a mounted storage path, a
+folder of documents, a robot host name with a serial number, a private network address) and, when
+AUSCULT_PRIVATE_PATTERNS names a file outside the repository, the exact private names written in it, one regular
+expression per line (tools/check_private_locations.py reads the same file)."""
+import os
 import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-# written in pieces, so that this file does not find itself
-PRIVATE = re.compile("|".join([r"/mnt/" + r"dati\b", r"/home/[a-z][a-z0-9_-]*/", "~/" + "Documents/", "tiago-" + "238c",
-                               "tiago-pro-" + "17c", "sim_" + "DeCarolis", r"\b100\.64\.\d{1,3}\.\d{1,3}\b"]))
+GENERIC = [r"(?<![\w.])/mnt/[A-Za-z]\w*", r"/home/[a-z][a-z0-9_-]*/", "~/" + "Documents/", r"\btiago-(?:pro-)?\d[\w-]*",
+           r"(?<![\d.=])(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))"
+           r"\.\d{1,3}\.\d{1,3}(?![\d.])"]
+
+
+def _private_names() -> list[str]:
+    name = os.environ.get("AUSCULT_PRIVATE_PATTERNS")
+    if not name:
+        return []
+    return [line.strip() for line in Path(name).read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")]
+
+
+PRIVATE = re.compile("|".join(GENERIC + _private_names()))
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules", ".venv"}
 TEXT = {".py", ".md", ".txt", ".toml", ".yaml", ".yml", ".json", ".jsonl", ".tsv", ".csv", ".cfg", ".ini", ".sh",
         ".cff", ".launch", ".xml", ".rst", ""}

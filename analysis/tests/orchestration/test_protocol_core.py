@@ -419,7 +419,7 @@ def test_set_does_not_lie_about_the_harness(inventory):
 def test_the_pro_does_not_enter(inventory):
     """No path containing 'pro' generates a cell.
 
-    The TIAGo Pro is the never-seen machine and it is opened only once. The guard costs three lines and puts a method rule inside the code instead of inside the memory of whoever launches.
+    In the screening the TIAGo Pro is the never-seen machine, kept out of every wave. The guard costs three lines and puts a method rule inside the code instead of inside the memory of whoever launches.
     """
     # Decision 4: no guard on the name. The dataset is classified from the launch registry
     # and from the manifest: a dataset of the TIAGo Pro outside the registry (or that does not exist) stops the plan, it is

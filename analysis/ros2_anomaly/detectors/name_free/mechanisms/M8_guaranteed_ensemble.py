@@ -767,7 +767,7 @@ def main(argv: list[str] | None = None) -> int:
                         format="%(levelname)s %(name)s: %(message)s")
 
     ds = a.dataset
-    targets = targets(ds)
+    target_of = targets(ds)  # the local name must differ from the function, or the call raises UnboundLocalError
     all_runs = sorted(d.name for d in (ds / a.protocol).iterdir()
                       if (d / "meta.json").is_file())
     run_ids = [a.run] if a.run else all_runs
@@ -778,7 +778,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"# sealed excluded: {before - len(run_ids)} runs "
               f"({sealed_ds}); {len(run_ids)} remain")
     if a.only_target:
-        run_ids = [r for r in run_ids if targets.get(r) == a.only_target]
+        run_ids = [r for r in run_ids if target_of.get(r) == a.only_target]
         print(f"# target {a.only_target}: {len(run_ids)} runs")
     print(f"# declared embargo: {EMBARGO} windows per side at fold boundaries")
     print(f"# no pooled_pot, no PA-F1; alpha={a.alpha} declared a priori")
@@ -789,7 +789,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if a.rename_check:
         for r in run_ids:
-            res = rename_check(ds, a.protocol, r, target_name=targets.get(r), **kw)
+            res = rename_check(ds, a.protocol, r, target_name=target_of.get(r), **kw)
             print(f"C4 {r}: {'PASSES' if res['C4'] else 'FAILED'}  "
                   f"renamed nodes {res['n_renamed_nodes']}  "
                   f"identical set {res['identical_set']}  "
@@ -800,7 +800,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if a.determinism_check:
         for r in run_ids:
-            res = determinism_check(ds, a.protocol, r, target_name=targets.get(r), **kw)
+            res = determinism_check(ds, a.protocol, r, target_name=target_of.get(r), **kw)
             print(f"seeds {r}: {'DETERMINISTIC' if res['deterministic'] else 'NOT deterministic'}"
                   + (f"  differences {res['differences']}" if res["differences"] else ""))
         return 0
@@ -808,7 +808,7 @@ def main(argv: list[str] | None = None) -> int:
     rows = []
     for r in run_ids:
         try:
-            rows.append(evaluate_run(ds, a.protocol, r, target_name=targets.get(r), **kw))
+            rows.append(evaluate_run(ds, a.protocol, r, target_name=target_of.get(r), **kw))
         except Exception as exc:  # noqa: BLE001 - the grid survives one cell
             log.warning("run %s: %s", r, exc)
             rows.append({"run_id": r, "outcome": f"ERROR: {exc}"})

@@ -1,0 +1,12 @@
+# The Python packages that the robot side needs from the python3 of the robot (Ubuntu 22.04 with ROS 2 Humble, Python
+# 3.10), besides rclpy and the message packages of the ROS 2 installation. The robot scripts put analysis/ and
+# collector/src on PYTHONPATH themselves, so neither component is installed with pip on the robot. On Ubuntu 22.04
+# the same packages come from apt: python3-yaml python3-psutil python3-numpy python3-pandas python3-setproctitle
+# python3-tomli (and python3-opencv for the HRI inference node). The recordings used the versions of Ubuntu 22.04;
+# this file names the packages, not their versions. scripts/check_robot_python.py checks the robot side on Python 3.10.
+PyYAML
+psutil
+numpy
+pandas
+setproctitle
+tomli; python_version < "3.11"

@@ -1,4 +1,4 @@
-# The alarm methods of the Slow Drift and how they are judged, as fixed before the sealed boots were judged.
+# The alarm methods of the Slow Drift and how they are judged, as frozen before the held-out judgement that the paper reports.
 # ros2_anomaly/alarms/betting.py carries the same values as constants; tests/alarms/drift checks that they agree.
 betting:                     # alarms/betting.py
   kappas: [0.15, 0.25, 0.40, 0.50, 0.70, 0.80]

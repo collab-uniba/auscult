@@ -1710,7 +1710,7 @@ def cmd_run(a: argparse.Namespace) -> int:
         where = names_the_pro(c)
         if where:
             return bail(f"a cell names the TIAGo Pro ({where}). It is the never-seen "
-                        f"machine and it is opened only once: refusing the wave.")
+                        f"machine of the screening, kept out of every wave: refusing the wave.")
 
     # THE TEST SEAL. A test cell is recognised by the 'fold' field, not only by set=='test'.
     #

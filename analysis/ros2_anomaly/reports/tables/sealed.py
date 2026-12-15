@@ -128,7 +128,7 @@ def read_inputs(stage_outputs: Path) -> dict:
 
 
 class _Judgements:
-    """The judgements of the closed boots, read once, with the recomputations that check them."""
+    """The judgements of the closed boots, with the recomputations that check them."""
 
     def __init__(self, root: Path, development: Path) -> None:
         self.index = read_inputs(root)

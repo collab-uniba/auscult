@@ -1,7 +1,9 @@
 # One configuration for the repository: `pre-commit install` once, from the root.
-# analysis/frozen/ is published as it ran, and collector/tools/rclpy_tracing/rclpy_tracing.py is checked by md5 on
-# the robots: no hook rewrites them.
-exclude: ^(analysis/frozen/|collector/tools/rclpy_tracing/rclpy_tracing\.py$)
+# No hook rewrites the files that are checked by their bytes: analysis/frozen/, published as it ran;
+# collector/tools/rclpy_tracing/rclpy_tracing.py, checked by md5 on the robots; and the two modules of the analysis
+# whose md5 other modules check before they run (evaluation/event_metrics.py, by the meter of the launch, and
+# data/build_dataset.py, by build_launch_dataset.py).
+exclude: ^(analysis/frozen/|collector/tools/rclpy_tracing/rclpy_tracing\.py$|analysis/ros2_anomaly/evaluation/event_metrics\.py$|analysis/ros2_anomaly/data/build_dataset\.py$)
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
@@ -15,13 +17,11 @@ repos:
       - id: trailing-whitespace
         files: ^analysis/
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.8.4
+    rev: v0.17.7
     hooks:
-      # the analysis: lint with fixes and format, with the rules of analysis/pyproject.toml
+      # the analysis: lint only, with the enforced rules of analysis/pyproject.toml; the code keeps the layout it ran
+      # with, so no formatter rewrites it
       - id: ruff
-        args: ["--fix"]
-        files: ^analysis/
-      - id: ruff-format
         files: ^analysis/
       # the collector: lint only, never a rewrite, with the rules of collector/pyproject.toml
       - id: ruff

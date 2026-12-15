@@ -53,7 +53,10 @@ same block number under another name, it is an error.
      Without blocks out of development the pool is identical byte for byte.
 
 The role, stratum and boot of every block come from blocks.tsv of the deposit (or from the table given with
---blocks-table, in the same format). Nothing else changes: cleaning, sessions, legs P0-P4, folds and manifest are those
+--blocks-table, in the same format). Before the build the wrapper refuses a deposit folder that holds blocks whose role
+is not development (the held-out sessions, the division test, the randomly drawn targets) or that the table does not
+list: the builder would put them into the folds of the development sessions without a word. The launch datasets are
+built from the development blocks alone, unpacked as REPRODUCE.md says (What you need). Nothing else changes: cleaning, sessions, legs P0-P4, folds and manifest are those
 of build_dataset.py. In addition the wrapper refuses an output folder that already exists (the builder writes with
 exist_ok and would overwrite) and, once the build is finished, adds to the manifest the key "launch" with the md5 of the
 builder and of the wrapper, the command line, the added catalogue and the exclusion list.
@@ -202,6 +205,22 @@ def p1_forbidden(man: dict, table: list[dict]) -> list:
         bad = [x for x in roles if x != DEVELOPMENT]
         if bad:
             out.append({"run": run, "p1_reference": ref, "machine": m_ref})
+    return out
+
+
+def blocks_outside_development(data_root: Path, machines_text: str, table: list[dict]) -> list[str]:
+    """The block folders that the build would read (the machine folders of --machines, as build_dataset.py resolves
+    them) whose role in the blocks table is not development, as `<machine>/<folder> (<role>)`."""
+    out = []
+    for m in bd.parse_machines(machines_text):
+        folder = Path(data_root) / m["name"] / m["blocks_folder"]
+        if not folder.is_dir():
+            continue
+        for b in deposit.blocks(folder):
+            n = names.block_number(b.name)
+            if role(m["name"], n, table) != DEVELOPMENT:
+                listed = sorted({r["role"] for r in table if r["machine"] == m["name"] and int(r["block"]) == n})
+                out.append(f"{m['name']}/{b.name} ({', '.join(listed) or 'not in the blocks table'})")
     return out
 
 
@@ -609,7 +628,16 @@ def main(argv: list[str]) -> int:
             raise SystemExit("--data is required")
         table_path = str(Path(data) / "blocks.tsv")
     BLOCKS_TABLE[:] = [Path(table_path)]
-    blocks_table()
+    table = blocks_table()
+    if data is not None:
+        machines_text, _ = _take_option(list(argv_bd), "--machines")
+        outside = blocks_outside_development(Path(data), machines_text or bd.DEFAULT_MACHINES, table)
+        if outside:
+            raise SystemExit(
+                f"{data} holds {len(outside)} blocks outside the development sessions, which the build would put into "
+                f"the folds of the development sessions: {', '.join(outside[:8])}{' ...' if len(outside) > 8 else ''}. "
+                "The launch datasets are built from the development blocks alone: unpack only those, as REPRODUCE.md "
+                "says (What you need), and build from that folder. Nothing was written.")
     bd.SIM_EVALUATION_CATALOG = bd.SIM_EVALUATION_CATALOG | ADDED_TO_CATALOG
     bd.anomaly_range_seconds = anomaly_range_seconds
     bd.write_session = write_session

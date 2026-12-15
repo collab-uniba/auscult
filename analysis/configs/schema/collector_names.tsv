@@ -1,0 +1,14 @@
+# The names that the collector writes (output schema 2, collector/) where they differ from the public names of the
+# data, and their public names. The collector and its documentation are public (docs/collector/DOCUMENTATION.md,
+# section 11), and so is this table: with it ros2_anomaly.data.deposit.read_aggregate reads the aggregate of a session
+# recorded by the collector without the private table of AUSCULT_LEGACY_NAMES. Every other name the collector writes
+# in an aggregate is already public and is read as it is.
+kind	collector_name	public_name	note
+column	majflt_al_s	majflt_per_s	major page faults per second of the process
+column	minflt_al_s	minflt_per_s	minor page faults per second of the process
+attribution_token	assente	absent	cb= or sys=: nothing observed
+attribution_token	psutil_diretto	psutil_exclusive	sys=: the row on which the process was sampled
+attribution_token	psutil_condiviso	psutil_shared	sys=: a copy of the process sample on another name of the process
+attribution_token	_sottostringa	_substring	suffix of sys=: the name was bound to the process by a substring of its command line
+attribution_token	_ponte	_creation_session	suffix of sys=: the binding came from the creation session
+attribution_token	_tracciato	_traced	suffix of sys=: the process was found through the tracer or the cgroup of the stack, not through a node name (an unknown_<pid> row)

@@ -56,3 +56,36 @@ def test_a_rebuilt_dataset_is_admitted_by_its_fingerprint(tmp_path, monkeypatch)
 def test_the_published_fingerprints_name_the_three_datasets(name):
     entry = P.read_deposit_datasets()["datasets"][name]
     assert len(entry["fingerprint"]) == 64 and entry["files"] > 200 and f"--machines {name}" in entry["command"]
+
+
+def _outside_pair(machine="simulation"):
+    """A block of the perimeter whose role is not development (configs/launch/boot_perimeter.json)."""
+    return next(b for (m, b), r in sorted(P.table().items(), key=lambda x: (str(x[0][0]), x[0][1]))
+                if m == machine and r != "development")
+
+
+def test_a_rebuilt_dataset_with_sessions_outside_development_is_refused_with_the_blocks(tmp_path, monkeypatch):
+    """The deposit unpacked whole instead of its development blocks: the dataset is refused, and the reason names the
+    blocks outside development instead of ending in a traceback (version 1.1.0 read the campaign datasets C1-C3)."""
+    monkeypatch.setattr(P, "removed_runs", lambda doc=None: {})
+    monkeypatch.setattr(P, "HISTORICAL_DATASETS", {"C1_sim": tmp_path / "missing"})
+    P._HISTORICAL.clear()
+    block = _outside_pair()
+    folder = dataset(tmp_path / "whole" / "simulation")
+    man = json.loads((folder / "manifest.json").read_text())
+    man["runs"] = {f"2026-01-01_block{block}__01_cpu_creep": {"machine": "simulation"}}
+    (folder / "manifest.json").write_text(json.dumps(man))
+    kind, reason = P._classify(folder)
+    assert kind == "refused"
+    assert "not a launch dataset" in reason and "outside the development sessions" in reason
+    assert f"simulation block {block} ({P.role('simulation', block)})" in reason
+    assert P.main(["dataset", str(folder)]) == 1
+
+
+def test_a_dataset_outside_the_registry_without_the_campaign_datasets_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "removed_runs", lambda doc=None: {})
+    monkeypatch.setattr(P, "HISTORICAL_DATASETS", {"C1_sim": tmp_path / "missing"})
+    P._HISTORICAL.clear()
+    folder = dataset(tmp_path / "other" / "my_dataset")
+    kind, reason = P._classify(folder)
+    assert kind == "refused" and "campaign datasets" in reason

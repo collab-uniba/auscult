@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ros2-runtime-collector"
-version = "2.1.2"
+version = "2.2.0"
 description = "Per-node runtime telemetry of a running ROS 2 stack, from its LTTng tracepoints and the counters of the operating system"
 readme = "README.md"
 license = {text = "MIT"}
@@ -40,7 +40,7 @@ ros2-collector = "ros2_collector.cli:main"
 
 [project.urls]
 Repository = "https://github.com/collab-uniba/auscult"
-Documentation = "https://github.com/collab-uniba/auscult/blob/v1.0.0/docs/collector/DOCUMENTATION.md"
+Documentation = "https://github.com/collab-uniba/auscult/blob/v1.0.1/docs/collector/DOCUMENTATION.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

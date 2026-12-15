@@ -16,7 +16,7 @@ The tables of the supplement come from three sources, the same as the numbers of
 
 The files of macros that go with them (`numbers_development.tex`, `numbers_common.tex`, the macros of `which_node`, of the comparison rows and of the paired intervals) are written by the commands of [the families of macros](../REPRODUCE.md#families-of-macros).
 
-**Written by the port of the held-out side, from the outputs of the original code.** The tables of the held-out sessions in the supplement were written once by the original code. This repository holds their port, checked on development folds standing in for the held-out sessions, never on the held-out sessions themselves:
+**Written by the port of the held-out side, from the outputs of the original code.** The tables of the held-out sessions in the supplement were written by the original code. This repository holds their port, checked on development folds standing in for the held-out sessions, never on the held-out sessions themselves:
 
 | table of the supplement | port |
 |---|---|

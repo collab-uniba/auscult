@@ -2,7 +2,7 @@
 
 The pilot is seven boots of the TIAGo recorded with targets drawn at random before the recording (three Step boots, a
 freeze, a pulse and a step of CPU starvation and a sham each; four Broken Correlation boots, a message delay each), read
-once with the frozen models and thresholds of the shortlists, like the held-out sessions. Its judgement is a per-run
+with the frozen models and thresholds of the shortlists, like the held-out sessions. Its judgement is a per-run
 table: one row per entry, procedure, operating point and run, with the catch, the rank of the culprit process at the row
 of the alarm, the rank of the injected node there, the rank of the culprit process on the clean stretch before the
 fault, the rise and the success, and the live nodes and culprits behind the chance values (columns PER_RUN_COLUMNS).

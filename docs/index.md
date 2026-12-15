@@ -16,13 +16,14 @@ The documentation uses the words of the paper. Where the code and the files of t
 | session, from the startup of the operating system to its shutdown | `boot` |
 | planted node, the C++ node of ours added to the application | `dummy node`, `degrading_node` |
 | fault-free run, timed like a fault run with nothing injected | `sham`, `finta` |
-| held-out sessions, kept out of every choice and judged once | `test_boots`, sealed sessions and division test, `held_out` |
+| held-out sessions, kept out of every fit and calibration | `test_boots`, sealed sessions and division test, `held_out` |
 | randomly drawn targets, seven sessions of the TIAGo with targets drawn at random | `pilot` |
 | startup trace, recorded while the ROS 2 stack restarts | creation session, `ponte` |
 | calibrated thresholds | fixed thresholds, `fixed_thresholds` |
 | gated thresholds | gate and scale, `gate_and_scale` |
 | fixed reference window | first reference protocol, `P0` |
 | sliding reference window | moving reference, `moving24` |
+| the three classes: step, broken correlation, slow drift | `L1`, `L2`, `L3` in older modules, pages and command names (the Step detector was L1, the Broken Correlation detector L2, the Slow Drift evidence L3) |
 
 The Italian identifiers that the code keeps from the recordings, such as the keys of the fault catalogues and the names of the output schema of the collector, are listed with their meaning in [Identifiers kept from the recordings](identifiers.md).
 
@@ -35,4 +36,4 @@ analysis/.venv/bin/pip install --no-deps -r analysis/requirements-docs.txt
 analysis/.venv/bin/python -m mkdocs build --strict
 ```
 
-`mkdocs serve` serves the site locally instead of building it. Pages link to files outside this folder through the repository on GitHub, at the tag `v1.0.0`.
+`mkdocs serve` serves the site locally instead of building it. Pages link to files outside this folder through the repository on GitHub, at the tag `v1.0.1`.

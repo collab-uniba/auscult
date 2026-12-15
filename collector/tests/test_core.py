@@ -63,9 +63,26 @@ class TestConfig:
         assert len(RAW_COLUMNS) == 8
 
     def test_load_config_defaults(self):
+        """The packaged defaults are the configuration of the recorded data (since 2.2.0)."""
         config = load_config(None, {})
-        assert config["window_seconds"] == 5
-        assert config["save_mode"] == "both"
+        assert config["window_seconds"] == 10
+        assert config["save_mode"] == "aggregated"
+        assert config["capture_mode"] == "disk"
+        assert config["rolling_minutes"] == 0
+        assert config["onesta"]["enabled"] is True
+        assert len(config["tracepoints"]) == 12 and "ros2:rmw_take" in config["tracepoints"]
+
+    def test_defaults_match_the_shipped_config(self):
+        """Without config.yaml the collector records as with it: every value the shipped file sets is the default."""
+        shipped = Path(__file__).resolve().parents[1] / "config.yaml"
+        with_file = load_config(str(shipped), {})
+        without = load_config(None, {})
+        for key in ("session_name", "save_mode", "capture_mode", "trace_backend", "output_dir", "window_seconds",
+                    "grace_period_seconds", "stream_stall_seconds", "drain_timeout_seconds", "rolling_minutes",
+                    "node_filter", "trace", "tracepoints", "system_metrics", "lttng"):
+            assert without[key] == with_file[key], key
+        for key in ("enabled", "graph_snapshot", "graph_wait_seconds", "generation_gap_seconds"):
+            assert without["onesta"][key] == with_file["onesta"][key], key
 
     def test_load_config_cli_override(self):
         config = load_config(None, {"window_seconds": 10})
@@ -156,7 +173,8 @@ class TestModels:
 
 class TestState:
     def setup_method(self):
-        self.state = SharedState(DEFAULT_CONFIG)
+        # 5 s windows, the arithmetic of the tests below (the default is 10 s)
+        self.state = SharedState({**DEFAULT_CONFIG, "window_seconds": 5})
 
     def test_window_id_at_start(self):
         """Timestamp at T0 → window 0."""

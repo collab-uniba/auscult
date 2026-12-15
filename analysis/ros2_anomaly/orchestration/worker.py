@@ -1017,7 +1017,7 @@ def run_gate(ch: dict, cell: dict, emit):
 
     It is a cell of its own because it is deterministic and depends only on dataset and protocol: measured at 59.0 s on C2/P0 (engine design, section 2.3). Redoing it for every model cell would waste 27.5 minutes per configuration.
 
-    TRAINING AND VALIDATION ONLY. leak_gate reads every run in the folder, sealed and test included (train_all.py:191); rule 5 of the downstream check forbids that to the cross-cutting cells. With split_file in the call the gate runs on _admitted_view, and the verdict certifies the training and validation runs, that is those the screening uses. WITHOUT IT, IT DOES NOT START: the gate without the view reads the test and the sealed boots, and the downstream check would reject it only AFTER the reading. Measured in a trial: the cell without split_file reads 14 test and sealed runs out of 48 of C1 P0 before being rejected. The final launch, which opens the test once, has a call of its own.
+    TRAINING AND VALIDATION ONLY. leak_gate reads every run in the folder, sealed and test included (train_all.py:191); rule 5 of the downstream check forbids that to the cross-cutting cells. With split_file in the call the gate runs on _admitted_view, and the verdict certifies the training and validation runs, that is those the screening uses. WITHOUT IT, IT DOES NOT START: the gate without the view reads the test and the sealed boots, and the downstream check would reject it only AFTER the reading. Measured in a trial: the cell without split_file reads 14 test and sealed runs out of 48 of C1 P0 before being rejected. The final launch, which opens the test, has a call of its own.
     """
     stage("import train_all")
     from ros2_anomaly.pipeline import train_all as train_all

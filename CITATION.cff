@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the paper and the data deposit, and this repository at the tag of the version you used."
 type: software
 title: "Auscult: runtime monitoring of gray failures in ROS 2-based robotic systems"
-abstract: "The collector of Auscult, which records one row per node of a running ROS 2 system every ten seconds from the LTTng tracepoints of ROS 2 and the counters of the operating system, and the detectors, alarm methods and evaluation that compute every number of the paper from the published data."
+abstract: "The collector of Auscult, which records one row per node of a running ROS 2 system every ten seconds from the LTTng tracepoints of ROS 2 and the counters of the operating system, and the detectors, alarm methods and evaluation that compute the numbers of the paper on its development sessions from the published data, with the original code that judged its held-out sessions, archived to be read."
 authors:
   - family-names: "De Carolis"
     given-names: "Michele"
@@ -10,8 +10,8 @@ authors:
   - family-names: "Lanubile"
     given-names: "Filippo"
     affiliation: "University of Bari Aldo Moro"
-version: "1.0.0"
-date-released: "2026-12-14"
+version: "1.0.1"
+date-released: "2026-12-15"
 license: MIT
 repository-code: "https://github.com/collab-uniba/auscult"
 keywords:
@@ -30,9 +30,9 @@ preferred-citation:
       given-names: "Michele"
     - family-names: "Lanubile"
       given-names: "Filippo"
-  journal: "VENUE_PLACEHOLDER"
   status: submitted
   year: 2026
+  notes: "Submitted for publication; the venue will be added when the paper is accepted."
 references:
   - type: data
     title: "Auscult: per-node runtime telemetry of ROS 2 service robots with injected software faults"

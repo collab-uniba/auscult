@@ -751,7 +751,7 @@ def frozen_shortlist(L: pd.DataFrame, U: pd.DataFrame, data_folder: Path) -> dic
     return dict(nominal_rates=[1 / 6, 1 / 3, 1.0, 6.0], entries=entries)
 
 
-SHORTLIST_HEADER = """# The shortlist of the Step, as fixed before the sealed boots were judged: five detectors that read node names and
+SHORTLIST_HEADER = """# The shortlist of the Step, as frozen before the held-out judgement that the paper reports: five detectors that read node names and
 # the best one that does not, each with its persistence rule and its procedure (the alarm method of the Step where it
 # misses no fault caught by the fixed thresholds, the fixed thresholds otherwise), the areas on the development boots,
 # and what the two procedures learn on all the development boots: the thresholds per machine at the four nominal rates

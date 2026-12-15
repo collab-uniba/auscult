@@ -878,11 +878,24 @@ def _classify(path) -> tuple:
     pairs = manifest_pairs(_manifest(p))
     rebuilt = deposit_dataset(p)
     hint = f"; {rebuilt[1]}" if rebuilt else ""
+    if rebuilt is not None and rebuilt[0] is False:
+        # Named like a launch dataset rebuilt from the deposit, with another content: say whether sessions outside
+        # development entered it (a build from the whole deposit instead of the development blocks), and stop here.
+        outside = sorted(f"{m} block {b} ({r})" for m, b in pairs if (r := role(m, b)) != "development")
+        return "refused", (f"{p}: not a launch dataset{hint}"
+                           + (f"; it holds {len(outside)} blocks outside the development sessions, which must never "
+                              f"enter its folds: {', '.join(outside[:6])}{' ...' if len(outside) > 6 else ''}"
+                              if outside else ""))
     if any(m == PRO for m, _ in pairs):
         return "refused", f"{p}: contains the machine {PRO} and is not in the launch registry{hint}"
     # Outside the registry ONLY the pairs of the campaign datasets (C1-C3) are allowed: a new block,
     # even one not yet in the perimeter (for example a pilot recognised only by its seed), is refused
-    new_pairs = sorted(pairs - historical_pairs(), key=lambda x: (str(x[0]), x[1]))
+    try:
+        historical = historical_pairs()
+    except OSError as exc:
+        return "refused", (f"{p}: not a launch dataset, and the campaign datasets that admit other datasets (C1-C3, "
+                           f"campaign_datasets of the paths file) cannot be read: {exc}{hint}")
+    new_pairs = sorted(pairs - historical, key=lambda x: (str(x[0]), x[1]))
     if new_pairs:
         return "refused", (f"{p}: contains blocks outside the campaign datasets {new_pairs[:6]} and is not in "
                              f"the launch registry{hint}")

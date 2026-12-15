@@ -46,10 +46,9 @@ import psutil
 
 from .models import NodeWindowData, GlobalMetricsSample
 
-# Every timestamp written in the JSON sidecars (graph.json, node_pid_map.json, tombstones.json, osservatore.jsonl) declares its own clock source, because the clock of a robot and that of the analysis machine can differ by hours. The value is a sentence written as is into those files (key `clock_sorgente`), part of schema 2, and stays unchanged.
-CLOCK_SOURCE = ("orologio locale della macchina che esegue il collector; "
-                "sul robot e' l'orologio del robot, due ore indietro "
-                "rispetto al server")
+# Every timestamp written in the JSON sidecars (graph.json, node_pid_map.json, tombstones.json, osservatore.jsonl) declares its own clock source, because the clock of a robot and that of the analysis machine can differ by hours. The key `clock_sorgente` is part of schema 2 and stays; its value is a sentence that no reader parses. Up to version 2.1.2 the collector wrote an Italian sentence about the robots of the study (their clock two hours behind the analysis server), which the recorded sessions keep; from 2.2.0 it writes the generic statement below.
+CLOCK_SOURCE = ("CLOCK_REALTIME of the machine that runs the collector; "
+                "it can differ from the clock of other machines")
 
 # Placeholder name of a process whose PID is known but whose node name is not: "unknown_<pid>". There is ONE only, defined here, for two uses that must match to the letter: the fallback of resolve_node (a trace event from a PID without a name) and the registration of the traced processes without a name done by the discovery (discovery.discover_traced_processes: without it, nodes hosted by a process whose name is not a node name have a trace and no system metrics). With the same name the psutil columns and the trace columns of the same process end up in the SAME row of the CSV.
 PLACEHOLDER_PREFIX = "unknown_"

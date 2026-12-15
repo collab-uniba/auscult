@@ -1,6 +1,6 @@
 """The frozen choices applied to the sealed boots and to the division test: the test road.
 
-The test road is a set of recordings that no choice has seen: the runs of the sealed boots and of the division test
+The test road is a set of recordings on which no model was fitted and no threshold calibrated: the runs of the sealed boots and of the division test
 (group S and D), or, to try the code, one fold of the development boots (group S). Every fault class that has frozen
 choices enters with a judge registered here (register): the Step (below), the Slow Drift, the Broken Correlation and
 the shortlist of the launch add theirs. Nothing here decides which runs are on the road: the caller passes them, already

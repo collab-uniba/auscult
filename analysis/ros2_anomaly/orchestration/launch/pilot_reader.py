@@ -1,6 +1,6 @@
 """The reading of the pilot with a drawn target (its pre-registration, sections 5-7, 12 and 13).
 
-Once only, with the final launch closed and the models frozen. The model judged is the specialist of the
+With the final launch closed and the models frozen. The model judged is the specialist of the
 class; the other candidates stand alongside and do not decide. The measure is that of the attribution rule
 (evaluation.attribution, imported and not touched here): success of a run = catch attributed at K=5 per
 process AND rise, that is the culprit process NOT among the first 5 in the median of the clean part of the

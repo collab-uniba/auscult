@@ -17,6 +17,7 @@ nav:
       - Simulation and robot: collector/SIM_VS_REAL.md
   - Analysis:
       - Overview: analysis/index.md
+      - Using Auscult on your own system: analysis/own_system.md
       - Data:
           - Reading the deposit: analysis/deposit.md
           - The columns: analysis/columns.md

@@ -53,7 +53,7 @@ CODE_TREES = ("ros2_anomaly/evaluation", "ros2_anomaly/pipeline", "ros2_anomaly/
               "ros2_anomaly/detectors/step", "ros2_anomaly/detectors/broken_correlation",
               "ros2_anomaly/detectors/slow_drift")
 
-# The TIAGo Pro is the never-seen machine and is opened only once. The guard costs three lines and puts a method rule inside the code instead of inside the memory of whoever launches.
+# In the screening the TIAGo Pro is the never-seen machine, kept out of every wave. The guard costs three lines and puts a method rule inside the code instead of inside the memory of whoever launches.
 # Decisions 3 and 4: no guard on the name. The dataset is classified by the perimeter (perimeter.classify_dataset): «historical» is planned by the stages of this file; «launch» (launch registry) does not go through them; everything else is refused.
 
 
@@ -822,7 +822,7 @@ def _reserved_cells(*, inventory, common_base, split, protocols,
 
     THE OPERATING POINT IS CALIBRATED ON THE CLEAN DATA AT REST, never on clean reserved: calibrating it on clean reserved would use the data the test must judge. The split guarantees it by construction, because its validation boots are at rest.
 
-    AND THE FOLD ENDS IN '/test' ON PURPOSE. Reserved is one of the only two out-of-domain conditions the project has, and it is opened ONCE ONLY: the scheduler rejects it as 'seal_refused' until --open-test, a SEAL.json naming the frozen analysis and the line in TEST_OPENINGS.txt arrive together. Spending the test by mistake is how it is lost, and it cannot be recovered.
+    AND THE FOLD ENDS IN '/test' ON PURPOSE. Reserved is one of the only two out-of-domain conditions the project has, and it is opened only on purpose: the scheduler rejects it as 'seal_refused' until --open-test, a SEAL.json naming the frozen analysis and the line in TEST_OPENINGS.txt arrive together. Spending the test by mistake is how it is lost, and it cannot be recovered.
     """
     # THE ANTI-LEAK GATE HOLDS HERE TOO, and its verdict must be in the row. The reserved arm runs on the same protocols of the same dataset, so it depends on the same gates: without the dependency the scheduler does not copy `leak_of_protocol` into the row, and a P1 number read without that flag next to it is a number somebody will cite.
     gate_signatures = dict(gate_signatures or {})

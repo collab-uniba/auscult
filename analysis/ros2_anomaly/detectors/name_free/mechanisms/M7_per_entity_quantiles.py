@@ -22,7 +22,7 @@ USAGE
     python -m ros2_anomaly.detectors.name_free.mechanisms.M7_per_entity_quantiles \
         invariance --dataset $AUSCULT_CAMPAIGN_DATASETS/C2_robot --protocol P0 --how-many 3
 
-The six sealed boots (blocks 128 and 129 in simulation, 149, 150, 163 and 166 on the robot) are excluded by default in every mode. With --with-sealed they are included, and that is only for the final confirmation, once.
+The six sealed boots (blocks 128 and 129 in simulation, 149, 150, 163 and 166 on the robot) are excluded by default in every mode. With --with-sealed they are included, and that is only for the final confirmation.
 """
 
 from __future__ import annotations

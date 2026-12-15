@@ -1,0 +1,10 @@
+# Line ends: LF in the repository and in every checkout, Windows included, so that the files checked by hash read the
+# same bytes everywhere (frozen/SHA256SUMS, the md5 guards of the analysis, the md5 of rclpy_tracing on the robots).
+* text=auto eol=lf
+# Files checked by their bytes: never converted.
+analysis/frozen/** -text
+analysis/ros2_anomaly/evaluation/event_metrics.py -text
+analysis/ros2_anomaly/data/build_dataset.py -text
+collector/tools/rclpy_tracing/rclpy_tracing.py -text
+# A test fixture recorded with CRLF line ends, compared as it is.
+analysis/tests/evaluation/data/launch_per_run.csv -text

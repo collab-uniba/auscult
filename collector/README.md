@@ -4,7 +4,7 @@ The observer of Auscult. It records what every node of a running ROS 2 stack doe
 
 Two sources are fused into each row: the LTTng tracepoints of ROS 2, which say what the executor ran and what crossed the middleware, and `/proc`, which says what the operating system charged to the process.
 
-The data recorded with this collector for the paper "Runtime Monitoring of Gray Failures in ROS 2-Based Robotic Systems" are deposited on Zenodo, version 2.0.0 at [10.5281/zenodo.25203650](https://doi.org/10.5281/zenodo.25203650), under CC BY 4.0. The analysis code is in [`../analysis/`](../analysis/README.md) of this repository, which also holds the robot scripts that run this collector (`analysis/robot/`). The documentation of the collector is in [`../docs/collector/`](../docs/collector/DOCUMENTATION.md), part of the documentation site of the repository. Version 2.1.0 of the collector is the code that decoded the deposit, translated into English ("Which code recorded the data", below); version 2.1.1 corrects one of its rules, which on the TIAGo left two nodes with the process columns of another process ("Known issues"); this version, 2.1.2, is the code of 2.1.1 with its documentation moved into the site of the repository.
+The data recorded with this collector for the paper "Runtime Monitoring of Gray Failures in ROS 2-Based Robotic Systems" are deposited on Zenodo, version 2.0.0 at [10.5281/zenodo.25203650](https://doi.org/10.5281/zenodo.25203650), under CC BY 4.0. The files of the deposit are restricted until the paper is accepted, while the record and its metadata are public: reviewers obtain access through the access link provided with the submission, or on request to the corresponding author. The analysis code is in [`../analysis/`](../analysis/README.md) of this repository, which also holds the robot scripts that run this collector (`analysis/robot/`). The documentation of the collector is in [`../docs/collector/`](../docs/collector/DOCUMENTATION.md), part of the documentation site of the repository. Version 2.1.0 of the collector is the code that decoded the deposit, translated into English ("Which code recorded the data", below); version 2.1.1 corrects one of its rules, which on the TIAGo left two nodes with the process columns of another process ("Known issues"); 2.1.2 is the code of 2.1.1 with its documentation moved into the site of the repository; this version, 2.2.0, makes the packaged defaults the configuration of the recorded sessions and writes a generic, English statement of the clock into the JSON files of new sessions. Neither change touches how a recorded session is read or decoded.
 
 ## What a row holds
 
@@ -33,11 +33,21 @@ The data recorded with this collector for the paper "Runtime Monitoring of Gray 
 Ubuntu 22.04 with ROS 2 Humble, `tracetools` built with tracing enabled (on PAL robots it is not: see [`docs/collector/TRACING_SETUP_TIAGO.md`](../docs/collector/TRACING_SETUP_TIAGO.md)), LTTng and babeltrace2:
 
     sudo apt install lttng-tools liblttng-ust-dev babeltrace2 python3-bt2
-    cd collector
-    python3 -m venv --system-site-packages .venv
-    .venv/bin/pip install -e .
 
-`psutil` and `pyyaml` come with the package. The `bt2` bindings come from the system package and are not on PyPI, so the interpreter that decodes a trace must see the system `python3` packages (a virtual environment needs `--system-site-packages`). Optional: `pip install -e ".[gpu]"` for the GPU columns, `".[native]"` for the experimental C++ aggregator.
+Check that `tracetools` emits events: with ROS 2 sourced, `ros2 run tracetools status` must print `Tracing enabled`, and, while a ROS 2 application runs and `lttng-sessiond` is up, `python3 -m ros2_collector --list-tracepoints` (from `src/`, or from the environment below) lists the `ros2:*` tracepoints. `ros2 run tracetools status` looks at the library only: a session daemon that cannot register the applications still gives `Tracing enabled` and then records no event ([`TRACING_SETUP_TIAGO.md`](../docs/collector/TRACING_SETUP_TIAGO.md) shows the symptom), which is why the second check is needed too.
+
+### Install: two ways, and which one fits where
+
+- **On a machine of yours, as a tool.** A virtual environment that sees the system packages, because the `bt2` bindings come from `python3-bt2` and are not on PyPI:
+
+      cd collector
+      python3 -m venv --system-site-packages .venv
+      .venv/bin/pip install -e .
+
+  `psutil` and `pyyaml` come with the package. Optional: `.venv/bin/pip install -e ".[gpu]"` for the GPU columns, `".[native]"` for the experimental C++ aggregator. If `pip` stops while building the package on a conflict over `typing-extensions` with the system packages (it happened in the robot image of the study), skip the install and run the collector from the source folder: `PYTHONPATH=src python3 -m ros2_collector ...`.
+- **On a robot, with the scripts of the study** (`analysis/robot/`). Nothing is installed: the scripts put `collector/src` on `PYTHONPATH` themselves, and run `python3 -m ros2_collector` with the system interpreter ([the robot procedure](../docs/analysis/robot_procedure.md)).
+
+The commands below use `.venv/bin/python`, the first way; with the second, write `PYTHONPATH=src python3` instead.
 
 `lttng-sessiond` must run as the user of the nodes, with a high file-descriptor limit (`ulimit -n 65536`): with the default limit, beyond about a hundred processes the applications stop registering and nothing says so.
 
@@ -51,22 +61,22 @@ python3 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-The 190 tests pass in under a second, on Python 3.10 and 3.12. `make lint` runs ruff with the rules of `pyproject.toml`.
+The 195 tests pass in under a second, on Python 3.10 and 3.12. `make lint` runs ruff with the rules of `pyproject.toml`.
 
 ## Record
 
-Run from this folder, `collector/`, so that the shipped `config.yaml` is read: it is the configuration of every recorded session, and the packaged defaults differ from it ([`docs/collector/DOCUMENTATION.md`](../docs/collector/DOCUMENTATION.md), section 6).
+Run from this folder, `collector/`, with the shipped `config.yaml`, the configuration of every recorded session. Since version 2.2.0 the packaged defaults hold the same values, so a start without the file records in the same format; the file is the place to change them ([`docs/collector/DOCUMENTATION.md`](../docs/collector/DOCUMENTATION.md), section 6).
 
     ulimit -n 65536
     lttng-sessiond --daemonize
     # on a robot: open the creation session and restart the stack inside it (docs/collector/CREATION_SESSION.md, steps 1 and 2)
-    python3 -m ros2_collector --config config.yaml --description "idle baseline"
+    .venv/bin/python -m ros2_collector --config config.yaml --description "idle baseline"
 
 On a robot the runs of a session are recorded after the stack has been restarted inside a creation session, and each run is decoded with it (next section): without it the rows come out in another form than those of the deposit. Stop with Ctrl+C. The session lands in `traces/session_<YYYYMMDD>_<HHMMSS>/`, named after the start in UTC. `--dry-run` prints the resolved configuration, `--list-tracepoints` the ROS 2 tracepoints that LTTng sees, and `--no-trace` records the system columns only, with no LTTng session (the off arm of a cost measurement).
 
 With `capture_mode: disk`, the mode of the robots, nothing decodes the trace during the session: the collector writes the process and machine columns and the raw trace in `ctf/`, and the trace columns are filled afterwards, on another machine:
 
-    python3 -m ros2_collector.postprocess traces/session_<...> --jobs 24 --ponte <creation session folder>
+    .venv/bin/python -m ros2_collector.postprocess traces/session_<...> --jobs 24 --ponte <creation session folder>
 
 The postprocess rewrites `aggregated_000.csv` and keeps the file written during the session as `aggregated_000.csv.psutil_only`, which every later run reads, so it can be repeated. It decodes in parallel: 296 million events in about 10 minutes on 24 cores. In `live` mode babeltrace2 decodes during the session: the Python consumer keeps up with about 23,000 events per second, fewer than the 38,000 a TIAGo Pro emits; the experimental C++ aggregator in `native/` decodes 1,379,720 events per second where the Python path decodes 40,411 on the same recorded trace, but it does not fill the take columns.
 
@@ -129,7 +139,7 @@ The recordings of the dataset ran version 2.0.0 of this collector, in disk mode 
 
 Version 2.1.0 is the same code translated into English: identifiers, comments and messages are in English, the module of the publication observer is renamed `publication_observer.py`, and an unused `--output-format` option is removed, while the names written to disk stay those of schema 2. The behaviour is the same: on a reference session of the TIAGo, with its creation session, the postprocess of 2.1.0 gives byte for byte the same output as the code distributed to the machines at the end of the recordings. `tools/rclpy_tracing` is version 2.0.0, the same module in English: it emits the same events with the same fields and reads the same flag file, but its file is not the one that recorded the data, its `--check` keys changed, and its two scripts are `install_in_home.sh` and `verify_robot.sh` (see its README).
 
-Version 2.1.1 corrects the rule of the postprocess described in "Known issues", warns when a session would be read in another format or the collector would start without its configuration file, and completes the documentation. This version, 2.1.2, is the code of 2.1.1: its documentation moved into the site of the repository, and the two messages that name it follow it. The [changelog of the repository](../CHANGELOG.md) lists the changes of every version. Versions 2.1.0 and 2.1.1 were released in an earlier repository of the collector, now kept by the authors; this repository starts from 2.1.2. On the reference session of the TIAGo, with its creation session and the same `--jobs`, the output of 2.1.1 differs from that of 2.1.0 only in the 182 rows of `/controller_manager` and `/laser`, which move to their processes, and in the counters of `ponte.json` that count them.
+Version 2.1.1 corrects the rule of the postprocess described in "Known issues", warns when a session would be read in another format or the collector would start without its configuration file, and completes the documentation. Version 2.1.2 is the code of 2.1.1: its documentation moved into the site of the repository, and the two messages that name it follow it. This version, 2.2.0, makes the packaged defaults the configuration of the recorded sessions, writes a generic English statement of the clock into the JSON files of new sessions, shows the reasons of a session without trace in English on the screen and in the log, names itself `ros2-collector` in `--version`, and exports `AGG_COLUMNS_V2`; the postprocess decodes a recorded session as 2.1.2 does. The [changelog of the repository](../CHANGELOG.md) lists the changes of every version. Versions 2.1.0 and 2.1.1 were released in an earlier repository of the collector, now kept by the authors; this repository starts from 2.1.2. On the reference session of the TIAGo, with its creation session and the same `--jobs`, the output of 2.1.1 differs from that of 2.1.0 only in the 182 rows of `/controller_manager` and `/laser`, which move to their processes, and in the counters of `ponte.json` that count them.
 
 ## Project organisation
 
@@ -172,4 +182,4 @@ The changelog, the citation, the contribution rules and the license are those of
 
 ## Citation and license
 
-Cite the paper and the repository at the tag of the version you used, `v1.0.0` for this one ([`CITATION.cff`](../CITATION.cff)); the data deposit has its own DOI, above. The code is released under the MIT license ([`LICENSE`](../LICENSE)).
+Cite the paper and the repository at the tag of the version you used, `v1.0.1` for this one ([`CITATION.cff`](../CITATION.cff)); the data deposit has its own DOI, above. The code is released under the MIT license ([`LICENSE`](../LICENSE)).

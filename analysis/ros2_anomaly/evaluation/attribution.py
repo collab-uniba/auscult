@@ -75,7 +75,7 @@ def sealed_open():
         raise SystemExit("OPEN_SEALED without a verified seal: the sealed runs are opened only with the seal")
     return False
 
-# The pilot with a drawn target: its runs are read once, only by the pilot reader
+# The pilot with a drawn target: its runs are read only by the pilot reader
 # (orchestration/launch/pilot_reader.py). A block belongs to the pilot by number (a fixed list, the BC blocks are
 # added when recorded) or by the block seed of the pre-registration (block_master_seed of position_plan.tsv). A
 # single source: fold_assignment.py and the pilot reader import it from here. They are NOT sealed: run_csv opens

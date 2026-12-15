@@ -1,5 +1,5 @@
 """
-CLI entry point for `ros2-l3`: gate + pool + policy replay over experiment runs.
+CLI entry point for `slow-drift-adapter`: gate + pool + policy replay over experiment runs.
 
 Per run (phase5-style layout: meta.json with baseline_session /
 input_session / anomaly.time_range_seconds):
@@ -282,7 +282,7 @@ def evaluate_all(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="ros2-l3",
+        prog="slow-drift-adapter",
         description="L3 regime gate + per-regime pool + adaptation policy.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)

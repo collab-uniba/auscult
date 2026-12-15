@@ -12,7 +12,7 @@ machine_class	simulation	simulation	class of a machine	simulation
 role	development		role of a boot: blocks.tsv and the boot perimeter	
 role	sealed		role of a boot: blocks.tsv and the boot perimeter	
 role	division_test		role of a boot: blocks.tsv and the boot perimeter	
-role	held_out		role of a boot: blocks.tsv and runs.tsv of the deposit	the boots held out of development, judged once as one set
+role	held_out		role of a boot: blocks.tsv and runs.tsv of the deposit	the boots held out of development, judged as one set with everything frozen
 role	reserved		role of a boot: boot perimeter	
 role	pilot		role of a boot: blocks.tsv and runs.tsv of the deposit and the boot perimeter	
 role	outside_launch		role of a boot: boot perimeter	

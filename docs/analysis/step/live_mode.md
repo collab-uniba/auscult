@@ -1,6 +1,6 @@
 # Live inference of the Step detector alongside the collector
 
-> **Earlier design, not used in the paper.** This page describes the stand-alone Step detector of the package `ros2_anomaly.detectors.step` (formerly L1), an earlier design kept for its command-line tools and its output files. No number of the paper comes from it: the Step numbers of the paper come from the candidates of the launch judged with the moving reference and the alarm method of the Step, described in [Alarm methods](../alarm_methods.md) and computed by `ros2_anomaly/alarms/` and `ros2_anomaly/reproduce/step.py` ([REPRODUCE.md](https://github.com/collab-uniba/auscult/blob/v1.0.0/REPRODUCE.md)). Where this page says "the paper" or names phases, it means the work that preceded the paper (a workshop abstract and its experiments), whose result folders were never part of this repository.
+> **Earlier design, not used in the paper.** This page describes the stand-alone Step detector of the package `ros2_anomaly.detectors.step` (formerly L1), an earlier design kept for its command-line tools and its output files. No number of the paper comes from it: the Step numbers of the paper come from the candidates of the launch judged with the moving reference and the alarm method of the Step, described in [Alarm methods](../alarm_methods.md) and computed by `ros2_anomaly/alarms/` and `ros2_anomaly/reproduce/step.py` ([REPRODUCE.md](https://github.com/collab-uniba/auscult/blob/v1.0.1/REPRODUCE.md)). Where this page says "the paper" or names phases, it means the work that preceded the paper (a workshop abstract and its experiments), whose result folders were never part of this repository.
 
 Operational document for using `step-detector` in *live* (streaming) mode while the robot, or the Gazebo simulation, is running. The detector polls the rolling CSVs the collector is writing, processes the rows as they arrive, prints coloured alarms on the console and (optionally) persists them to disk.
 
@@ -202,7 +202,7 @@ step-detector --config configs/step_detector.yaml \
 
 ## 7. Quick test that it works
 
-After a `pip install -e ".[deep,tracking,dev]"` from `analysis/`:
+In the environment of [Install in `analysis/README.md`](https://github.com/collab-uniba/auscult/blob/v1.0.1/analysis/README.md#install):
 
 ```bash
 # in 1 terminal: start a mock CSV writer so you do not have to launch ROS

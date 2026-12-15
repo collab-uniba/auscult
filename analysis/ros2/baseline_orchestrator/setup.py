@@ -28,6 +28,7 @@ setup(
     packages=find_packages(exclude=["test"]),
     data_files=_data_files(),
     install_requires=["setuptools", "pyyaml"],
+    tests_require=["pytest"],
     zip_safe=True,
     maintainer="Michele De Carolis",
     maintainer_email="michele.decarolis@uniba.it",

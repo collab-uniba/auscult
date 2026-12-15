@@ -552,3 +552,19 @@ def test_a_graph_read_through_the_private_table_gets_the_public_keys(tmp_path, m
     bd.copy_sidecar([archive], tmp_path / "without_table")
     assert (tmp_path / "without_table" / "graph.json").read_text() == (archive / "graph.json").read_text()
 
+
+
+@pytest.mark.parametrize("role_line", ["tiago_pro\t0\tboot_1\tsealed\tstep\n", "tiago_pro\t0\tboot_1\tpilot\tstep\n",
+                                       "tiago_pro\t9\tboot_1\tdevelopment\tstep\n"])
+def test_launch_wrapper_refuses_blocks_outside_development(tmp_path, role_line):
+    """A deposit folder with blocks that are not development (or that the table does not list) is refused before the
+    build: the builder would put them into the folds of the development sessions. Nothing is written."""
+    root = _deposit(tmp_path)
+    table = tmp_path / "blocks.tsv"
+    table.write_text("machine\tblock\tboot\trole\tstratum\n" + role_line)
+    out = tmp_path / "launch"
+    with pytest.raises(SystemExit, match=r"outside the development sessions.*tiago_pro/2026-08-20_block0 "
+                                         r"\((sealed|pilot|not in the blocks table)\)"):
+        bl.main(["--data", str(root), "--machines", "tiago_pro", "--with-minimum-support", "--min-column-support",
+                 "45", "--min-pre-windows", "1", "--blocks-table", str(table), "--out", str(out)])
+    assert not out.exists()

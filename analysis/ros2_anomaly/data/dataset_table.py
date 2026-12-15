@@ -75,6 +75,11 @@ def main(argv=None) -> int:
     ap.add_argument("deposit", type=Path, help="folder of the data deposit")
     ap.add_argument("--two-nodes", action="store_true", help="also the share of the rows of the two nodes of the TIAGo")
     a = ap.parse_args(argv)
+    missing = [f for f in ("blocks.tsv", "runs.tsv") if not (a.deposit / f).is_file()]
+    if missing:
+        print(f"{a.deposit}: no {' and no '.join(missing)}. DEPOSIT must be the folder of the deposit with blocks.tsv "
+              "and runs.tsv at its root (REPRODUCE.md, What you need).", file=sys.stderr)
+        return 2
     t = table_iii(a.deposit)
     width = 28
     print(f"{'':{width}}" + "".join(f"{h:>12}" for h in HEADER))

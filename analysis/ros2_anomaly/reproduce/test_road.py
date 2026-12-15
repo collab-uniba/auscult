@@ -1,7 +1,7 @@
 """The test road built from the published data: the recordings of the sealed boots and of the division test in the
 format of the bench files, for the frozen shortlists judged by reproduce/test_boots.py.
 
-The road is made of the runs that no choice has seen: the runs of the boots that the boot perimeter puts among the
+The road is made of the runs on which no model was fitted and no threshold calibrated: the runs of the boots that the boot perimeter puts among the
 sealed ones (group S) or in the test of the division (group D), inside the per-machine launch datasets built from the
 deposit. To try the code without them a development fold plays the road (`trial_runs`): its boots are split in turn
 between the two groups, so the road has the same shape, and every recording must then be the one of the development

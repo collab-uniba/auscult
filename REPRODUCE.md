@@ -1,6 +1,6 @@
 # Reproducing the paper
 
-This file maps every number, table and figure of the paper "Runtime Monitoring of Gray Failures in ROS 2-Based Robotic Systems" to the code that computes it, the command, its input and the expected output. The paper prints 192 numbers written as LaTeX macros, seven tables and six figures; the numbers written directly in its text are in [Numbers of the text that are not macros](#numbers-of-the-text-that-are-not-macros). The comparison of the column sets writes 368 `\kcc` macros and the table `tab:columnsets-k1` of the supplementary material; the paper prints three of those macros and the supplement one ([The comparison of the column sets](#the-comparison-of-the-column-sets)).
+This file maps every number, table and figure of the paper "Runtime Monitoring of Gray Failures in ROS 2-Based Robotic Systems" to the code that computes it, the command, its input and the expected output. The numbers of the paper are written in its sources as LaTeX macros: this file lists 192 of them, each with its provenance, and the numbers written directly in the text are in [Numbers of the text that are not macros](#numbers-of-the-text-that-are-not-macros). The comparison of the column sets writes 368 `\kcc` macros and the table `tab:columnsets-k1` of the supplementary material, which prints some of those macros ([The comparison of the column sets](#the-comparison-of-the-column-sets)).
 
 All commands run in the environment of the analysis ([`analysis/README.md`](analysis/README.md#install)), from any working folder. `DEPOSIT`, `OUT` and the other names in capitals are folders you choose. Paths of code and configuration written in code font, such as `configs/alarms/` or `reproduce/step.py`, are relative to `analysis/`, and `reproduce/...` stands for `analysis/ros2_anomaly/reproduce/...`.
 
@@ -10,12 +10,13 @@ The paper and this file use the same words; where the code uses another identifi
 
 - **Session** (`boot` in the code and in the tables of the deposit): the period from the startup of the operating system of a machine to its shutdown, the unit of the folds. Its recording is a **block**: a 15-minute clean baseline followed by its **runs**, each with one injected fault, a **fault-free run** (`sham`), timed like a fault run with nothing injected, or none (a two-hour clean recording, `long_clean`).
 - **Planted node** (`dummy node` or `degrading_node` in the code): the C++ node of ours added to the ROS 2 application, which carries the faults that need code inside a node.
-- **Development sessions**: the sessions on which every choice was made, split into five folds by session. **Held-out sessions**: the 20 sessions kept out of every choice and judged once with everything frozen; in the code they are the sealed sessions and the sessions of the division test, which checks the split (`test_boots`, `closed`, `sealed`). **Randomly drawn targets** (`pilot`): the seven sessions of the TIAGo whose fault targets were drawn at random among nodes never injected before. Held-out sessions and randomly drawn targets together are the sessions **outside development**.
+- **Development sessions**: the sessions on which the models were fitted, the thresholds calibrated and the shortlists ranked, split into five folds by session. **Held-out sessions**: the 20 sessions kept out of every fit and calibration; the paper reports their judgement made with everything frozen; in the code they are the sealed sessions and the sessions of the division test, which checks the split (`test_boots`, `closed`, `sealed`). **Randomly drawn targets** (`pilot`): the seven sessions of the TIAGo whose fault targets were drawn at random among nodes never injected before. Held-out sessions and randomly drawn targets together are the sessions **outside development**.
 - **Launch**: the run of every candidate on every fold of the development sessions that wrote the scores, about twelve days on two GPUs; its plan, datasets and registries are described in `configs/launch/`. A **lane** is a family of candidates that the worker of the launch runs together; the **bench** is the set of scripts that score a candidate on a dataset, and the **bench file** of a configuration holds its scores in the form the judge reads.
 - **Fixed reference window** (the first reference protocol, `P0`): the reference of the launch, the first 60% of the clean wait of a run. **Sliding reference window** (the moving reference, `moving24`): the model fitted again every two minutes on the four minutes that end two minutes before the windows it scores ([Alarm methods](docs/analysis/alarm_methods.md)).
 - **Calibrated thresholds** (`fixed_thresholds`): the thresholds set on the clean windows of the training sessions for a wanted rate of false alarms; **gated thresholds** (`gate_and_scale`): the per-node scale and the gate of the Step.
 - **Unit**: a configuration with an alarm rule (`S` one of one, `K23` two of three, `K36` three of six, `CU` Page's cumulative sum); an **entry** is a unit in a shortlist.
-- **Test road** (`test_road`): the runs of the held-out sessions in the format of the bench files (`reproduce/test_road.py`); the **opening** and the **extended opening** are the runs of the frozen choices on them. The **rebased round** is the judgement of the scores of the launch again after the rebasing that follows a regime change (`orchestration/launch/rebased_meter.py`).
+- **Test road** (`test_road`): the runs of the held-out sessions in the format of the bench files (`reproduce/test_road.py`); the **opening** and the **extended opening** are names the code gives to runs of frozen choices on them. The **rebased round** is the judgement of the scores of the launch again after the rebasing that follows a regime change (`orchestration/launch/rebased_meter.py`).
+- **Roles of the perimeter** (`configs/launch/boot_perimeter.json`, printed by `python -m ros2_anomaly.orchestration.launch.perimeter state`): `development`; `sealed` and `division_test`, the two groups of the held-out sessions; `pilot`, the randomly drawn targets; `reserved`, three sessions of the TIAGo (blocks 173 to 175) kept out of the launch and of every number of the paper; `outside_launch`, blocks recorded before the second pass of the campaign or otherwise left out of the launch datasets; `never_in_paper`, two blocks of the TIAGo Pro never used in training, validation or the paper. `L1`, `L2` and `L3`, in older modules and command names, are the Step, the Broken Correlation and the Slow Drift.
 - **Ported code**: the code of this repository, a port of the code that ran the launch, checked bit for bit against it on the development data. **Original code**: the code that ran the launch and the held-out runs, of which `analysis/frozen/` holds the parts that only the held-out runs used.
 
 ## Where each number comes from
@@ -23,7 +24,7 @@ The paper and this file use the same words; where the code uses another identifi
 There are three provenances, and every row below says which one applies.
 
 - **Ported code.** The numbers on the development sessions (94 macros, Table V, the development row of Table VII and the numbers of the text listed below) are computed by the code of this repository. This code is a port of the code that produced the published numbers. Every ported piece was checked on the development data against the original code, both run on the same inputs, from the launch datasets built from the deposit to the tables and macros: the outputs are the same bit for bit (on the GPU: the same bits wherever two runs of the original code agree with each other, otherwise the same shapes and missing values with a deviation at most four times the one between those two runs). Four macros are counts of the configuration, and one is counted from the deposit.
-- **Original code (held-out).** The numbers on the held-out sessions and on the randomly drawn targets (93 macros, Table VI, the held-out and random-target rows of Table VII) come from the original code, run once on those sessions. The two pieces of that code that only these runs used are in [`analysis/frozen/`](analysis/frozen/README.md), with private locations replaced by placeholders and the logic unchanged, to be read and not run. The rest is the code this repository ports. **The held-out numbers were not computed again with the code of this repository.** Its held-out side (the judges of the test road, the held-out tables, the union of the held-out sessions, the Theil-Sen cells, the reader of the randomly drawn targets) was checked on development folds standing in for the held-out sessions, never on the held-out sessions themselves. A control run on the held-out sessions was planned and not done.
+- **Original code (held-out).** The numbers on the held-out sessions and on the randomly drawn targets (93 macros, Table VI, the held-out and random-target rows of Table VII) come from the original code, run on those sessions with everything frozen. The two pieces of that code that only these runs used are in [`analysis/frozen/`](analysis/frozen/README.md), with private locations replaced by placeholders and the logic unchanged, to be read and not run. The rest is the code this repository ports. **The held-out numbers were not computed again with the code of this repository.** Its held-out side (the judges of the test road, the held-out tables, the union of the held-out sessions, the Theil-Sen cells, the reader of the randomly drawn targets) was checked on development folds standing in for the held-out sessions, never on the held-out sessions themselves. A control run on the held-out sessions was planned and not done.
 - **Paper source.** Tables I, II, III and IV are written in the paper; the files they are checked against, and for Table III the command that computes it from the deposit, are named below.
 
 ### Bit for bit, and on which machine
@@ -32,8 +33,8 @@ Every check bit for bit in this file, from the port against the original code to
 
 ## What you need
 
-- This repository at the tag `v1.0.0`, with the analysis installed as in [`analysis/README.md`](analysis/README.md#install); PyTorch for the processor is enough for everything below that does not name a GPU.
-- The data deposit on Zenodo, DOI [10.5281/zenodo.25203650](https://doi.org/10.5281/zenodo.25203650), version 2.0.0: `README.md`, `blocks.tsv`, `runs.tsv`, `MANIFEST.sha256`, `attribution_source_map.json`, `remapping.json`, `nodes_without_rows.tsv`, the three `auscult_<machine>_data.zip`, `auscult_graphs.zip`, `auscult_instrument_cost.zip` and `auscult_tiago_pro_long_sessions.zip`. The traces of the startup sessions (`auscult_<machine>_creation_session_traces.zip`; the paper calls the creation session the startup trace) are not needed. The raw CTF traces of the runs are not in the deposit; they are available from the authors on request.
+- This repository at the tag `v1.0.1`, with the analysis installed as in [`analysis/README.md`](analysis/README.md#install); PyTorch for the processor is enough for everything below that does not name a GPU.
+- The data deposit on Zenodo, DOI [10.5281/zenodo.25203650](https://doi.org/10.5281/zenodo.25203650), version 2.0.0: `README.md`, `blocks.tsv`, `runs.tsv`, `MANIFEST.sha256`, `attribution_source_map.json`, `remapping.json`, `nodes_without_rows.tsv`, the three `auscult_<machine>_data.zip`, `auscult_graphs.zip`, `auscult_instrument_cost.zip` and `auscult_tiago_pro_long_sessions.zip`. The traces of the startup sessions (`auscult_<machine>_creation_session_traces.zip`; the paper calls the creation session the startup trace) are not needed. The raw CTF traces of the runs are not in the deposit; they are available from the authors on request. The files of the deposit are restricted until the paper is accepted, while the record and its metadata are public: reviewers obtain access through the access link provided with the submission, or on request to the corresponding author. The files needed here take about 270 MB to download and about 1.3 GB once the development sessions are unpacked; all the archives of the deposit take 4.8 GB, and unpacking all of them takes about 27 GB, 25 GB of which are the traces of the startup sessions.
 - Only the development sessions: the launch datasets are those of the development sessions, and the integrity check of the datasets accepts nothing else. From the folder with the downloaded files, written `DOWNLOAD`, this unpacks their blocks into a new folder `DEPOSIT` and checks every file against the manifest (2,768 files; `sha256sum` prints nothing when none differs). It never unpacks a held-out session or a session with randomly drawn targets.
 
 ```bash
@@ -55,11 +56,23 @@ cd ..
 
 | from | what | how long |
 |---|---|---|
-| the deposit alone, on the processor | Table III and the dataset counts of the text; the launch datasets of the development sessions and their check against those of the launch; the cost of the instrument, the held-out sessions per machine; the rows of Table V of the Mahalanobis baseline of the three classes, of the first Step entry and of the first Slow Drift entry, every cell the paper prints ([From the deposit to the rows of Table V](#from-the-deposit-to-the-rows-of-table-v)) | about a quarter of an hour on four cores |
+| the deposit alone, on the processor | Table III and the dataset counts of the text; the launch datasets of the development sessions and their check against those of the launch; the cost of the instrument, the held-out sessions per machine; the rows of Table V of the Mahalanobis baseline of the three classes, of the first Step entry and of the first Slow Drift entry, every cell, with the means over the seeds unrounded ([From the deposit to the rows of Table V](#from-the-deposit-to-the-rows-of-table-v)) | about 40 minutes with the commands as written, about 15 minutes with the four score commands of a machine in parallel, on the 64-core reference machine; not measured on a smaller machine |
 | the deposit and the launch, on two GPUs | every other number of the development sessions: the scores of every candidate on every fold (the bench stage), then the stages below, whose commands read those scores and the outputs of the earlier stages | about twelve days for the launch; the stages after it take hours on the processor |
-| not computed again | the numbers outside development (held-out sessions, randomly drawn targets): they come from the original code, run once, and its two pieces in `analysis/frozen/` are to be read, not run | |
+| not computed again | the numbers outside development (held-out sessions, randomly drawn targets): they come from the original code, run with everything frozen, and its two pieces in `analysis/frozen/` are to be read, not run | |
 
 The commands of the stages after the bench read outputs that only the launch writes: per-recording judgements of every candidate, the bench files of every configuration, the shortlists of the stages and their checks. The functions that build them from the scores are named in each row of the stages table.
+
+### The path on two GPUs: what this release gives and what it does not
+
+The launch was run by the original code, not by this repository, and the GPU path below has not been run from this repository: what was checked is the port, stage by stage, against outputs of the original code on the development data ([Where each number comes from](#where-each-number-comes-from)). A reader with two GPUs and the deposit can follow it as far as this list says, and no further without writing code.
+
+- **The launch datasets** are built as in [From the deposit to the rows of Table V](#from-the-deposit-to-the-rows-of-table-v), step 1, for the three machines; the launch also used `two_robots` (`--machines tiago,tiago_pro`) and `all_three` (`--machines tiago,tiago_pro,simulation --with-simulation-blocks`). Only the three per machine have a published fingerprint (`configs/launch/deposit_datasets.json`); the two pooled ones were not rebuilt from the deposit and checked.
+- **The launch program** is `python -m ros2_anomaly.orchestration.launch.plan`, with the subcommands `check`, `plan`, `run`, `downstream`, `state`, `wave`, `gate` and `thin` and the GPU flags that `--help` lists (`--gpu0-max`, `--gpu1-max`, `--network-a-max`, `--network-b-gpu0`, `--network-b-gpu1`); its folders are the keys `launch_dir`, `runs_dir`, `bench_dir`, `bench_cache` and `launch_registry_file` of the paths file (`configs/paths.example.toml`). Its docstring cites decisions of the authors (numbered points, routes of the bench) that are not published; the code is what they decided.
+- **MLflow.** The launch records every cell in an MLflow server at `http://127.0.0.1:5000`, which `ros2_anomaly.tracking.mlflow_server` starts (the `tracking` extra of `pyproject.toml`). The MLflow store of the launch is not published: it holds the scores of the launch.
+- **The old checkout.** Not needed. The key `old_checkout_dir` named the folder of the code in the layout used up to the launch; without it the cells run with the interpreter of the current process (`launch_python` in `ros2_anomaly/config.py`). Only modules of `ros2_anomaly/pipeline/`, which compute no number of the paper, take default folders from it.
+- **The Toto environment.** One candidate of the bench, Toto (`bench/s_A_A6_toto.py`), ran in a separate environment with torch 2.7.0 and toto-ts 0.2.0 (`toto_python` of the paths file), which no requirements file describes, and its export step (`bench/s_A_A6_export.py`) is not in this repository. That candidate cannot be scored again from this release; it is not a detector of Tables V and VI.
+- **Stages without a command line.** The judge stage (`ros2_anomaly/evaluation/`), parts of the alarms stage, the families `betting_bounds`, `betting_list` and `fourth`, and the bench files of the two relation detectors of the Broken Correlation are Python functions only; the columns stage needs an index of its sessions (`INDEX.json`) that no command writes. The rows of [The stages](#the-stages) and of [Families of macros](#families-of-macros) name the function for each.
+- **The scores of the launch** are not published. With them every stage after the bench would run on a processor; whether to deposit them is a decision of the authors that this release does not take.
 
 ## Table III and the dataset counts, from the deposit
 
@@ -123,17 +136,19 @@ python -m ros2_anomaly.reproduce.supplementary comparison-rows --out OUT/rows \
     --step $J/step/mahalanobis_node_plain@moving24.K36__fixed_thresholds/not_counted.csv.gz \
     --correlation $J/correlation/mahalanobis_node_plain@moving24.K36.broken_correlation/per_recording.csv.gz \
     --drift $J/drift/fixed_thresholds/mahalanobis_node_plain/per_recording.csv.gz
-python -m ros2_anomaly.reproduce.table_row --out OUT/rows/table_iv.csv --name step_baseline --class step --rule K36 \
+python -m ros2_anomaly.reproduce.table_row --out OUT/rows/table_v.csv --name step_baseline --class step --rule K36 \
     --judgement $J/step/mahalanobis_node_plain@moving24.K36__fixed_thresholds/not_counted.csv.gz --bench OUT/bench/scores/mahalanobis_node_plain__moving24.pkl
-python -m ros2_anomaly.reproduce.table_row --out OUT/rows/table_iv.csv --name step_1 --class step --rule K36 \
+python -m ros2_anomaly.reproduce.table_row --out OUT/rows/table_v.csv --name step_1 --class step --rule K36 \
     --judgement $J/step/ridge_cost_on_work_top5@moving24.K36__gate_and_scale/only_if_wrong.csv.gz --bench OUT/bench/scores/ridge_cost_on_work_top5__moving24.pkl
-python -m ros2_anomaly.reproduce.table_row --out OUT/rows/table_iv.csv --name correlation_baseline --class broken_correlation --rule K36 \
+python -m ros2_anomaly.reproduce.table_row --out OUT/rows/table_v.csv --name correlation_baseline --class broken_correlation --rule K36 \
     --judgement $J/correlation/mahalanobis_node_plain@moving24.K36.broken_correlation/per_recording.csv.gz --bench OUT/bench/scores/mahalanobis_node_plain__moving24.pkl
-python -m ros2_anomaly.reproduce.table_row --out OUT/rows/table_iv.csv --name drift_baseline --class slow_drift \
+python -m ros2_anomaly.reproduce.table_row --out OUT/rows/table_v.csv --name drift_baseline --class slow_drift \
     --judgement $J/drift/fixed_thresholds/mahalanobis_node_plain/per_recording.csv.gz
-python -m ros2_anomaly.reproduce.table_row --out OUT/rows/table_iv.csv --name drift_1 --class slow_drift \
+python -m ros2_anomaly.reproduce.table_row --out OUT/rows/table_v.csv --name drift_1 --class slow_drift \
     --judgement $J/drift/betting/time_to_exhaustion/per_recording.csv.gz
 ```
+
+`build_launch_dataset` refuses a `DEPOSIT` that holds blocks outside the development sessions, as the whole deposit unpacked does, and names them; `perimeter dataset` refuses a dataset that holds them in the same way. Step 2 runs the twelve scores one after the other, about 35 minutes; the four commands of a machine are independent, and run in parallel (an `&` after each command and a `wait` after the loop) they bring the whole path to about 15 minutes on the reference machine. Step 2 also prints about 4,000 identical `ConstantInputWarning` lines of scipy (`bench/j_relations.py`, a correlation of a column that is constant in a window), which are expected, and `comparison-rows` prints `0 macros written`: on this path it writes the rows to `comparison_rows.csv` and no macro.
 
 Expected: `perimeter dataset` says `launch` for the three datasets (283, 216 and 347 files) and `table_row` prints the cells of Table V, Detected, Localized, False per h, Harmonic, T / P / S and, for the Step and the Broken Correlation, AUF1@k, AUP@k and AUR@k:
 
@@ -144,6 +159,8 @@ Expected: `perimeter dataset` says `launch` for the three datasets (283, 216 and
 | Broken Correlation, Mahalanobis baseline, 3 of 6 | 19/28, 16/28, 1.23, 46, 38 / 43 / 63, 0*, 0*, 0* |
 | Slow Drift, Mahalanobis baseline, 1 of 1 | 13/29, 13/29, 4.93, 0, 0 / 18 / 60 |
 | Slow Drift, entry 1, betting | 25.75/29, 23.25/29, 0.18, 82, 66 / 96 / 92 |
+
+The Detected and Localized cells of the Slow Drift entry are means over four repetitions of the seeds, written unrounded; the paper may print them rounded to the unit.
 
 `comparison_rows.csv` holds the Detected and False per h of the baseline as the earlier versions wrote them, with the catches counted with the right node: 36/39 and 1.23, 16/28 and 1.23, 13/29 and 4.93. The measures at k of the Slow Drift rows are not computed on this path: for the betting they rank the logarithm of the mean capital (`reproduce/drift_betting.py`), for the baseline they come from the judge of the launch. Every intermediate output of this path, from the bench files to the per-recording judgements, is the same as the one of the checks of the ported code against the original code: the bench files field by field and bit for bit, the judgements cell by cell.
 
@@ -179,11 +196,11 @@ What the five rows need besides the deposit is in `analysis/configs/`: the fold 
 
 ## Checked from a fresh clone
 
-For this version every command of [What you need](#what-you-need), [Table III and the dataset counts](#table-iii-and-the-dataset-counts-from-the-deposit) and [From the deposit to the rows of Table V](#from-the-deposit-to-the-rows-of-table-v) was run as written, one after the other, from a new clone of the repository, in a new virtual environment made as [`analysis/README.md`](analysis/README.md#install) says, with `requirements-cpu.txt` and `requirements-lock.txt` (the packages already in the cache of pip), without a paths file or any `AUSCULT_*` variable, on the files of version 2.0.0 of the deposit, on one AMD EPYC 9555 with 64 cores. Every number listed was equal to the value the paper prints.
+For this version every command of [What you need](#what-you-need), [Table III and the dataset counts](#table-iii-and-the-dataset-counts-from-the-deposit) and [From the deposit to the rows of Table V](#from-the-deposit-to-the-rows-of-table-v) was run as written, one after the other, from a new clone of the repository, in a new virtual environment made as [`analysis/README.md`](analysis/README.md#install) says, with `requirements-cpu.txt` and `requirements-lock.txt` (the packages already in the cache of pip), without a paths file or any `AUSCULT_*` variable, on the files of version 2.0.0 of the deposit, on one AMD EPYC 9555 with 64 cores. Every number listed was equal to the value written in this file.
 
 | step | time | outcome |
 |---|---|---|
-| clone, virtual environment, install | about one minute | `pip check` lists the declarations of [`analysis/README.md`](analysis/README.md#install) and nothing else |
+| clone, virtual environment, install | about one minute with the packages already in the pip cache; about four minutes from an empty cache (237 s measured by an evaluator), with about 0.45 GB of downloads and two packages built from their git repositories, for a 2.0 GB environment | `pip check` lists the declarations of [`analysis/README.md`](analysis/README.md#install) and nothing else |
 | unpack the development sessions, the graphs, the cost of the instrument and the long sessions, and check them against `MANIFEST.sha256` | 5 s | 2,768 files, none different; no held-out session and no session with randomly drawn targets unpacked |
 | `dataset_table --two-nodes` | 6 s | Table III and the counts above, every cell; 25,392 of the 1,908,134 rows of the development sessions of the TIAGo, 1.3% (`\dcpRowShare`) |
 | `build_launch_dataset` for `tiago`, `tiago_pro`, `simulation` and `perimeter dataset` | 145 s | 283, 216 and 347 files; `perimeter dataset` says `launch` for the three |
@@ -192,10 +209,10 @@ For this version every command of [What you need](#what-you-need), [Table III an
 | `step judge`, `correlation units`, the two `drift judge` | 36 s | |
 | `supplementary comparison-rows` and the five `table_row` | 4 s | the five rows of [From the deposit to the rows of Table V](#from-the-deposit-to-the-rows-of-table-v), every cell; `comparison_rows.csv` with 36/39 and 1.23, 16/28 and 1.23, 13/29 and 4.93 |
 | the whole path, from the unpacking to the rows | 2,378 s | |
-| `instrument.cost` | under 1 s | 6.42% median, range 0.43 points, 759.27 and 765.08 MB |
-| `orchestration.launch.perimeter state` | under 1 s | held-out sessions 8, 6 and 6, 20 in all |
+| `instrument.cost` | under 1 s | 6.42% median, range 0.43 points, 759.27 and 765.08 MB (the sampler divides bytes by 2^20, so these are MiB, as the paper writes them) |
+| `orchestration.launch.perimeter state` | under 1 s | sealed sessions 6, 6 and 4 and division test 2, 0 and 2 (TIAGo, TIAGo Pro, simulation): the held-out sessions are the two together, 8, 6 and 6, 20 in all |
 
-The other commands of the stages (`which_node`, `supplementary intervals`, the macros of the development generator and of `reports.macros`, the measures at k of the Step and the generator of the development tables) read stage outputs of the development sessions computed by the ported code during the checks, because the model scores of the launch are not published. Run from the new clone on the same inputs, they write the same 436 files, byte for byte, as the version of the code without the material of the second study checked before this repository, 46 more once decompressed (the tables of `which_node`, whose gzip header carries the time of writing); only the logs, the manifest of the dataset and the fingerprint of the code differ, by paths and times.
+The other commands of the stages (`which_node`, `supplementary intervals`, the macros of the development generator and of `reports.macros`, the measures at k of the Step and the generator of the development tables) read stage outputs of the development sessions computed by the ported code during the checks, because the model scores of the launch are not published. Run from the new clone on the same inputs, they write the same 436 files, byte for byte, as the version of the ported code checked before this repository (the same code, before the material of a second study, which this repository does not hold, was taken out), 46 more once decompressed (the tables of `which_node`, whose gzip header carries the time of writing); only the logs, the manifest of the dataset and the fingerprint of the code differ, by paths and times.
 
 ## Tables
 
@@ -243,18 +260,18 @@ Each macro belongs to one family: the code that computes it, the command, its in
 | `fourth` | `reproduce/drift_from_fourth_minute.py`: `fourth_minute_scores`, `from_fourth_minute`, `judge_entry`, `judge_clocks`, `summary_row` | Python functions (no command line) | launch datasets, bench file of the time to exhaustion | ported code |
 | `column_sets` | `reproduce/column_sets.py` | `python -m ros2_anomaly.reproduce.column_sets rebuild --sets SETS --out OUT/column_sets` | per set, the per-recording judgements of the free entries and their unit choices (`SETS/<set>/choices.csv`) | ported code |
 | `config_count` | `orchestration/launch/perimeter.py` | `python -m ros2_anomaly.orchestration.launch.perimeter state` | `configs/launch/boot_perimeter.json` | configuration |
-| `held_union` | original code, run once; port: `reproduce/held_out_union.py` (checked on development folds) | none (not run again) | held-out sessions | original code (held-out) |
-| `held_sdo` | original code, run once; port: `reproduce/drift_from_fourth_minute.py` (`judge_road`) (checked on development folds) | none (not run again) | held-out sessions | original code (held-out) |
-| `held_sdf` | original code, run once; port: `reproduce/held_out_drift.py` (checked on development folds) | none (not run again) | outputs of `frozen/extended_opening/` | original code (held-out) |
-| `held_node` | original code, run once; port: `reproduce/held_out_union.py catches` (checked on development folds) | none (not run again) | held-out sessions | original code (held-out) |
-| `random_targets` | original code, run once; port: `reproduce/pilot.py` (checked on development folds) | none (not run again) | the seven sessions with randomly drawn targets | original code (held-out) |
+| `held_union` | original code; port: `reproduce/held_out_union.py` (checked on development folds) | none (not run again) | held-out sessions | original code (held-out) |
+| `held_sdo` | original code; port: `reproduce/drift_from_fourth_minute.py` (`judge_road`) (checked on development folds) | none (not run again) | held-out sessions | original code (held-out) |
+| `held_sdf` | original code; port: `reproduce/held_out_drift.py` (checked on development folds) | none (not run again) | outputs of `frozen/extended_opening/` | original code (held-out) |
+| `held_node` | original code; port: `reproduce/held_out_union.py catches` (checked on development folds) | none (not run again) | held-out sessions | original code (held-out) |
+| `random_targets` | original code; port: `reproduce/pilot.py` (checked on development folds) | none (not run again) | the seven sessions with randomly drawn targets | original code (held-out) |
 | `detected` | the Detected cell of a row of Tables V and VII: the faults of the class with an alarm, whatever node is ranked first (column `caught` of the per-recording judgement, next to `right_node`, which gives Localized); `reproduce/table_row.py` (`detected`), `reproduce/which_node.py` (`caught_any_node`) and, for the creeps, `reproduce/supplementary.py creeps` (`caught`) | `python -m ros2_anomaly.reproduce.table_row --out ROW.csv --name NAME --class CLASS --rule RULE --judgement J --bench B`, or the commands of `which_node` and `creeps` above | the per-recording judgement of the row | ported code |
 | `held_detected` | the same count on the held-out sessions and on the randomly drawn targets, from the judgements of the original code (the column `caught` next to the one that gives the Localized macro of the same row) | none (not run again) | held-out sessions, randomly drawn targets | original code (held-out) |
 | `deposit_count` | `ros2_anomaly/data/dataset_table.py` (`--two-nodes`) | `python -m ros2_anomaly.data.dataset_table DEPOSIT --two-nodes` | the aggregates of the development sessions of the TIAGo | the deposit |
 
 ## Every macro
 
-The value is the one printed in the paper. The first rows follow the order of the earlier versions of this file; the macros of the Detected counts and of the share of the rows of two nodes follow.
+The value is the one the code writes into the macro file; where the paper prints it rounded, [Notes on the paper](#notes-on-the-paper) says so. The macros of the Detected counts and of the share of the rows of two nodes are at the end of the table.
 
 | macro | value | family | from |
 |---|---|---|---|
@@ -264,7 +281,7 @@ The value is the one printed in the paper. The first rows follow the order of th
 | `\aseiLeadAll` | 23.7 | `betting_bounds` | ported code |
 | `\aseiNMem` | 16 | `betting_bounds` | ported code |
 | `\aseiNCpuOthers` | 9 | `betting_bounds` | ported code |
-| `\aseiWarnedCpuTiago` | 1 | `betting_bounds` | ported code |
+| `\aseiWarnedCpuTiago` | 0.75 | `betting_bounds` | ported code |
 | `\aseiNCpuTiago` | 4 | `betting_bounds` | ported code |
 | `\numCorrBoots` | 11 | `common` | ported code |
 | `\numCorrFaults` | 28 | `common` | ported code |
@@ -417,7 +434,7 @@ The value is the one printed in the paper. The first rows follow the order of th
 | `\hNestDriftOne` | 82 | `development` | ported code |
 | `\hBaseMedSixth` | 5 | `development` | ported code |
 | `\hDriftOneFixed` | 58 | `development` | ported code |
-| `\hDriftLeadBetTen` | 26 | `development` | ported code |
+| `\hDriftLeadBetTen` | 25.75 | `development` | ported code |
 | `\hDriftLeadBetSat` | 29 | `development` | ported code |
 | `\hDriftLeadBetMedTiago` | 14 | `development` | ported code |
 | `\hDriftLeadBetMedSim` | 26 | `development` | ported code |
@@ -430,7 +447,7 @@ The value is the one printed in the paper. The first rows follow the order of th
 | `\qnCorrOneDummyCleanInjFirst` | 12 | `which_node` | ported code |
 | `\qnCorrOnePreInjFirst` | 7.9 | `which_node` | ported code |
 | `\qnCorrOnePreInjFirstRandomNode` | 2.0 | `which_node` | ported code |
-| `\qnDriftOneCaught` | 23 | `which_node` | ported code |
+| `\qnDriftOneCaught` | 23.25 | `which_node` | ported code |
 | `\dcpRowShare` | 1.3 | `deposit_count` | the deposit |
 | `\dlcCreepStepDummyDetectedMax` | 4 | `creeps` | ported code |
 | `\dlcCreepStepDummyDetectedMin` | 1 | `creeps` | ported code |
@@ -451,7 +468,7 @@ The value is the one printed in the paper. The first rows follow the order of th
 | `\dlcWnStepDevDetected` | 39 | `detected` | ported code |
 | `\dlcWnStepPilotDetected` | 9 | `held_detected` | original code (held-out) |
 
-The code also writes macros that the paper does not print. Earlier versions of this file listed these 29, which the text no longer uses: `\AtwoBandAll`, `\AtwoBandAllTot`, `\AtwoBandCorr`, `\AtwoBandCorrTot`, `\aseiBetHours`, `\aseiBetRateAllSix`, `\aseiBetRateAllSixth`, `\aseiBetRateAllThird`, `\aseiBoundOne`, `\aseiOnePhaseRateAllOne`, `\aseiOnePhaseRateAllSixth`, `\aseiStartTermOne`, `\hCleanHoursMax`, `\hCleanHoursMin`, `\hNumFitBoots`, `\hNumFitLabels`, `\hNumFitRun`, `\hStepFirstStrictCaught`, `\hpuStepOneNotCounted`, `\kccNumBelow`, `\kccNumLevel`, `\kccNumPairs`, `\numCorrFaultsDummy`, `\numRealNodeFaults`, `\numRealNodeMoveGroup`, `\numStepNameFree`, `\sdfDriftFiveCaught`, `\sdfDriftFiveCuCaught`, `\sdoHeldBetCaught`.
+The code also writes macros that are not in the table above, among them these 29: `\AtwoBandAll`, `\AtwoBandAllTot`, `\AtwoBandCorr`, `\AtwoBandCorrTot`, `\aseiBetHours`, `\aseiBetRateAllSix`, `\aseiBetRateAllSixth`, `\aseiBetRateAllThird`, `\aseiBoundOne`, `\aseiOnePhaseRateAllOne`, `\aseiOnePhaseRateAllSixth`, `\aseiStartTermOne`, `\hCleanHoursMax`, `\hCleanHoursMin`, `\hNumFitBoots`, `\hNumFitLabels`, `\hNumFitRun`, `\hStepFirstStrictCaught`, `\hpuStepOneNotCounted`, `\kccNumBelow`, `\kccNumLevel`, `\kccNumPairs`, `\numCorrFaultsDummy`, `\numRealNodeFaults`, `\numRealNodeMoveGroup`, `\numStepNameFree`, `\sdfDriftFiveCaught`, `\sdfDriftFiveCuCaught`, `\sdoHeldBetCaught`.
 
 ## The comparison of the column sets
 
@@ -472,5 +489,5 @@ Checked for this version, on the development data and the processor only: with t
 ## Notes on the paper
 
 - `\hTgtCorrFourA` and `\hTgtCorrFourB` are still counted with the culprit among the first five nodes, while every other number of the paper uses the culprit ranked first (`configs/alarms/culprit_rank.yaml`). `\aTreCreepStepOneStackCaughtOne` is the number of creeps on /move_group (column `creep` of the creeps table), not the catches with the right node that a macro of the same family counts; the two values coincide.
-- For a detector that depends on a seed, and for the betting, the counts are means over four repetitions, and the paper prints three of them rounded: `\hDriftLeadBetTen` 26 (the code writes 25.75), `\qnDriftOneCaught` 23 (23.25) and `\aseiWarnedCpuTiago` 1 (0.75). Table V prints the means as the code writes them.
+- For a detector that depends on a seed, and for the betting, the counts are means over four repetitions. The code writes them unrounded, and the paper may print them rounded to the unit: `\hDriftLeadBetTen` 25.75, `\qnDriftOneCaught` 23.25, `\aseiWarnedCpuTiago` 0.75 and the Detected and Localized cells of such entries in Tables V and VI. The paper may also print an area rounded to the unit, such as `\hpuCorrOne`, which the code writes as 40.8.
 - Table III prints the usable hours of the blocks (`hours_usable` in `blocks.tsv`); the hours recorded, `hours_recorded`, sum to 52.3, 33.5 and 54.9.

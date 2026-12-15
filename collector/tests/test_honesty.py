@@ -53,9 +53,11 @@ def flush_first_window(state):
 # ═══════════════════════════════════════════════════════════
 
 class TestHonestyConfig:
-    def test_default_is_off(self):
+    def test_default_is_on(self):
+        """Output schema 2 is the default since 2.2.0, as in every recorded session; schema 1 needs onesta: false."""
         config = load_config(None, {})
-        assert config["onesta"]["enabled"] is False
+        assert config["onesta"]["enabled"] is True
+        assert load_config(None, {"onesta": False})["onesta"]["enabled"] is False
 
     def test_plain_boolean_normalised(self):
         config = load_config(None, {"onesta": True})
@@ -133,7 +135,7 @@ class TestNaVersusZero:
 
 class TestSchema1Unchanged:
     def test_honesty_off_row_is_schema_1(self):
-        state = SharedState(copy.deepcopy(DEFAULT_CONFIG))
+        state = SharedState(load_config(None, {"onesta": False}))
         state.node_pid_map = {"/ghost": 200}
         state.windows[0]["/ghost"].cpu_samples.append(2.0)
         rows = flush_first_window(state)

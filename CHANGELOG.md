@@ -2,6 +2,50 @@
 
 The repository has one version, given by its tags. Each of its two components keeps the version of its Python package, written below for every version of the repository.
 
+## 1.0.1 (2026-12-15)
+
+Corrections after three independent evaluations of the artifact at 1.0.0. No number of the paper changes: the development chain and the reports stage of `REPRODUCE.md` give the same files as 1.0.0, and the five rows of Table V from the deposit are computed by the same code.
+
+| component | folder | Python package | version |
+|---|---|---|---|
+| collector | `collector/` | `ros2-runtime-collector` (import `ros2_collector`) | 2.2.0 |
+| analysis | `analysis/` | `ros2-anomaly` (import `ros2_anomaly`) | 1.1.1 |
+
+### Statements about the held-out sessions
+
+- `README.md`, `REPRODUCE.md`, `docs/index.md`, `docs/analysis/held_out.md`, `docs/analysis/archive_and_reproduction.md`, `supplement/README.md`, the first line of the four frozen configurations of `configs/alarms/` and the docstrings of the held-out side said that the held-out sessions were judged once, that no choice had seen them, or that the choices were fixed before they were judged. They now say what holds: no model was fitted and no threshold calibrated on the held-out sessions, and the paper reports their judgement made with everything frozen.
+- `REPRODUCE.md` lists the macros with the value the code writes, and says where the paper prints a value rounded; it no longer states how many macros, tables and figures the paper prints.
+
+### Data access
+
+- The files of the data deposit are restricted until the paper is accepted. `README.md`, `REPRODUCE.md`, the READMEs of the two components and the pages on the deposit say so, and how reviewers obtain access: through the access link provided with the submission, or on request to the corresponding author. `REPRODUCE.md` gives the size of the downloads and of the unpacked data.
+
+### Collector 2.2.0
+
+- The packaged defaults are the configuration of the recorded sessions, the values of the shipped `config.yaml` (ten-second windows, disk mode, output schema 2, the twelve tracepoints with `rmw_take`); a test checks that the two agree. Live mode and schema 1 stay available through the configuration file.
+- New sessions write a generic English statement of their clock under `clock_sorgente`, instead of the Italian sentence about the robots of the study; the key is unchanged and no reader parses the value. The postprocess decodes a recorded session byte for byte as 2.1.2 does.
+- The reasons of a session without trace are shown in English on the screen and in the log, while `session_info.json` keeps the values of the recorded sessions; `--version` prints `ros2-collector`; `AGG_COLUMNS_V2`, the 43 columns of schema 2, is exported.
+- The README gives one place for the two ways of running the collector (installed as a tool, or from the source folder with the robot scripts), how to check that `tracetools` emits events, and commands that use the environment they install.
+
+### Analysis 1.1.1
+
+- `ros2_anomaly/config.py` imports `tomllib` from the `tomli` package on Python 3.10, so the injectors that `robot/run_block.sh` starts with the `python3` of Ubuntu 22.04 import again; without either, only reading a paths file fails, with the reason. `robot/requirements-robot.txt` names the packages of the robot side, and `scripts/check_robot_python.py` checks it on Python 3.10.
+- `data/build_launch_dataset.py` refuses a deposit folder that holds blocks outside the development sessions, naming them, instead of putting held-out sessions into the folds of the development sessions; `perimeter dataset` refuses such a dataset with the blocks outside development instead of ending in a traceback, and refuses a dataset outside the registry with a reason when the campaign datasets are not configured. On the development blocks the build is the same, byte for byte.
+- The aggregate of a session recorded by the collector is read without the private table of legacy names: `configs/schema/collector_names.tsv` maps the two columns and the tokens of `attribution_source` that the collector writes to the public names, and every other name maps to itself. The aggregates of the deposit are read unchanged. A new page, `docs/analysis/own_system.md`, shows how to score sessions of one's own system, with a tested example, and lists what the pipeline of the paper needs for a new machine.
+- The command line of the name-free mechanism M8 (`main`) named its local dict like the function that builds it and stopped with `UnboundLocalError` before reading a run; the launch ran M8 through `evaluate_run`, which does not change. The sequential forecaster of the Slow Drift stops with the reason, instead of a `NameError`, on a training set smaller than one batch with two or more epochs.
+- The notes of the model catalogue are in English, without references to unpublished documents or to people; the fields that the plans of the launch copy or split stay as they ran, and every plan function that reads an entry gives the same result.
+- `python -m ros2_anomaly.data.dataset_table` says what is missing when the folder is not a deposit. `slow-drift-adapter --help` names itself.
+- `make lint` runs ruff, pinned in `requirements-dev.txt`, with the rules that are enforced (syntax errors and the pyflakes errors that stop a module), and CI runs it. The pre-commit hooks no longer rewrite the two modules that other modules check by md5, and `.gitattributes` keeps their bytes, and those of `frozen/`, on every checkout.
+- `frozen/SANITIZATION.tsv` no longer gives the SHA256 of each original line, and `frozen/SHA256SUMS.original` is no longer published: both let a reader confirm a guess of a private location. The authors keep them. `frozen/SHA256SUMS` and the logic digests are unchanged.
+- The manifests of the ROS 2 packages declare `python3-yaml`, `python3-pytest` and `python3-dev`; `scripts/setup_env.sh` is executable.
+
+### The repository
+
+- CI builds the three ROS 2 packages with colcon and runs the 19 tests of the background scenario, builds the C++ aggregator of the collector with its test, and runs the collector tests on the `python3` of the `ros:humble` image (`tools/ci_ros2_humble.sh`); it checks the robot side on Python 3.10 and lints the analysis.
+- `tools/check_private_locations.py` and the privacy tests hold only generic forms of a private location; the exact names are read, before a release, from a file outside the repository (`AUSCULT_PRIVATE_PATTERNS`).
+- `CITATION.cff` cites the paper as submitted, without a venue. `THIRD_PARTY_NOTICES` gives the license of the functions of `vus_pr.py` ported from TSB-AD (Apache License 2.0).
+- `REPRODUCE.md` says what the path on two GPUs needs that this release does not give, the times of the path from the deposit with the commands as written and in parallel, the installation time from an empty pip cache, and the expected warnings; `README.md` names the stages that are library functions only.
+
 ## 1.0.0 (2026-12-14)
 
 The version of the paper "Runtime Monitoring of Gray Failures in ROS 2-Based Robotic Systems". It brings the collector and the code of the analysis, which were released before in two repositories of their own, into one repository with a new history.

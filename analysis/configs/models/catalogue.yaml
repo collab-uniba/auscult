@@ -119,7 +119,7 @@ models:
     requirements: {gpu: not_used, min_windows: 0, handles_unseen: false}
     cost_fit_s: {C1_sim: 0.00, C2_robot: 0.00}
     source_cost: "_misura_costo_modelli.py, 17 ottobre 2026"
-    note: "il costruttore non accetta nulla: la sua cardinalita' e' 1 per definizione. Deve comparire in OGNI tabella (STRATEGIA_SPERIMENTALE.md M01 lo dichiara assente da tutte quelle prodotte finora)"
+    note: "the constructor accepts nothing: its cardinality is 1 by definition. It must appear in EVERY table (an internal review found it absent from all the tables produced so far)"
 
   - id: ecod_simplified
     arm: broken_correlation
@@ -138,7 +138,7 @@ models:
     requirements: {gpu: not_used, min_windows: 1, handles_unseen: false}
     cost_fit_s: {C1_sim: 0.00, C2_robot: 0.00}
     source_cost: "_misura_costo_modelli.py, 17 ottobre 2026"
-    note: "nessun iperparametro nel costruttore. E' il controllo che risponde alla domanda se l'anomalia era visibile in una marginale: se lo batte, non era una rottura di correlazione pura"
+    note: "no hyperparameter in the constructor. It is the control that answers whether the anomaly was visible in a marginal: if it wins, the fault was not a pure broken correlation"
 
   - id: pca_whole_window
     arm: broken_correlation
@@ -163,7 +163,7 @@ models:
     requirements: {gpu: not_used, min_windows: 33, handles_unseen: false}
     cost_fit_s: {C1_sim: 0.35, C2_robot: 0.85}
     source_cost: "_misura_costo_modelli.py, 17 ottobre 2026, con n_components=8"
-    note: "32 e' il valore piu' grande difendibile: il codice taglia k a min(n-1, p) e n_ref minimo misurato e' 43, quindi 42. Oltre, il numero chiesto e quello usato divergono in silenzio. train_all.py usa 8 fisso con la ragione scritta a MODEL_KWARGS"
+    note: "32 is the largest defensible value: the code cuts k to min(n-1, p) and the smallest measured n_ref is 43, hence 42. Beyond it, the number asked for and the number used diverge silently. train_all.py uses a fixed 8, with the reason written at MODEL_KWARGS"
 
   - id: mahalanobis_node_ledoit_wolf
     arm: broken_correlation
@@ -192,7 +192,7 @@ models:
       canonical: "nodes_per_name == 0, nodes_canonici == N, modello canonico non None"
     cost_fit_s: {C1_sim: 0.02, C2_robot: 0.09}
     source_cost: "_misura_costo_modelli.py, 17 ottobre 2026, con i default"
-    note: "min_windows=canonico e' la VERSIONE CANONICA SENZA NOMI: _fit_node ritorna None per ogni nodo (mahalanobis_node_ledoit_wolf.py:244) e resta solo _fit_pooled, un modello unico nello spazio di metriche canonico. E' la domanda del TIAGo Pro misurata dentro la griglia invece che a parole, e il suo prezzo e' misurato: 0,6673 contro 0,7395, con un quinto dei falsi. Al suo posto c'era il numero fisso 100000, che MISURATO uccide anche il modello canonico e restituisce il pavimento nullo 0,224. 40 e' il massimo utile del ramo per nome perche' n_ref minimo e' 43"
+    note: "min_windows=canonical is the CANONICAL VERSION WITHOUT NAMES: _fit_node returns None for every node (mahalanobis_node_ledoit_wolf.py:244) and only _fit_pooled remains, a single model in the canonical metric space. It is the question of the TIAGo Pro measured inside the grid instead of argued, and its price is measured: 0.6673 against 0.7395, with a fifth of the false alarms. In its place there was the fixed number 100000, which, MEASURED, kills the canonical model as well and returns the null floor 0.224. 40 is the largest useful value of the per-name branch because the smallest n_ref is 43"
 
   - id: pca_node_two_stage
     arm: broken_correlation
@@ -224,7 +224,7 @@ models:
     requirements: {gpu: not_used, min_windows: 20, handles_unseen: true}
     cost_fit_s: {C1_sim: 0.02, C2_robot: 0.08}
     source_cost: "_misura_costo_modelli.py, 17 ottobre 2026, con i default"
-    note: "max_components <= 12 perche' lo spazio per nodo e' di 14 metriche con v1 e 21 con v2: a 14 componenti su 14 metriche l'autoencoder lineare diventa l'identita' e lo SPE e' zero per costruzione. La coppia si scrive 'min-max' e l'orchestratore la spacchetta"
+    note: "max_components <= 12 because the per-node space has 14 metrics with v1 and 21 with v2: at 14 components on 14 metrics the linear autoencoder becomes the identity and the SPE is zero by construction. The pair is written 'min-max' and the orchestrator unpacks it"
 
   - id: loda
     arm: broken_correlation
@@ -250,7 +250,7 @@ models:
     requirements: {gpu: not_used, min_windows: 8, handles_unseen: false}
     cost_fit_s: {C1_sim: 0.01, C2_robot: 0.01}
     source_cost: "_misura_costo_modelli.py, 17 ottobre 2026, con i default"
-    note: "max_bins <= 50 perche' l'istogramma di una proiezione si stima su n_ref righe: con n_ref mediana 64-130, 50 bidoni fanno 1-3 righe per bidone e la densita' e' rumore. 10 e 20 sono i valori con cui l'istogramma e' stimabile. n_projections sale a 500 perche' le proiezioni sono casuali e il costo misurato e' 0,01 s"
+    note: "max_bins <= 50 because the histogram of a projection is estimated on n_ref rows: with a median n_ref of 64-130, 50 bins make 1-3 rows per bin and the density is noise. 10 and 20 are the values at which the histogram can be estimated. n_projections goes up to 500 because the projections are random and the measured cost is 0.01 s"
 
   - id: kitnet_node
     excluded_from_campaign: "20 ottobre 2026: costo sproporzionato su P3 e prestazione decima su dodici. Vedi la nota qui sopra."
@@ -285,7 +285,7 @@ models:
     requirements: {gpu: not_used, min_windows: 8, handles_unseen: true}
     cost_fit_s: {C1_sim: 0.28, C2_robot: 1.26}
     source_cost: "_misura_costo_modelli.py, 17 ottobre 2026, con i default"
-    note: "epochs scende a 50 perche' il difetto dichiarato dal censimento e' l'opposto di quello che si cerca: 200 epoche a lotto pieno su n piccolo sovradattano (censimento 02, scheda A7). 500 sta nella griglia per MISURARE il sovradattamento, non perche' si spera che vinca. Implementato in numpy: la GPU non lo tocca"
+    note: "epochs goes down to 50 because the declared defect is the opposite of what is sought: 200 epochs with a full batch on a small n overfit (internal review of the models, sheet A7). 500 is in the grid to MEASURE the overfitting, not in the hope that it wins. Implemented in numpy: the GPU does not touch it"
 
   - id: dense_autoencoder
     arm: broken_correlation
@@ -327,7 +327,7 @@ models:
       handles_unseen: "solo in mode=pooled (e' una property, non un attributo)"
     cost_fit_s: {C1_sim_cuda: 0.39, C1_sim_cpu: 6.12, C2_robot_cuda: 0.48, C2_robot_cpu: 15.81, C1_sim_pooled_cuda: 0.43, C1_sim_pooled_cpu: 17.39}
     source_cost: "_misura_costo_modelli.py, 17 ottobre 2026"
-    note: "il cancello delle 2000 finestre pulite e' dichiarato a doc/no_commit/Importanti/STRATEGIA_SPERIMENTALE.md:253 (M08), NON nel codice del modello: il codice si limita a chiedere 2 righe e a declassare il collo di bottiglia a 2 sotto le 30. Misurato oggi: su P0 e P1 il massimo e' 233 e il cancello resta chiuso; su P3 e P4 n_ref vale 1380, 2970 e 6386 e il cancello si APRE per la prima volta. In mode=pooled le righe sono n_ref per nodi, quindi il cancello e' sempre aperto (su C2 P0: 130 per 162 = 21.060)"
+    note: "the gate of 2000 clean windows is declared in the experimental strategy of the campaign (an internal document, point M08), NOT in the code of the model: the code only asks for 2 rows and downgrades the bottleneck to 2 below 30. Measured: on P0 and P1 the maximum is 233 and the gate stays closed; on P3 and P4 n_ref is 1380, 2970 and 6386 and the gate OPENS for the first time. In mode=pooled the rows are n_ref times the nodes, so the gate is always open (on C2 P0: 130 times 162 = 21,060)"
 
   - id: usad
     arm: broken_correlation
@@ -360,7 +360,7 @@ models:
     requirements: {gpu: consigliata, min_windows: 2, min_windows_sane: 40, handles_unseen: "solo in mode=pooled"}
     cost_fit_s: {C1_sim_cuda: 0.35, C1_sim_cpu: 5.99, C2_robot_cuda: 0.67, C2_robot_cpu: 1.68}
     source_cost: "_misura_costo_modelli.py, 17 ottobre 2026"
-    note: "adversarial_epochs=0 e' l'ablazione dichiarata dal sorgente: un AE denso a due teste. Sta nella griglia perche' separa il merito della fase avversariale da quello dell'architettura. Il flag adversarial_diverged_ va RIPORTATO per ogni cella: un modello che e' ripiegato sulla fase 1 non e' USAD e chiamarlo cosi' e' un numero falso"
+    note: "adversarial_epochs=0 is the ablation declared by the source: a dense two-headed AE. It is in the grid because it separates the merit of the adversarial phase from that of the architecture. The flag adversarial_diverged_ must be REPORTED for every cell: a model that fell back to phase 1 is not USAD, and calling it so is a false number"
 
   - id: theil_sen_pair_residual
     arm: broken_correlation
@@ -383,7 +383,7 @@ models:
     requirements: {gpu: not_used, min_windows: 12, handles_unseen: false}
     cost_fit_s: {C1_sim: 0.02, C2_robot: 0.10}
     source_cost: "_misura_costo_modelli.py, 17 ottobre 2026, con i default"
-    note: "la scelta fra max e second_max e' dichiarata congelata nel sorgente (righe 48-54) con il numero: VUS-PR 0,0886 con max contro 0,1455 con second_max. Resta nella griglia perche' quel numero e' su un dato vecchio e con il metro vecchio. Difetto da riportare accanto a ogni cella: falso positivo sistematico di circa 3600 sigma alla nascita della sonda contro i circa 20 della rottura vera (censimento 02, scheda A10)"
+    note: "the choice between max and second_max is declared frozen in the source (lines 48-54) with its number: VUS-PR 0.0886 with max against 0.1455 with second_max. It stays in the grid because that number is on old data and with the old meter. Defect to report next to every cell: a systematic false positive of about 3600 sigma at the birth of the probe against about 20 for the true break (internal review of the models, sheet A10)"
 
   - id: geometry_feature_builder
     arm: broken_correlation
@@ -410,10 +410,10 @@ models:
       mad_floors: {value: null}
     stochastic: false
     seeds: [0]
-    requirements: {gpu: not_used, min_windows: 30, note: "k_derived=60 chiede 60 finestre di storia: su P0 con n_ref mediana 64 resta sul filo e su n_ref_min 43 NON si puo'. L'orchestratore deve saltare la cella e dichiararlo, non ripiegare in silenzio"}
+    requirements: {gpu: not_used, min_windows: 30, note: "k_derived=60 asks for 60 windows of history: on P0, with a median n_ref of 64, it is on the edge, and on n_ref_min 43 it is NOT possible. The orchestrator must skip the cell and declare it, not fall back silently"}
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO: nessuna CLI esiste"
-    note: "non e' un rilevatore, e' il costruttore del vettore. Sta nell'inventario perche' moltiplica le celle di tutti i geom_* e perche' qui vivono le derivate di tendenza, cioe' materiale di Slow Drift collocato nel pacchetto di Broken Correlation (censimento 02)"
+    note: "it is not a detector, it is the builder of the vector. It is in the inventory because it multiplies the cells of every geom_* and because the trend derivatives live here, that is Slow Drift material placed in the Broken Correlation package (internal review of the models)"
 
   - id: geometry_pca
     arm: broken_correlation
@@ -435,7 +435,7 @@ models:
     requirements: {gpu: not_used, min_windows: 30, handles_unseen: "tramite NodeScorerBank"}
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO"
-    note: "il massimo e' 12 perche' il vettore geometrico per nodo ha 14 metriche piu' 12 derivate: a 14 componenti su un sottospazio di rango 14 lo SPE va a zero per costruzione. Il codice taglia n_components al rango numerico, quindi un valore piu' alto sarebbe silenziosamente diverso da quello chiesto"
+    note: "the maximum is 12 because the geometric vector per node has 14 metrics plus 12 derivatives: at 14 components on a subspace of rank 14 the SPE goes to zero by construction. The code cuts n_components to the numerical rank, so a higher value would silently differ from the one asked for"
 
   - id: geometry_mahalanobis
     arm: broken_correlation
@@ -457,7 +457,7 @@ models:
     requirements: {gpu: not_used, min_windows: 30}
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO"
-    note: "valori LETTI dal sorgente (scorers.py:155): auto|lw|mcd. Con auto il codice usa MCD solo se n >= 3p e n > p+1, e il vettore geometrico per nodo ha circa 26-29 colonne: servono circa 87 finestre. Su C1 P0 con n_ref mediana 64 il ramo auto ricade su Ledoit-Wolf, su C2 P0 con 130 ci entra. Quindi la stessa cella 'auto' e' DUE modelli diversi su due configurazioni: estimator_used_ va riportato per ogni cella. E con method=mcd forzato il codice ripiega in silenzio su Ledoit-Wolf dentro un try, con un warning: anche quel ripiego va contato"
+    note: "values READ from the source (scorers.py:155): auto|lw|mcd. With auto the code uses MCD only if n >= 3p and n > p+1, and the geometric vector per node has about 26-29 columns: about 87 windows are needed. On C1 P0, with a median n_ref of 64, the auto branch falls back to Ledoit-Wolf; on C2 P0, with 130, it enters it. So the same 'auto' cell is TWO different models on two configurations: estimator_used_ must be reported for every cell. And with method=mcd forced, the code falls back silently to Ledoit-Wolf inside a try, with a warning: that fallback must be counted too"
 
   - id: geometry_ecod
     arm: broken_correlation
@@ -475,7 +475,7 @@ models:
     requirements: {gpu: not_used, min_windows: 1}
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO"
-    note: "nessun iperparametro. E' il gemello di ecod_simplified dentro lo spazio geometrico: il confronto fra i due misura quanto aggiungono le derivate di tendenza e le covariate di carico"
+    note: "no hyperparameter. It is the twin of ecod_simplified inside the geometric space: comparing the two measures how much the trend derivatives and the load covariates add"
 
   - id: geometry_pooled
     arm: broken_correlation
@@ -495,7 +495,7 @@ models:
     requirements: {gpu: not_used, min_windows: 2}
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO"
-    note: "non ha iperparametri suoi: il suo unico argomento e' OBBLIGATORIO ed e' un altro membro. La sua griglia e' quindi la griglia del membro interno, e la cardinalita' va moltiplicata. E' il membro che giudica i nodi senza storia, cioe' E' GIA' la forma canonica senza nomi di questo pacchetto: non serve nessun valore simbolico, serve dichiarare che le sue celle sono la corsia senza nomi e che entrano nella gamba di trasferimento"
+    note: "it has no hyperparameters of its own: its only argument is MANDATORY and is another member. Its grid is therefore the grid of the inner member, and the cardinality must be multiplied. It is the member that judges the nodes without history, that is it IS ALREADY the canonical form without names of this package: no symbolic value is needed, it must be declared that its cells are the lane without names and that they enter the transfer leg"
 
   - id: geometry_bank
     arm: broken_correlation
@@ -523,7 +523,7 @@ models:
     requirements: {gpu: not_used, min_windows: 2}
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO"
-    note: "min_history=canonico e' la versione canonica gemella di quella di mahalanobis_node_ledoit_wolf: manda tutti i nodi sul membro di popolazione. Con min_history=60 e n_ref mediana 64 su C1 P0 molti nodi cadono comunque sul pool: il numero di nodi che prendono il ramo proprio va RIPORTATO per ogni cella, altrimenti due celle con lo stesso nome misurano due modelli diversi"
+    note: "min_history=canonical is the canonical version twin of the one of mahalanobis_node_ledoit_wolf: it sends every node to the population member. With min_history=60 and a median n_ref of 64 on C1 P0, many nodes fall on the pool anyway: the number of nodes that take their own branch must be REPORTED for every cell, otherwise two cells with the same name measure two different models"
 
   - id: geometry_fusion_oe
     arm: broken_correlation
@@ -543,7 +543,7 @@ models:
     requirements: {gpu: not_used, min_windows: 2}
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO"
-    note: "e' OE(Avg) di TSB-AutoAD, pre-registrato come titolare in STRATEGIA_SPERIMENTALE.md (busta B3). Non ha iperparametri: la sua variabilita' sta in QUALI modelli entrano nella media, che e' una scelta del disegno e va dichiarata prima. Divieto dichiarato [V12.9]: la fusione e' conteggio o somma su un insieme, MAI il massimo fra i punteggi z"
+    note: "it is OE(Avg) of TSB-AutoAD, declared as the incumbent in the experimental strategy of the campaign (an internal document). It has no hyperparameters: its variability lies in WHICH models enter the mean, which is a design choice and must be declared beforehand. Declared prohibition: the fusion is a count or a sum over a set, NEVER the maximum among the z scores"
 
   - id: geometry_fusion_stage2
     arm: broken_correlation
@@ -563,7 +563,7 @@ models:
     requirements: {gpu: not_used, min_windows: 2}
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO"
-    note: "lo stadio di fusione ha uno SLOT PER NODO in ordine alfabetico congelato: e' uno dei 45 usi del nome come chiave trovati dal censimento 08. Va riportato come dipendenza dal nome, non nascosto"
+    note: "the fusion stage has a SLOT PER NODE in a frozen alphabetical order: it is one of the 45 uses of the name as a key found by an internal review of the code. It must be reported as a dependence on the name, not hidden"
 
   - id: geometry_conformal
     arm: broken_correlation
@@ -594,10 +594,10 @@ models:
     requirements:
       gpu: not_used
       min_windows: 30
-      note: "train_fraction=0,5 su n_ref 43 lascia 21 finestre di calibrazione, sotto min_node_cal=30: su C1 P0 al minimo la cella NON e' definita. Va saltata e dichiarata"
+      note: "train_fraction=0.5 on n_ref 43 leaves 21 calibration windows, below min_node_cal=30: on C1 P0 at the minimum the cell is NOT defined. It must be skipped and declared"
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO"
-    note: "oggi e' split-conformal, non cross-conformal: il rimando e' dichiarato in 92_DESIGN_FINALE.md:166 e la funzione cross esiste in shared/conformal/pvalues.py. alpha e' l'unico iperparametro che ha un significato garantito (tasso di falsi nominale) e va confrontato col tasso MISURATO: e' la coppia che la regola del punto operativo chiede"
+    note: "today it is split-conformal, not cross-conformal: the postponement is declared in the final design of the package (an internal document) and the cross function exists in shared/conformal/pvalues.py. alpha is the only hyperparameter with a guaranteed meaning (the nominal false rate) and must be compared with the MEASURED rate: it is the pair that the rule of the operating point asks for"
 
   - id: segment_accumulation_axes
     arm: slow_drift
@@ -626,7 +626,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "l'accumulo lavora sui punteggi gia' prodotti: non richiede riaddestramento, e per questo questi 216 valori si applicano a tutti i modelli senza rifare i fit"
-    note: "non sono iperparametri di un modello: sono lo stadio comune che trasforma una successione di punteggi in allarmi, e si moltiplicano per tutti e venti i modelli. FATTO MISURATO DA NON RIMISURARE (censimento 06): cambiando SOLO questo stadio, 15 nomi su 19 salgono e nessuno scende, cioe' lo stadio conta piu' del modello. AVVERTENZE: boot_threshold=20 e' il valore a priori che viene dalla disuguaglianza di Ville, non un iperparametro libero, e ogni cella con soglia diversa va marcata esplorativa; k=0,25 fissa il punto di pareggio del calibratore a p=0,177 e muoverlo lo sposta; k_calibrator NON ha una leva sulla riga di comando e serve aggiungerla. E MISURATO il 17 ottobre: la martingala a soglia 100 non spara MAI (massimo capitale 1,48 su 2.596 finestre pulite, servirebbe 1,477) e il cusum a soglia 5 spara nell'89% delle finestre pulite (servirebbe 321): la griglia parte dai valori tarati, non da quelli dichiarati"
+    note: "they are not hyperparameters of a model: they are the common stage that turns a sequence of scores into alarms, and they multiply all twenty models. A MEASURED FACT NOT TO BE MEASURED AGAIN (internal review): changing ONLY this stage, 15 names out of 19 go up and none goes down, that is the stage counts more than the model. WARNINGS: boot_threshold=20 is the a priori value that comes from Ville's inequality, not a free hyperparameter, and every cell with another threshold must be marked exploratory; k=0.25 fixes the break-even point of the calibrator at p=0.177 and moving it moves that point; k_calibrator has NO option on the command line and one must be added. And MEASURED on 17 October: the martingale at threshold 100 NEVER fires (maximum capital 1.48 on 2,596 clean windows, 1.477 would be needed) and the cusum at threshold 5 fires in 89% of the clean windows (321 would be needed): the grid starts from the calibrated values, not from the declared ones"
     fixed:
       restarts_mixture: {value: "0,5,10,...,45"}
 
@@ -647,7 +647,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre, n=2 misure"
-    note: "punteggio costante. Misurato il 17 ottobre: AUC 0,500 e percentile del colpevole 0,508, cioe' il banco non gli regala niente. E' il pavimento che dice se un numero viene dal modello o dall'aggregazione"
+    note: "constant score. Measured on 17 October: AUC 0.500 and culprit percentile 0.508, that is the bench gives it nothing. It is the floor that tells whether a number comes from the model or from the aggregation"
 
   - id: robust_zscore_segment_mean_sd
     arm: slow_drift
@@ -668,7 +668,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.1}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre"
-    note: "il pavimento e' la scala minima sotto cui una metrica non si standardizza: su una serie costante senza pavimento lo scarto diviso zero diventa qualunque cosa. 1e-6 e' il nome con cui gira nei risultati vecchi (zeta_pure_pav1e-6, 6/6 in simulazione secondo il censimento 06). I quattro valori coprono tre ordini di grandezza, che e' l'intervallo su cui la scelta puo' cambiare il verdetto"
+    note: "the floor is the minimum scale below which a metric is not standardized: on a constant series without a floor the deviation divided by zero becomes anything. 1e-6 is the name it runs under in the old results (zeta_pure_pav1e-6, 6/6 in simulation according to an internal review). The four values cover three orders of magnitude, which is the range over which the choice can change the verdict"
 
   - id: robust_zscore_segment_publication_sd
     arm: slow_drift
@@ -689,7 +689,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre"
-    note: "guarda UNA feature sola e secondo il censimento 06 VINCE sul robot, battendo tutti i profondi. E' un fatto da spiegare, non da nascondere, e per questo le quattro celle del pavimento vanno tutte misurate: se il vincitore del robot e' sensibile al pavimento, il risultato e' fragile"
+    note: "it looks at ONE feature only and, according to an internal review, it WINS on the robot, beating all the deep models. It is a fact to explain, not to hide, and for this reason the four cells of the floor must all be measured: if the winner on the robot is sensitive to the floor, the result is fragile"
 
   - id: robust_zscore_segment_slopes
     arm: slow_drift
@@ -708,7 +708,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre"
-    note: "nessun iperparametro. MISURATO il 17 ottobre: togliere lo stadio sequenziale lo fa crollare da 0,817 a 0,550, cioe' il suo risultato E' lo stadio. Va sempre riportato nelle due condizioni"
+    note: "no hyperparameter. MEASURED on 17 October: removing the sequential stage makes it collapse from 0.817 to 0.550, that is its result IS the stage. It must always be reported in both conditions"
 
   - id: two_sample_contrast_segment_halves
     arm: slow_drift
@@ -727,7 +727,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre"
-    note: "nessun iperparametro nel costruttore. Le leve della modalita' duo stanno in duo.py e in run_l3.py, e li' c'e' un difetto dichiarato: run_l3.py passa sempre --threshold-duo con default 6,0, quindi la soglia per blocchi non e' raggiungibile e i numeri misurati su 54 run non sono quelli che l'esecutore riproduce coi default (censimento 01, run_l3.py:503-504, duo.py:243)"
+    note: "no hyperparameter in the constructor. The levers of the duo mode are in duo.py and in run_l3.py, and there is a declared defect there: run_l3.py always passes --threshold-duo with default 6.0, so the per-block threshold cannot be reached and the numbers measured on 54 runs are not those that the executor reproduces with the defaults (internal review; run_l3.py:503-504, duo.py:243)"
 
   - id: pca_flattened_segment
     arm: slow_drift
@@ -748,7 +748,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.2}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre"
-    note: "qui il vettore e' la finestra appiattita: 30 passi per M metriche. Con le 13 metriche del banco fa 390 colonne, e il materiale di addestramento sono circa 185 mila finestre-nodo (68 nodi per 2725 finestre, dichiarato in bench_l3.py:16). Quindi n/p e' circa 475, il regime opposto a quello di Broken Correlation: 64 componenti sono stimabili e il massimo e' scelto su questo, non a caso"
+    note: "here the vector is the flattened window: 30 steps times M metrics. With the 13 metrics of the bench it makes 390 columns, and the training material is about 185 thousand window-node pairs (68 nodes times 2725 windows, declared in bench_l3.py:16). So n/p is about 475, the opposite regime from the Broken Correlation one: 64 components can be estimated and the maximum is chosen on this, not at random"
 
   - id: mahalanobis_flattened_segment
     arm: slow_drift
@@ -769,7 +769,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.2, C1_sim_notte: 0.3, C2_robot: 0.9, C3_sim_robot: 1.8}
     source_cost: "misurato oggi con _misura_costo_l3.py sui banchi veri di C1 e C2, macchina scarica; C1_sim_notte e' lo stesso fit in contesa su sette lotti, dai log della notte; C3 e' una PREVISIONE con fattore 2 su C2 e va rimisurata"
-    note: "128 e' il massimo utile: oltre, con 390 colonne il sottospazio copre troppo e la distanza diventa quella euclidea. Misurato il 17 ottobre: AUC del colpevole 0,989 a grezzo e 0,996 a pari, fra i migliori del banco"
+    note: "128 is the largest useful value: beyond it, with 390 columns the subspace covers too much and the distance becomes the Euclidean one. Measured on 17 October: AUC of the culprit 0.989 raw and 0.996 at par, among the best of the bench"
 
   - id: autoregressive_segment_residual
     arm: slow_drift
@@ -790,7 +790,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre"
-    note: "l'ordine non puo' superare la finestra: W_STEPS=30, quindi 16 lascia 14 punti di residuo e 32 non lascerebbe niente. E' il riferimento lineare che i documenti citano quando dicono che sul MINIMO fra i semi nessun modello profondo lo batte"
+    note: "the order cannot exceed the window: W_STEPS=30, so 16 leaves 14 residual points and 32 would leave nothing. It is the linear reference that the documents cite when they say that on the MINIMUM over the seeds no deep model beats it"
 
   - id: isolation_forest_segment_mean_sd_slopes
     arm: slow_drift
@@ -812,7 +812,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.7}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre, media su 10 misure, massimo 1,0 s"
-    note: "100 e' il default di sklearn, 300 quello del progetto, 1000 il valore oltre cui la varianza fra semi e' trascurabile e il numero non aggiunge. Il costo misurato e' 0,7 s: la griglia non costa niente"
+    note: "100 is the default of sklearn, 300 that of the project, 1000 the value beyond which the variance between seeds is negligible and the number adds nothing. The measured cost is 0.7 s: the grid costs nothing"
 
   - id: isolation_forest_segment_mean_sd
     arm: slow_drift
@@ -834,7 +834,7 @@ models:
     requirements: {gpu: not_used, min_windows: 32}
     cost_fit_s: {C1_sim: 0.7}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre, media su 10 misure"
-    note: "sottoclasse di iforest_window che cambia la rappresentazione, non gli iperparametri: e' la coppia che isola l'effetto media-piu-deviazione. Il censimento 06 lo da' a 6/6 in simulazione"
+    note: "a subclass of iforest_window that changes the representation, not the hyperparameters: it is the pair that isolates the effect of mean plus deviation. An internal review gives it 6/6 in simulation"
 
   - id: lstm_autoencoder
     arm: slow_drift
@@ -877,7 +877,7 @@ models:
       seed_note: "the default seed is 1234, not 0: the orchestrator must pass it explicitly, otherwise the 'eight seeds' are seven plus a different one"
     cost_fit_s: {C1_sim: 4.7, C1_sim_notte: 5.0, C2_robot: 35.2, C3_sim_robot: 70.0}
     source_cost: "misurato oggi con _misura_costo_l3.py sui banchi veri di C1 e C2, macchina scarica; C1_sim_notte e' lo stesso fit in contesa su sette lotti, dai log della notte; C3 e' una PREVISIONE con fattore 2 su C2 e va rimisurata"
-    note: "centra='media' e' la via agnostica ai nomi dentro il modello, e c'e' un RISULTATO NEGATIVO GIA' MISURATO da rispettare: togliere l'identita' centrando la finestra alza l'AUC interna ma fa 0 su 5 sotto soglia globale (censimento 08, deep_lstm_ae.py:264-284). Resta nella griglia come ablazione dichiarata, non come candidato. I valori 'tutto' e 'bersaglio' sono esclusi perche' 'bersaglio' usa la conoscenza del colpevole e sarebbe una fuga"
+    note: "centra='media' is the name-agnostic route inside the model, and there is a NEGATIVE RESULT ALREADY MEASURED to respect: removing the identity by centring the window raises the internal AUC but gives 0 out of 5 under a global threshold (internal review; deep_lstm_ae.py:264-284). It stays in the grid as a declared ablation, not as a candidate. The values 'tutto' and 'bersaglio' are excluded because 'bersaglio' uses the knowledge of the culprit and would be a leak"
 
   - id: lstm_autoencoder_reconstruction
     arm: slow_drift
@@ -897,7 +897,7 @@ models:
     requirements: {gpu: consigliata, min_windows: 32}
     cost_fit_s: {C1_sim: 4.9, C1_sim_max: 6.7}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre, media su 10 misure"
-    note: "NON e' un modello a parte: e' lstm_ae con modo=ricostruzione, quindi la sua griglia e' GIA' dentro quella di lstm_ae. Cardinalita' 0 a posta: tenerlo come voce separata conterebbe due volte le stesse celle. Resta nell'inventario perche' compare col suo nome nei risultati della notte e chi legge quelle tabelle deve sapere che e' un alias"
+    note: "it is NOT a separate model: it is lstm_ae with modo=ricostruzione, so its grid is ALREADY inside that of lstm_ae. Cardinality 0 on purpose: keeping it as a separate entry would count the same cells twice. It stays in the inventory because it appears under its own name in the results of the night, and whoever reads those tables must know that it is an alias"
 
   - id: lstm_autoencoder_forecast
     arm: slow_drift
@@ -917,7 +917,7 @@ models:
     requirements: {gpu: consigliata, min_windows: 32}
     cost_fit_s: {C1_sim: 3.7, C1_sim_max: 4.8}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre, media su 10 misure"
-    note: "alias come sopra. MISURATO il 17 ottobre: 8/8 creep rilevati a grezzo E a pari, AUC 1,0, cioe' e' il migliore del banco su C1. Il fatto che il migliore sia un alias di un modello la cui griglia non era mai stata aperta e' la ragione di questo file"
+    note: "an alias as above. MEASURED on 17 October: 8/8 creeps detected raw AND at par, AUC 1.0, that is it is the best of the bench on C1. That the best is an alias of a model whose grid had never been opened is the reason for this file"
 
   - id: gru_forecaster
     arm: slow_drift
@@ -955,7 +955,7 @@ models:
     requirements: {gpu: consigliata, min_windows: 32}
     cost_fit_s: {C1_sim: 0.8, C1_sim_notte: 1.3, C2_robot: 9.1, C3_sim_robot: 18.0}
     source_cost: "misurato oggi con _misura_costo_l3.py sui banchi veri di C1 e C2, macchina scarica; C1_sim_notte e' lo stesso fit in contesa su sette lotti, dai log della notte; C3 e' una PREVISIONE con fattore 2 su C2 e va rimisurata"
-    note: "MISURATO il 17 ottobre: 0/8 creep rilevati, AUC 0,498 a grezzo, cioe' oggi e' indistinguibile dal nullo. Il motivo plausibile e' che con orizzonte=10 la rampa lenta rientra nella previsione, e allora orizzonte=1 e' la cella che va misurata: e' il valore che rende il modello un rilevatore di scarto a un passo. Se con la griglia aperta resta a 0/8, quello e' un risultato negativo pubblicabile"
+    note: "MEASURED on 17 October: 0/8 creeps detected, AUC 0.498 raw, that is today it cannot be told apart from the null. The plausible reason is that with orizzonte=10 the slow ramp falls back into the forecast, and then orizzonte=1 is the cell to measure: it is the value that makes the model a one-step deviation detector. If with the grid open it stays at 0/8, that is a publishable negative result"
 
   - id: gru_forecaster_horizon_1
     arm: slow_drift
@@ -974,7 +974,7 @@ models:
     requirements: {gpu: consigliata, min_windows: 32}
     cost_fit_s: {C1_sim: 1.9, C1_sim_max: 2.4}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre"
-    note: "alias di prevseq_gru con orizzonte=1, griglia gia' contata la'"
+    note: "alias of prevseq_gru with orizzonte=1, grid already counted there"
 
   - id: gru_forecaster_horizon_15
     arm: slow_drift
@@ -993,7 +993,7 @@ models:
     requirements: {gpu: consigliata, min_windows: 32}
     cost_fit_s: {C1_sim: 1.9, C1_sim_max: 2.4}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre"
-    note: "alias di prevseq_gru con orizzonte=15"
+    note: "alias of prevseq_gru with orizzonte=15"
 
   - id: conv_forecaster
     arm: slow_drift
@@ -1012,7 +1012,7 @@ models:
     requirements: {gpu: consigliata, min_windows: 32}
     cost_fit_s: {C1_sim: 1.6, C1_sim_max: 1.8}
     source_cost: "log/slow_drift_C1_punteggi_*.log del 17 ottobre"
-    note: "alias di prevseq_gru con rete=conv. E' l'ablazione dichiarata a pari budget di parametri e pari addestramento: serve a separare il merito della ricorrenza da quello della convoluzione causale"
+    note: "alias of prevseq_gru with rete=conv. It is the declared ablation at the same parameter budget and the same training: it separates the merit of the recurrence from that of the causal convolution"
 
   - id: tcn_autoencoder
     arm: slow_drift
@@ -1054,7 +1054,7 @@ models:
     requirements: {gpu: consigliata, min_windows: 32}
     cost_fit_s: {C1_sim: 23.2, C1_sim_notte: 52.6, C2_robot: 153.7, C3_sim_robot: 300.0}
     source_cost: "misurato oggi con _misura_costo_l3.py sui banchi veri di C1 e C2, macchina scarica; C1_sim_notte e' lo stesso fit in contesa su sette lotti, dai log della notte; C3 e' una PREVISIONE con fattore 2 su C2 e va rimisurata"
-    note: "e' il modello piu' caro del banco (153,7 s su C2 contro 9,2 di svdd_seq, 17 volte) perche' n_networks=5 addestra cinque reti per cella. n_networks=1 sta nella griglia proprio per misurare quanto l'insieme aggiunge rispetto al suo costo. 324 celle per 8 semi per 153,7 s fanno 111 ore di GPU sulla sola C2, e 900 ore sulle tre configurazioni: e' il collo di bottiglia della campagna e va messo in coda per primo"
+    note: "it is the most expensive model of the bench (153.7 s on C2 against 9.2 for svdd_seq, 17 times) because n_networks=5 trains five networks per cell. n_networks=1 is in the grid precisely to measure how much the ensemble adds with respect to its cost. 324 cells times 8 seeds times 153.7 s make 111 GPU hours on C2 alone, and 900 hours on the three configurations: it is the bottleneck of the campaign and must be queued first"
 
   - id: transformer_encoder_masked_tail
     arm: slow_drift
@@ -1086,7 +1086,7 @@ models:
     requirements: {gpu: consigliata, min_windows: 32}
     cost_fit_s: {C1_sim: 8.9, C1_sim_notte: 11.2, C2_robot: 39.8, C3_sim_robot: 78.0}
     source_cost: "misurato oggi con _misura_costo_l3.py sui banchi veri di C1 e C2, macchina scarica; C1_sim_notte e' lo stesso fit in contesa su sette lotti, dai log della notte; C3 e' una PREVISIONE con fattore 2 su C2 e va rimisurata"
-    note: "il censimento 06 lo da' a 6/6 in simulazione su tutti e otto i semi, l'unico profondo a riuscirci, e la mia misura del 17 ottobre lo conferma (8/8 a pari, AUC 1,0). I quattro compiti sono quattro maschere di attenzione diverse: il nome 'attn_tail_incr' e' la cella compito=coda piu' obiettivo=incremento, cioe' una sola delle otto combinazioni, e le altre sette non sono mai state provate. Il modulo espone permutation_test(): va eseguita per ogni cella, perche' su questo braccio c'e' un difetto noto per cui la permutazione non azzera gli attraversamenti"
+    note: "an internal review gives it 6/6 in simulation on all eight seeds, the only deep model to do so, and a measurement of 17 October confirms it (8/8 at par, AUC 1.0). The four tasks are four different attention masks: the name 'attn_tail_incr' is the cell task=tail plus objective=increment, that is only one of the eight combinations, and the other seven were never tried. The module exposes permutation_test(): it must be run for every cell, because this arm has a known defect for which the permutation does not zero the crossings"
 
   - id: deep_svdd_segments
     arm: slow_drift
@@ -1128,7 +1128,7 @@ models:
     requirements: {gpu: consigliata, min_windows: 32}
     cost_fit_s: {C1_sim: 1.5, C1_sim_notte: 3.8, C2_robot: 9.2, C3_sim_robot: 18.0}
     source_cost: "misurato oggi con _misura_costo_l3.py sui banchi veri di C1 e C2, macchina scarica; C1_sim_notte e' lo stesso fit in contesa su sette lotti, dai log della notte; C3 e' una PREVISIONE con fattore 2 su C2 e va rimisurata"
-    note: "MISURATO il 17 ottobre: togliere lo stadio sequenziale lo porta da 0,697 a 0,958, cioe' e' il modello che piu' guadagna senza accumulo. ingresso='centrato' e 'centred_diff' sono la via agnostica dentro il modello e hanno il risultato negativo gia' misurato (0 su 5 sotto soglia globale, deep_svdd_seq.py:104-111): restano come ablazione dichiarata. Il codice dichiara che il codificatore gru esiste ed e' misurato 'per non lasciarlo come slogan', quindi la cella gru va riportata"
+    note: "MEASURED on 17 October: removing the sequential stage takes it from 0.697 to 0.958, that is it is the model that gains most without accumulation. ingresso='centrato' and 'centred_diff' are the name-agnostic route inside the model and have the negative result already measured (0 out of 5 under a global threshold, deep_svdd_seq.py:104-111): they stay as a declared ablation. The code declares that the gru variant exists and is measured 'so as not to leave it as a slogan', so the gru cell must be reported"
 
   - id: median_mad_band
     arm: step
@@ -1162,10 +1162,10 @@ models:
     requirements:
       gpu: not_used
       min_windows: 20
-      note: "n_min_samples=150 contro un n_ref mediana di 64 su C1 P0: la maggior parte delle serie non diventa mai pronta e il rilevatore tace. E' il valore del config.yaml, quindi va misurato, ma il numero di serie pronte va riportato per ogni cella"
+      note: "n_min_samples=150 against a median n_ref of 64 on C1 P0: most series never become ready and the detector stays silent. It is the value of config.yaml, so it must be measured, but the number of ready series must be reported for every cell"
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO per cella singola. La cella intera di evaluate_l1.py su C2 e' misurabile dai log della notte"
-    note: "k_gating=1,5 e' il valore della specifica dichiarata, 4,4478 quello del config.yaml (= 3/0,6745, cioe' 3 sigma gaussiani attraverso il MAD) e 3,0 il default di MeanStd. I sei valori sono i tre dichiarati nel progetto piu' tre che salgono, perche' MISURATO il 17 ottobre a k=1,5 la frazione di finestre segnalate sul pulito e' 1,0 con il 23% delle celle fuori banda, cioe' il punto operativo non esiste. La griglia di k serve a trovare il k che sta a un allarme all'ora, e dai conti della notte la regola K su quel punto vuole 73 celle, non 2"
+    note: "k_gating=1.5 is the value of the declared specification, 4.4478 that of config.yaml (= 3/0.6745, that is 3 Gaussian sigma through the MAD) and 3.0 the default of MeanStd. The six values are the three declared in the project plus three that go higher, because, MEASURED on 17 October, at k=1.5 the share of windows flagged on clean data is 1.0 with 23% of the cells out of band, that is the operating point does not exist. The grid of k serves to find the k that gives one alarm per hour, and from the counts of the night the K rule at that point wants 73 cells, not 2"
 
   - id: median_mad_band_k_series
     arm: step
@@ -1187,7 +1187,7 @@ models:
     requirements: {gpu: not_used, min_windows: 20}
     cost_fit_s: {C1_sim: 0.0, C2_robot: 0.0}
     source_cost: "si calcola sulle celle fuori banda gia' prodotte: non richiede riaddestramento"
-    note: "i valori di k_cells NON sono arbitrari: 1 e' la specifica di evaluate_l1.py, 2 e' il punto operativo dichiarato del progetto, 5 e' il default di MultiMethodRunner, e 35, 73, 100 sono i valori MISURATI il 17 ottobre per arrivare rispettivamente a 18, 1 e meno di 1 allarme all'ora sul robot. Il 73 e' il numero che risponde alla domanda vera, e il 2 dichiarato porta il 31,2% di falsi per finestra (gia' noto dal censimento 03) oltre al 92,25% a K=1"
+    note: "the values of k_cells are NOT arbitrary: 1 is the specification of evaluate_l1.py, 2 the declared operating point of the project, 5 the default of MultiMethodRunner, and 35, 73, 100 the values MEASURED on 17 October to reach 18, 1 and less than 1 alarm per hour on the robot respectively. 73 is the number that answers the real question, and the declared 2 brings 31.2% of false alarms per window (already known from an internal review) besides 92.25% at K=1"
 
   - id: voting_ensemble
     arm: step
@@ -1211,10 +1211,10 @@ models:
     requirements:
       gpu: not_used
       min_windows: 20
-      note: "i valori ammessi di voting_rule vanno verificati in ensemble.py prima del lancio: EnsembleVoter dichiara rule='majority' e make_threshold_rule(min_votes)"
+      note: "the admitted values of voting_rule must be checked in ensemble.py before the launch: EnsembleVoter declares rule='majority' and make_threshold_rule(min_votes)"
     cost_fit_s: {C1_sim: null, C2_robot: null}
     source_cost: "NON MISURATO per cella"
-    note: "difetto gia' misurato da riportare: l'insieme dei quattro rilevatori era un voto a uno, cioe' coincideva col singolo migliore su tutte le finestre. Se la griglia di voting_rule non cambia niente, quello e' il risultato. E voting_ensemble.py legge i guasti franchi dal dataset di default se non gli si passa --ds-overt: la prima volta ha letto i dati di luglio (CHECKPOINT difetto 5). L'orchestratore deve passare SEMPRE --ds-overt per esteso"
+    note: "a defect already measured, to report: the ensemble of the four detectors was a one-vote rule, that is it coincided with the best single one on every window. If the grid of voting_rule changes nothing, that is the result. And voting_ensemble.py reads the overt faults from the default dataset if --ds-overt is not passed: the first time it read the data of July (a defect found at an internal checkpoint). The orchestrator must ALWAYS pass --ds-overt in full"
 
   - id: zscore
     arm: step
@@ -1236,7 +1236,7 @@ models:
     requirements: {gpu: not_used, min_windows: 2}
     cost_fit_s: {C1_sim: 0.0, C2_robot: 0.0}
     source_cost: "costo trascurabile: due statistiche per serie"
-    note: "use_robust=true E' MZ di Lee et al. 2025 e va dichiarato col nome, non presentato come nostro (STRATEGIA_SPERIMENTALE.md M18). Difetto dichiarato: con use_robust=false degenera in un rilevatore di qualunque cambiamento sulle serie costanti, perche' std=0 diventa scale=1e-9. La frazione di serie costanti va riportata accanto"
+    note: "use_robust=true IS MZ of Lee et al. 2025 and must be declared by that name, not presented as ours (experimental strategy of the campaign, an internal document). Declared defect: with use_robust=false it degenerates into a detector of any change on constant series, because std=0 becomes scale=1e-9. The share of constant series must be reported next to it"
 
   - id: peaks_over_threshold_interval_rule
     arm: step
@@ -1262,12 +1262,12 @@ models:
     requirements:
       gpu: not_used
       min_windows: 101
-      note: "101 e non 251, e il numero cambia col quantile: MISURATO il 17 ottobre sull'aritmetica del codice (spot.py:90-97 chiede cinque eccessi stretti sopra il quantile, senza pareggi) il ramo a coda chiede n >= 101 col quantile 0,95, n >= 251 col 0,98 e n >= 501 col 0,99. Quindi col 0,95 il ramo a coda si accende per la PRIMA VOLTA su un riferimento per run: su C2_robot P0 la mediana e' 130 e il massimo 233, su C1_sim P0 il massimo e' 149. Col 0,98 non si accende mai su P0 e P1, col 0,99 solo su P3 e P4. L'asse del quantile non e' un dettaglio: decide quale dei due rami gira, e quindi se il moltiplicatore conta"
+      note: "101 and not 251, and the number changes with the quantile: MEASURED on 17 October on the arithmetic of the code (spot.py:90-97 asks for five strict excesses above the quantile, without ties), the tail branch asks for n >= 101 with the quantile 0.95, n >= 251 with 0.98 and n >= 501 with 0.99. So with 0.95 the tail branch turns on for the FIRST TIME on a per-run reference: on C2_robot P0 the median is 130 and the maximum 233, on C1_sim P0 the maximum is 149. With 0.98 it never turns on on P0 and P1, with 0.99 only on P3 and P4. The axis of the quantile is not a detail: it decides which of the two branches runs, and therefore whether the multiplier counts"
     internal_condition:
-      rule: "ogni cella dichiara used_branch e, quando il ramo e' il ripiego, quale dei tre letterali ha deciso la soglia. Una cella che dichiara il ramo a coda con meno di cinque eccessi e' FALLITA"
+      rule: "every cell declares used_branch and, when the branch is the fallback, which of the three literals decided the threshold. A cell that declares the tail branch with fewer than five excesses has FAILED"
     cost_fit_s: {C1_sim: 0.0, C2_robot: 0.0}
     source_cost: "costo trascurabile: due statistiche per serie"
-    note: "il moltiplicatore 3 e' cablato in TRE punti e i tre non sono la stessa cosa: :87 e' il ripiego per n<50, :98 quello per coda rada, :114 un ripiego dentro il ramo a coda in caso di overflow, dove il 3 moltiplica sigma e non l'intervallo. La leva nuova deve toccare tutti e tre e la riga deve dire quale dei tre ha deciso la soglia. Finche' la leva non c'e', questa voce gira con la sola colonna moltiplicatore=3,0 e le altre nove celle si dichiarano NON ESEGUIBILI, non si saltano in silenzio. La sigla EVT, la parola «valori estremi» e la citazione a Siffer et al. KDD 2017 non entrano in nessuna tabella prodotta col ripiego"
+    note: "the multiplier 3 is hard-coded in THREE places and the three are not the same thing: :87 is the fallback for n<50, :98 the one for a sparse tail, :114 a fallback inside the tail branch in case of overflow, where the 3 multiplies sigma and not the interval. The new lever must touch all three, and the row must say which of the three decided the threshold. Until the lever exists, this entry runs with the column multiplier=3.0 only and the other nine cells are declared NOT RUNNABLE, not skipped silently. The acronym EVT, the words 'extreme values' and the citation of Siffer et al. KDD 2017 enter no table produced with the fallback"
 
   - id: adaptive_window
     arm: step
@@ -1287,7 +1287,7 @@ models:
     requirements: {gpu: not_used, min_windows: 10}
     cost_fit_s: {C1_sim: 0.0, C2_robot: 0.0}
     source_cost: "costo trascurabile"
-    note: "NON E' ADWIN: non ha l'istogramma esponenziale di Bifet e Gavalda SDM 2007 e va rinominato (STRATEGIA_SPERIMENTALE.md M20). E' pero' l'unico dei quattro pavimenti che non degenera su serie costante. Due difetti dichiarati: promette di non mutare la finestra e la tronca, e la politica di adattamento si appoggia proprio al troncamento; e non riceve mai fit(), quindi le prime nove finestre non possono innescare deriva (censimento 04)"
+    note: "IT IS NOT ADWIN: it lacks the exponential histogram of Bifet and Gavalda SDM 2007 and must be renamed (experimental strategy of the campaign, an internal document). It is however the only one of the four floors that does not degenerate on a constant series. Two declared defects: it promises not to mutate the window and truncates it, and the adaptation policy relies precisely on the truncation; and it never receives fit(), so the first nine windows cannot trigger a drift (internal review)"
 
   - id: mahalanobis_published_package
     arm: step
@@ -1305,7 +1305,7 @@ models:
     requirements: {gpu: not_used, min_windows: null}
     cost_fit_s: {}
     source_cost: "non applicabile"
-    note: "VERIFICATO il 17 ottobre: il pacchetto non ha una cartella src/, non espone nessun modello importabile e contiene soltanto la riproduzione della tabella 1 di un articolo su quattro CSV congelati di luglio (data_v1/, data_v2/). Il modello che implementa, Mahalanobis per nodo con restringimento di Ledoit-Wolf, E' GIA' nella campagna due volte: mahalanobis_node_ledoit_wolf nel braccio Broken Correlation e maha_window in Slow Drift. Cardinalita' 0 a posta: metterlo nella griglia conterebbe due volte lo stesso modello su dati fuori perimetro"
+    note: "CHECKED on 17 October: the package has no src/ folder, exposes no importable model and contains only the reproduction of table 1 of an article on four frozen CSV files of July (data_v1/, data_v2/). The model it implements, Mahalanobis per node with Ledoit-Wolf shrinkage, IS ALREADY in the campaign twice: mahalanobis_node_ledoit_wolf in the Broken Correlation arm and maha_window in Slow Drift. Cardinality 0 on purpose: putting it in the grid would count the same model twice on data outside the perimeter"
 
   - id: name_free_null
     arm: name_free
@@ -1323,7 +1323,7 @@ models:
     requirements: {gpu: not_used, min_windows: 1}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/name_free_C1_P0.log del 17 ottobre: 384 celle in 126,5 s, cioe' 0,33 s per cella"
-    note: "punteggio costante zero. Qualunque numero diverso da zero viene dall'aggregazione o dalla metrica, non dal modello"
+    note: "constant zero score. Any number other than zero comes from the aggregation or from the metric, not from the model"
 
   - id: name_free_random
     arm: name_free
@@ -1341,7 +1341,7 @@ models:
     requirements: {gpu: not_used, min_windows: 1}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/name_free_C1_P0.log del 17 ottobre"
-    note: "normale standard col seme dichiarato. Pavimento obbligatorio: un modello che non lo batte non sta rilevando niente. Va riportata la DISTRIBUZIONE sugli otto semi, non una statistica sola e mai un sorteggio solo: e' il caso 1 di Kim et al. AAAI 2022 e il protocollo chiede mille estrazioni. MISURATO il 17 ottobre: su 400 semi il VUS-PR del casuale sta fra 0,7672 e 0,8517 con mediana 0,8068, e il seme dichiarato cadeva al 7,5 percentile (RELATION_NOTTE.md:296-302), cioe' il pavimento a un seme era piu' basso del vero e regalava mezzo punto a tutti"
+    note: "standard normal with the declared seed. A mandatory floor: a model that does not beat it is not detecting anything. The DISTRIBUTION over the eight seeds must be reported, not a single statistic and never a single draw: it is case 1 of Kim et al. AAAI 2022, and the protocol asks for a thousand draws. MEASURED on 17 October: over 400 seeds the VUS-PR of the random score lies between 0.7672 and 0.8517 with a median of 0.8068, and the declared seed fell at the 7.5th percentile (an internal report of that night), that is the one-seed floor was lower than the true one and gave half a point to everyone"
 
   - id: name_free_robust_zscore
     arm: name_free
@@ -1359,7 +1359,7 @@ models:
     requirements: {gpu: not_used, min_windows: 1}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/name_free_C1_P0.log del 17 ottobre"
-    note: "massimo di |x| fra le colonne, cioe' la regola per serie dello Step ridotta a una riga. Non ha niente da addestrare: il riferimento sta nello Scalatore. E' il pavimento che decide se la parte multivariata serve. DIFETTO MISURATO il 17 ottobre: ordinare per valore assoluto mette /controller_server primo nel 93% delle run del robot qualunque sia il colpevole, e l'ordinamento va passato alla VARIAZIONE dentro il nodo"
+    note: "maximum of |x| over the columns, that is the per-series rule of the Step reduced to one row. It has nothing to train: the reference lies in the scaler. It is the floor that decides whether the multivariate part is needed. DEFECT MEASURED on 17 October: ranking by absolute value puts /controller_server first in 93% of the runs of the robot whatever the culprit, and the ranking must move to the VARIATION inside the node"
 
   - id: name_free_mahalanobis
     arm: name_free
@@ -1378,7 +1378,7 @@ models:
     requirements: {gpu: not_used, min_windows: 2}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/name_free_C1_P0.log del 17 ottobre"
-    note: "nessun iperparametro per scelta dichiarata e motivata nel sorgente. La sua cardinalita' 1 non e' una dimenticanza"
+    note: "no hyperparameter, by a choice declared and justified in the source. Its cardinality 1 is not an oversight"
 
   - id: name_free_pca
     arm: name_free
@@ -1398,10 +1398,10 @@ models:
     requirements:
       gpu: not_used
       min_windows: 3
-      note: "sotto tre righe il sorgente chiede una componente sola e tira avanti: la cella va registrata come povera, non come rotta. Il numero di celle degeneri va riportato"
+      note: "below three rows the source asks for a single component and carries on: the cell must be recorded as poor, not as broken. The number of degenerate cells must be reported"
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/name_free_C1_P0.log del 17 ottobre"
-    note: "richiede una LEVA NUOVA sulla riga di comando per essere variato. 0,90-0,99 e' l'intervallo in cui la frazione di varianza e' una scelta e non una formalita'"
+    note: "it needs a NEW LEVER on the command line to be varied. 0.90-0.99 is the range in which the share of variance is a choice and not a formality"
 
   - id: name_free_isolation_forest
     arm: name_free
@@ -1421,7 +1421,7 @@ models:
     requirements: {gpu: not_used, min_windows: 2}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/name_free_C1_P0.log del 17 ottobre"
-    note: "e' il modello che in SIMULAZIONE trova il bersaglio 19 volte su 20 senza nomi e sul robot 0-2 su 22. La griglia degli alberi non spieghera' quel salto, e dichiararlo adesso evita di attribuirgli il merito dopo: la differenza sta nei pari, non negli alberi"
+    note: "it is the model that in SIMULATION finds the target 19 times out of 20 without names and on the robot 0-2 out of 22. The grid of the trees will not explain that jump, and declaring it now avoids crediting it later: the difference lies in the peers, not in the trees"
 
   - id: name_free_lof
     arm: name_free
@@ -1441,10 +1441,10 @@ models:
     requirements:
       gpu: not_used
       min_windows: 6
-      note: "il codice prende min(N_NEIGHBOURS, n-1): con 50 vicini e un riferimento di 43 finestre il valore chiesto e quello usato DIVERGONO, e la cella va riportata col numero vero"
+      note: "the code takes min(N_NEIGHBOURS, n-1): with 50 neighbours and a reference of 43 windows the value asked for and the one used DIVERGE, and the cell must be reported with the true number"
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/name_free_C1_P0.log del 17 ottobre"
-    note: "5 e' il minimo in cui il fattore locale e' ancora locale, 50 il valore oltre cui con n_ref 43-233 diventa globale e LOF non e' piu' LOF"
+    note: "5 is the minimum at which the local factor is still local, 50 the value beyond which, with n_ref 43-233, it becomes global and LOF is no longer LOF"
 
   - id: name_free_one_class_svm
     arm: name_free
@@ -1466,7 +1466,7 @@ models:
     requirements: {gpu: not_used, min_windows: 2}
     cost_fit_s: {C1_sim: 0.0}
     source_cost: "log/name_free_C1_P0.log del 17 ottobre"
-    note: "nu e' la quota di valori anomali ammessa nel riferimento: 0,05 e' il default del progetto, 0,01 l'ipotesi di riferimento quasi pulito, 0,25 quella di riferimento contaminato. E' il parametro su cui la contaminazione del riferimento si misura invece di essere assunta"
+    note: "nu is the share of anomalous values admitted in the reference: 0.05 is the default of the project, 0.01 the hypothesis of an almost clean reference, 0.25 that of a contaminated reference. It is the parameter on which the contamination of the reference is measured instead of being assumed"
 
   - id: name_free_lane_axes
     arm: name_free
@@ -1493,7 +1493,7 @@ models:
     requirements: {gpu: not_used, min_windows: null}
     cost_fit_s: {}
     source_cost: "non applicabile"
-    note: "QUESTA E' LA LEVA CHE CONTA, e a differenza degli iperparametri la riga di comando ce l'ha gia'. MISURATO il 17 ottobre: su /move_group i pari sono 120 su 125 nodi, cioe' il riferimento e' quasi tutto il grafo, e con la firma di tipi esatta il nodo resterebbe SOLO. Nessuno dei due estremi funziona. min_peers da 3 a 60 misura dove sta il compromesso, ed e' il primo esperimento della corsia, prima di qualunque iperparametro"
+    note: "THIS IS THE LEVER THAT COUNTS, and unlike the hyperparameters it already has its command-line option. MEASURED on 17 October: on /move_group the peers are 120 out of 125 nodes, that is the reference is almost the whole graph, and with the exact type signature the node would be left ALONE. Neither extreme works. min_peers from 3 to 60 measures where the compromise lies, and it is the first experiment of the lane, before any hyperparameter"
 
   - id: name_free_quantile_depth_share_outside
     arm: name_free
@@ -1521,24 +1521,24 @@ models:
     requirements:
       gpu: not_used
       min_windows: 41
-      note: "41 e' il riferimento piu' corto su cui il cancello e' passato nell'ondata, non una soglia dichiarata dal meccanismo: m_ref_windows min/med/max 41/101/233 e resolution_p 0,0043/0,0098/0,0238 (COLLAUDO.md par. 8 punto 4). Il cancello vero e' PER RUN e sta in cancello(). Qui il numero serve solo a non pianificare celle su un protocollo dove nessuna run potrebbe passare, e su measured_shapes non ne blocca nessuna"
-      state: "nessun parametro appreso. Lo stato e' (nodo, metrica) -> array ordinato dei valori del riferimento di quella run, piu' q95-q05 della cella. Il p si tara sulle finestre pulite della REGISTRAZIONE CORRENTE, che e' piu' stretto del per-piega richiesto"
-      declared_limit: "it judges little more than half of the system: n_judged_nodes 80/87/100 of 146/153/167 live nodes, valid_row_share 0.55-0.67 (COLLAUDO.md par. 8 point 4)"
+      note: "41 is the shortest reference on which the gate passed in the wave, not a threshold declared by the mechanism: m_ref_windows min/med/max 41/101/233 and resolution_p 0.0043/0.0098/0.0238 (an internal test report). The true gate is PER RUN and lies in cancello(). Here the number only serves not to plan cells on a protocol where no run could pass, and on measured_shapes it blocks none"
+      state: "no learned parameter. The state is (node, metric) -> sorted array of the values of the reference of that run, plus q95-q05 of the cell. The p is calibrated on the clean windows of the CURRENT RECORDING, which is stricter than the per-fold calibration asked for"
+      declared_limit: "it judges little more than half of the system: n_judged_nodes 80/87/100 of 146/153/167 live nodes, valid_row_share 0.55-0.67 (the test report of the wave, an internal document)"
     cost_fit_s: {C2_robot: 0.855, C1_sim: 0.25}
     source_cost: "MISURATO DA ME ADESSO attraverso l'esecutore di produzione su una CELLA COMPLETA, C2_robot/P0, seme 0: 42 run giudicate, 40 ok e 2 FALLITE, 35,9 s il motore e 38,60 s di orologio, cioe' 0,855 s per run. Concorda con la scheda, che da' 0,74/0,87/1,10 s per run sul robot e 0,22/0,25/0,31 in simulazione (M7 scheda, tabella `costo per run`). UN CONTROLLO CHE VALE PIU' DEL COSTO: 40 ok e 2 FALLITE su 42 e' la stessa cosa che l'ondata ha chiamato 43 ok e 2 FALLITE su 45, perche' le 45 dell'ondata contengono le TRE run riservate che l'esecutore esclude, e le due bocciate sono le stesse. Il valore C1_sim e' quello della scheda, non mio: non ho girato la simulazione"
     internal_condition:
       name: M7b
     outcome_wave_17_october:
       condition: SATISFIED
-      cells: "43 ok e 2 FALLITE su 45, con il numero che le boccia"
-      false_alarms: "0,0532 contro 0,0357 della barra, cioe' +0,0175: una volta e mezzo, non cinque"
-      attribution: "rango normalizzato del colpevole 0,0353, rango massimo 6 su 85 nodi sul bersaglio difficile; 0,605 per PROCESSO contro 0,395 del nodo costante, 9 run di distacco contro una risoluzione di 3,4. Per NOME fa 1 su 17, cioe' SOTTO il pavimento del nodo costante, e questo va nella stessa riga"
+      cells: "43 ok and 2 FAILED out of 45, with the number that fails them"
+      false_alarms: "0.0532 against 0.0357 of the bar, that is +0.0175: one and a half times, not five"
+      attribution: "normalized rank of the culprit 0.0353, maximum rank 6 out of 85 nodes on the hard target; 0.605 per PROCESS against 0.395 of the constant node, 9 runs of margin against a resolution of 3.4. Per NAME it makes 1 out of 17, that is BELOW the floor of the constant node, and this goes in the same row"
       invariance: "bit for bit on the full matrix, 165,241 cells, WITH the negative control that shows that the test discriminates: the name as a feature gives 85 different cells, a parameter indexed by the name 74, sampling by position 27, the real M7b 0. It is the only invariance test of the wave that has that control"
-      source: "name_free_N/VERDETTO.md par. 2.1, 2.2 e 4.2; name_free_N/COLLAUDO.md par. 8"
+      source: "the report of the name-free wave of 17 October and its test report, internal documents of the campaign (not published)"
     variant_without_names:
       come: "senza nomi per costruzione, e verificato invece che dichiarato"
-      trial: "l'esecutore RIFIUTA --representation diversa da canonical_without_names (run_mechanisms.py:1604-1610) invece di girare e far credere il contrario. Su C3_sim_robot questo e' il vincolo T36, e qui e' l'unica corsia possibile"
-    note: "e' uno dei due che hanno vinto, e la ragione per cui l'ondata vale. Il suo margine e' misurato contro una barra che NON passa la propria prova di invarianza: pooled_training_samples impila i blocchi con `for node in sorted(groups)`, cioe' in ordine alfabetico di nome (mahalanobis_node_ledoit_wolf.py:111-132). Finche' quelle tre righe non sono riparate il confronto e' fra un meccanismo che passa la regola e uno che non la passa, e il margine non va in tabella (VERDETTO.md par. 5 punto 1 e par. 6)"
+      trial: "the executor REFUSES a --representation other than canonical_without_names (run_mechanisms.py:1604-1610) instead of running and suggesting otherwise. On C3_sim_robot this is the constraint T36, and here it is the only possible lane"
+    note: "it is one of the two that won, and the reason why the wave counts. Its margin is measured against a bar that does NOT pass its own invariance test: pooled_training_samples stacks the blocks with `for node in sorted(groups)`, that is in alphabetical order of name (mahalanobis_node_ledoit_wolf.py:111-132). Until those three lines are repaired, the comparison is between a mechanism that passes the rule and one that does not, and the margin does not go in a table (the verdict of the wave, an internal report)"
   - id: name_free_guaranteed_ensemble
     arm: name_free
     role: candidate_primario
@@ -1571,8 +1571,8 @@ models:
     requirements:
       gpu: not_used
       min_windows: 35
-      note: "35 e' il n_cal minimo osservato per nodo, con mediana 57 e massimo 105 (COLLAUDO.md par. 9 punto 4). Il pavimento del p per finestra e' 1/(n_cal+1), cioe' 1/58 alla mediana, e il cancello C1 verifica che il rango 1 sia RAGGIUNGIBILE: e' per run e sta in gate_aritmetico(). Anche qui il numero serve solo a non pianificare celle impossibili"
-      state: "NESSUN parametro tarato. E' la ragione per cui le sei accensioni sigillate sono disponibili come conferma a costo zero di fuga: non c'e' niente, su quelle run, che possa essere stato scelto guardandole"
+      note: "35 is the smallest n_cal observed per node, with a median of 57 and a maximum of 105 (an internal test report). The floor of the p per window is 1/(n_cal+1), that is 1/58 at the median, and the gate C1 checks that rank 1 is REACHABLE: it is per run and lies in gate_aritmetico(). Here too the number only serves not to plan impossible cells"
+      state: "NO calibrated parameter. It is the reason why the six sealed sessions were available as a confirmation at zero cost of leakage: nothing on those runs could have been chosen by looking at them"
       declared_limit: "the conformal p is discrete with a floor of 1/(n_cal+1), so on an episode of four windows every node at the floor has the same combined value bit for bit and the first place DOES NOT EXIST. The honest number is a band: between 1 of 22 alone and 16 of 22 tied, with an expectation of 6.17 when ties are broken by a draw"
     cost_fit_s: {C2_robot: 2.319}
     source_cost: "MISURATO DA ME ADESSO attraverso l'esecutore di produzione su una CELLA COMPLETA, C2_robot/P0, seme 0: 42 run giudicate, 26 ok e 16 FALLITE, 97,4 s il motore e 98,76 s di orologio, cioe' 2,319 s per run. E' il piu' caro dei nove. Su una prova a 3 run: 2 ok e 1 FALLITA sul cancello aritmetico, col suo numero, scalino raggiungibile 0,0003219 contro la barra del rango 1 0,0001568 a r=3, n_cal=65, m=119. ATTENZIONE: le 17 valide e 5 FALLITE dell'ondata sono sul sottoinsieme con bersaglio /move_group, 22 run; su tutte e 42 il conto e' 26 e 16, e i due denominatori non si confondono. C1_sim NON MISURATO da me e non lo stimo"
@@ -1580,13 +1580,13 @@ models:
       name: M8
     outcome_wave_17_october:
       condition: SATISFIED
-      cells: "17 valide e 5 FALLITE, col numero che le boccia"
-      attribution: "il miglior numero dell'ondata. Rango normalizzato 0,0084, cioe' rango 1 su 119 candidati; copertura dell'insieme 17 su 17; cardinalita' mediana 6 su 119, cioe' 20,8 volte meglio del sorteggio a pari cardinalita' (0,0480)"
+      cells: "17 valid and 5 FAILED, with the number that fails them"
+      attribution: "the best number of the wave. Normalized rank 0.0084, that is rank 1 out of 119 candidates; coverage of the set 17 out of 17; median cardinality 6 out of 119, that is 20.8 times better than a draw of the same cardinality (0.0480)"
       invariance: "18 of 18 bit for bit, 149 to 166 nodes renamed per run, the same set after the inverse map, all 19 numeric fields identical. Non-vacuity is checked on three axes: the order of processing changes, the positional sequence differs, the multiset is identical. It is the second non-vacuous test of the eight, after M7"
-      source: "name_free_N/VERDETTO.md par. 2.2 e 4.2; name_free_N/COLLAUDO.md par. 9"
+      source: "the report of the name-free wave of 17 October and its test report, internal documents of the campaign (not published)"
     variant_without_names:
       come: "senza nomi per costruzione, e verificato: C4 passa 18 su 18 con la prova di non vacuita' accanto"
-    note: "e' il secondo dei due che hanno vinto, e sta ACCANTO a name_free_quantile_depth_share_outside e non al suo posto: risponde a una domanda diversa, l'insieme invece dell'ordinamento. Il VERDETTO raccomanda i due assieme. La voce di letteratura che manca al braccio e' dichiarata e non verificata: Jin e Candes, «Selection by Prediction with Conformal p-values», JMLR 24, 2023, e il PDF e' una richiesta aperta a Michele"
+    note: "it is the second of the two that won, and it stands BESIDE name_free_quantile_depth_share_outside, not in its place: it answers a different question, the set instead of the ranking. The verdict of the wave (an internal report) recommends the two together. The literature entry that the arm lacks is declared and not checked: Jin and Candes, 'Selection by Prediction with Conformal p-values', JMLR 24, 2023; it was not read, so it is not cited"
 
   - id: name_free_quantile_depth_max
     arm: name_free
@@ -1622,11 +1622,11 @@ models:
     outcome_wave_17_october:
       condition: SATISFIED
       cells: "43 ok e 2 FALLITE su 45"
-      false_alarms: "0,0876 contro 0,0357 della barra, cioe' DUE VOLTE E MEZZO. Il mandato dice che il prezzo si paga sui falsi, e questa riga conta quanto la prima"
-      attribution: "0 su 17 per nome e 0,442 per processo contro 0,395 del nodo costante, cioe' 2 run: INDISTINGUIBILE dal pavimento. Rango normalizzato 0,1786, cioe' cinque volte peggio di name_free_quantile_depth_share_outside"
-      source: "name_free_N/VERDETTO.md par. 2.1, 2.2, 4.2 e 4.3"
+      false_alarms: "0.0876 against 0.0357 of the bar, that is TWO AND A HALF TIMES. The brief of the wave says that the price is paid on the false alarms, and this row counts as much as the first"
+      attribution: "0 out of 17 per name and 0.442 per process against 0.395 of the constant node, that is 2 runs: INDISTINGUISHABLE from the floor. Normalized rank 0.1786, that is five times worse than name_free_quantile_depth_share_outside"
+      source: "the report of the name-free wave of 17 October and its test report, internal documents of the campaign (not published)"
     variant_without_names: {come: "senza nomi per costruzione, provata con il controllo negativo"}
-    note: "e' il braccio da mettere APPAIATO a name_free_quantile_depth_share_outside in ogni tabella, mai da solo: le due voci sono lo stesso codice con un aggregatore diverso, quindi il confronto fra loro e' il piu' pulito dell'ondata, e il dato appaiato c'e' per costruzione"
+    note: "it is the arm to put PAIRED with name_free_quantile_depth_share_outside in every table, never alone: the two entries are the same code with a different aggregator, so the comparison between them is the cleanest of the wave, and the paired data exist by construction"
 
   - id: name_free_canonical_variation
     arm: name_free
@@ -1656,7 +1656,7 @@ models:
     requirements:
       gpu: not_used
       min_windows: null
-      note: "il requisito vero e' il canonico vivo, non un numero di finestre: la condizione C1-C3 verifica che zero modelli siano legati a un nome e che il modello canonico non sia None. Con una soglia troppo alta il canonico muore e la cella restituisce 0,224, cioe' esattamente il pavimento nullo, e quello sembra un risultato. E' l'errore misurato da cui nasce la regola della condizione interna (trial_without_names/RISULTATO.md:38-40)"
+      note: "the true requirement is the canonical model alive, not a number of windows: the condition C1-C3 checks that zero models are bound to a name and that the canonical model is not None. With too high a threshold the canonical model dies and the cell returns 0.224, exactly the null floor, and that looks like a result. It is the measured error from which the rule of the internal condition comes (an internal report of the trial without names)"
       folder_of_lavoro: "its main calls os.chdir(REPO): the executor saves and restores the folder, or the next cell would run elsewhere (run_mechanisms.py, note of the registry)"
     cost_fit_s: {C2_robot: 2.43}
     source_cost: "MISURATO DA ME ADESSO, C2_robot/P0, 3 run, seme 0: 7,3 s il motore su 3 run, 8,69 s di orologio. Tutte e tre le celle FALLITE"
@@ -1666,10 +1666,10 @@ models:
       se_falla: "cella FALLITA"
     outcome_wave_17_october:
       condition: FAILED
-      number_that_fails: "la permutazione dei nomi esce DIVERSA in 8 run su 8. C4: il punteggio non porta il livello del nodo in 4 run su 57"
-      source: "name_free_N/VERDETTO.md par. 3 e par. 5 punto 1; COLLAUDO.md par. 2"
+      number_that_fails: "the permutation of the names comes out DIFFERENT in 8 runs out of 8. C4: the score does not carry the level of the node in 4 runs out of 57"
+      source: "the report of the name-free wave of 17 October and its test report, internal documents of the campaign (not published)"
     variant_without_names: {come: "senza nomi per costruzione: e' la corsia canonica piu' l'ordinamento per variazione"}
-    note: "la riparazione «ordinamento per variazione» che il mandato dichiara obbligatoria e' INERTE nella forma in cui viene scritta, e lo dicono tre misure indipendenti: M1 zero celle in meglio su quaranta, M2 primo posto e rango identici su sei bracci, M8 la forma debole 6 su 21 contro 6 su 21. Quello che porta e' il rango conforme DENTRO il nodo, non un centro ne' una scala (VERDETTO.md par. 5 punto 3)"
+    note: "the repair 'ranking by variation' that the brief of the wave declares mandatory is INERT in the form in which it is written, and three independent measurements say so: M1 zero cells better out of forty, M2 first place and rank identical on six arms, M8 the weak form 6 out of 21 against 6 out of 21. What it brings is the conformal rank INSIDE the node, not a centre nor a scale (the verdict of the wave, an internal report)"
 
   - id: name_free_local_density
     arm: name_free
@@ -1700,7 +1700,7 @@ models:
     requirements:
       gpu: not_used
       min_windows: null
-      note: "il requisito dichiarato dalla scheda e' il riferimento sopra 20.000 righe, condizione C5, vera 57 su 57: e' un conto di RIGHE, non di finestre, e non si traduce in min_windows senza inventare il numero di nodi"
+      note: "the requirement declared by the sheet is the reference above 20,000 rows, condition C5, true in 57 out of 57: it is a count of ROWS, not of windows, and it does not translate into min_windows without inventing the number of nodes"
       cost_of_variant_raccomandata: "anchor A1 is NOT practicable: 45-59 s per cell against 0.22 s, because the questions are 150 nodes and not twenty thousand cells (M2 sheet par. 9)"
     cost_fit_s: {C2_robot: 0.4}
     source_cost: "MISURATO DA ME ADESSO, C2_robot/P0, 3 run, seme 0: 1,2 s il motore su 3 run, 2,24 s di orologio, tutte e tre FALLITE. Il numero e' basso perche' la cella si ferma presto sulla condizione: la scheda da' 3,1 / 11,3 / 20,4 s per cella sul braccio per_point e 0,12-0,28 sui due per nodo (M2 scheda, riga `secondi per cella`), piu' i 45-59 s dell'ancora A1. Il valore qui dentro NON e' il costo di una cella completa e va rifatto dopo la prima ondata vera"
@@ -1709,10 +1709,10 @@ models:
       se_falla: "cella FALLITA"
     outcome_wave_17_october:
       condition: FAILED
-      number_that_fails: "C7: permutazione diversa 0 su 8, DECISIONE cambia in 3-5 run su 8, rango del bersaglio da 67 a 27, denominatore +444% relativo. C2: il 42,9-64,9% della distanza quadra viene da coordinate mancanti contro una soglia di 0,05, e il 57,6-69,4% dei primi dieci vicini ha la maschera di mancanza IDENTICA"
-      source: "name_free_N/VERDETTO.md par. 3 e par. 4.2 punto 8; COLLAUDO.md par. 3"
+      number_that_fails: "C7: different permutation 0 out of 8, DECISION changes in 3-5 runs out of 8, rank of the target from 67 to 27, denominator +444% relative. C2: 42.9-64.9% of the squared distance comes from missing coordinates against a threshold of 0.05, and 57.6-69.4% of the first ten neighbours have an IDENTICAL missingness mask"
+      source: "the report of the name-free wave of 17 October and its test report, internal documents of the campaign (not published)"
     variant_without_names: {come: "senza nomi per costruzione"}
-    note: "il rilevatore di uscita dal grappolo e' un quantile scelto da noi e la scheda dimostra che non e' robusto: su 2 run su 57 il tetto esce 2,04e9 e 2,77e9 contro un intervallo 10,4-242,4 sulle altre 55. Il PDF che servirebbe, Mind the Gap, arXiv:2602.18777, e' una richiesta aperta a Michele e non va nel .bib finche' non e' aperto"
+    note: "the detector of exit from the cluster is a quantile chosen by us, and the sheet shows that it is not robust: on 2 runs out of 57 the ceiling comes out at 2.04e9 and 2.77e9 against a range of 10.4-242.4 on the other 55. The paper that would be needed, Mind the Gap, arXiv:2602.18777, was not read, so it is not cited"
 
   - id: name_free_shared_conformal
     arm: name_free
@@ -1744,7 +1744,7 @@ models:
       gpu: not_used
       min_windows: 40
       min_nodes: 50
-      note: "40 finestre e 50 nodi vengono dalla colonna `costo` del VERDETTO par. 2.1 per questa riga, e il 50 e' verificato nel sorgente come MIN_NODES_POOL, cioe' il cancello C1. Su measured_shapes nessuna coppia (configurazione, protocollo) scende sotto 40, quindi il numero non blocca celle: serve a dichiarare il requisito, non a potare"
+      note: "40 windows and 50 nodes come from the cost column of the verdict of the wave (an internal report) for this row, and the 50 is checked in the source as MIN_NODES_POOL, that is the gate C1. On measured_shapes no pair (configuration, protocol) goes below 40, so the number blocks no cell: it serves to declare the requirement, not to prune"
       protocols: "P0 SOLO, e lo dice il registro dell'esecutore. Il piano genera comunque una cella per ogni protocollo del dataset, e su P1, P3 e P4 l'esecutore stampa «M3 non accetta P1: non eseguo» e la cella esce senza righe: vedi limits_of_plan nel blocco di chiusura"
     cost_fit_s: {C2_robot: 2.73}
     source_cost: "MISURATO DA ME ADESSO, C2_robot/P0, 3 run, seme 0: 8,2 s il motore, 9,18 s di orologio, e il meccanismo ha emesso 65 RIGHE da 3 run, 44 ok e 21 FALLITE, perche' spazza le sue quattro varianti e i suoi embarghi dentro la cella. Il costo per run e' 2,73 s; il costo per RIGA e' 0,13 s, e sono due numeri diversi che non vanno confusi"
@@ -1752,10 +1752,10 @@ models:
       name: M3
     outcome_wave_17_october:
       condition: FAILED
-      number_that_fails: "C3: 2,249 e 2,097 contro una soglia di 2,0 dichiarata prima. C4: passa nel 25-27% delle celle con 2,2 volte la dispersione binomiale. In tutto 87 celle valide su 720 sul robot e 0 su 656 in simulazione, e nessun insieme di run comune agli otto semi"
-      source: "name_free_N/VERDETTO.md par. 3, 4.2 punto 6 e 5 punto 9; COLLAUDO.md par. 4"
+      number_that_fails: "C3: 2.249 and 2.097 against a threshold of 2.0 declared beforehand. C4: it passes in 25-27% of the cells with 2.2 times the binomial dispersion. In all 87 valid cells out of 720 on the robot and 0 out of 656 in simulation, and no set of runs common to the eight seeds"
+      source: "the report of the name-free wave of 17 October and its test report, internal documents of the campaign (not published)"
     variant_without_names: {come: "senza nomi per costruzione: la taratura in comune e' esattamente il contrario di un parametro per nome"}
-    note: "il reperto di M3 che va in ogni tabella non e' il suo numero: e' il PAVIMENTO di chi allarma sempre, che fa range F1 0,3172-0,3229 e che nessuna delle tre corsie della barra batte. Quel pavimento non era in nessuna tabella dell'ondata e cambia la lettura di tutte. Cita sei voci di letteratura, nessuna verificata da chi l'ha citata, e nessuna va nel .bib finche' non e' aperta"
+    note: "the finding of M3 that goes in every table is not its number: it is the FLOOR of the detector that always alarms, which gives range F1 0.3172-0.3229 and which none of the three lanes of the bar beats. That floor was in no table of the wave and changes the reading of all of them. It cites six literature entries, none checked by whoever cited them, and none is cited until it has been read"
 
   - id: name_free_graph_jump
     arm: name_free
@@ -1776,7 +1776,7 @@ models:
     blocked_grid:
       phi: [0.50, 0.20]
       toll_fin: [1, 3]
-      reason: "non e' una griglia che ho scelto io: sono le DUE COSTANTI DICHIARATE dal modulo, PHI_DECLARED e TOLL_FIN, cioe' potatura primaria e secondaria e tolleranza in finestre ai bordi del degrado. L'ondata le ha girate tutte e tre le configurazioni e i file sono sul disco (M4_outcomes_phi050.json, M4_outcomes_phi020.json, M4_outcomes_toll3.json): 0 celle valide in tutte e tre. Spazzarle di nuovo serve a sapere se il fallimento era della potatura o del grafo"
+      reason: "it is not a grid chosen by hand: they are the TWO CONSTANTS DECLARED by the module, PHI_DECLARED and TOLL_FIN, that is primary and secondary pruning and the tolerance in windows at the edges of the degradation. The wave ran all three configurations and the files are on disk (M4_outcomes_phi050.json, M4_outcomes_phi020.json, M4_outcomes_toll3.json): 0 valid cells in all three. Sweeping them again serves to know whether the failure was of the pruning or of the graph"
     fixed:
       graph_json: {value: "richiesto"}
     stochastic: false
@@ -1794,10 +1794,10 @@ models:
     outcome_wave_17_october:
       condition: FAILED
       which_dropped: "sette cancelli su sette"
-      number_that_fails: "0 celle valide su 19 sul robot e 0 su 16 in simulazione, in tutte e tre le configurazioni. G2 scatta 18/19, G4 19/19, G5 12/19"
-      source: "name_free_N/VERDETTO.md par. 3, 4.2 punto 9 e 5 punto 4; COLLAUDO.md par. 5"
+      number_that_fails: "0 valid cells out of 19 on the robot and 0 out of 16 in simulation, in all three configurations. G2 fires 18/19, G4 19/19, G5 12/19"
+      source: "the report of the name-free wave of 17 October and its test report, internal documents of the campaign (not published)"
     variant_without_names: {come: "senza nomi per costruzione: usa la topologia e non i nomi"}
-    note: "la sua unica voce di letteratura e' dichiarata NON VERIFICATA, Orchard e altri, NeurIPS 2025, arXiv 2406.05014, e la sua garanzia e' VUOTA sui nostri dati perche' il grafo ROS non e' un polytree in 35 run su 35. Non va nel .bib"
+    note: "its only literature entry is declared NOT CHECKED, Orchard et al., NeurIPS 2025, arXiv 2406.05014, and its guarantee is VOID on our data because the ROS graph is not a polytree in 35 runs out of 35. It is not cited"
 
   - id: name_free_borrowed_correlation
     arm: name_free
@@ -1817,7 +1817,7 @@ models:
     declared_cardinality: 1
     blocked_grid:
       only_structure: [false, true]
-      reason: "true presta la sola STRUTTURA della correlazione e non i suoi valori, cioe' separa «ha trasferito la struttura» da «ha trasferito le statistiche». E' la stessa separazione che l'asse dell'adattamento chiama A1p, e qui costa un argomento booleano invece di uno stadio da scrivere. Senza questo braccio i due effetti stanno nello stesso numero"
+      reason: "true lends only the STRUCTURE of the correlation and not its values, that is it separates 'it transferred the structure' from 'it transferred the statistics'. It is the same separation that the adaptation axis calls A1p, and here it costs a boolean argument instead of a stage to write. Without this arm the two effects are in the same number"
     fixed:
       seeds: {value: "gli otto congelati"}
     stochastic: false
@@ -1825,17 +1825,17 @@ models:
     requirements:
       gpu: not_used
       min_windows: null
-      structural_cost: "a fit PER NODE, 95 models per run (VERDETTO.md par. 2.1, cost column). It is the heaviest mechanism of the nine by number of models, and the lightest by detection latency: a median of 17.8 s against 119.8 s of the canonical one and 35.6 s of the lane with names. CAREFUL: those 17.8 s are LATENCY, not cost, and confusing them is the easy mistake on this line"
+      structural_cost: "a fit PER NODE, 95 models per run (the cost column of the report of the wave, an internal document). It is the heaviest mechanism of the nine by number of models, and the lightest by detection latency: a median of 17.8 s against 119.8 s of the canonical one and 35.6 s of the lane with names. CAREFUL: those 17.8 s are LATENCY, not cost, and confusing them is the easy mistake on this line"
     cost_fit_s: {C2_robot: 1.37}
     source_cost: "MISURATO DA ME ADESSO, C2_robot/P0, 3 run, seme 0: 4,1 s il motore su 3 run, 5,83 s di orologio, 1 cella ok e 2 FALLITE. Delle due, una ha riprodotto la condizione C2 con un numero suo: banda di d2/p fra i semi 0,8036 oltre la soglia; l'altra e' uscita «C2 NON CALCOLABILE: nessun seme utilizzabile»"
     internal_condition:
       name: M5
     outcome_wave_17_october:
       condition: FAILED
-      number_that_fails: "C2: banda di d2/p fra i semi 0,479 contro una soglia di 0,30, stabile in 2 run su 19. C3: in simulazione il peso esce 1,0000 MEDIANO su 48 run su 48, cioe' il meccanismo E' il braccio pool e non ha diritto a un nome nuovo"
-      source: "name_free_N/VERDETTO.md par. 3, 4.2 punto 5 e par. 6; COLLAUDO.md par. 6"
+      number_that_fails: "C2: band of d2/p between the seeds 0.479 against a threshold of 0.30, stable in 2 runs out of 19. C3: in simulation the weight comes out at 1.0000 MEDIAN on 48 runs out of 48, that is the mechanism IS the pool arm and has no right to a new name"
+      source: "the report of the name-free wave of 17 October and its test report, internal documents of the campaign (not published)"
     variant_without_names: {come: "senza nomi per costruzione: presta dai pari e non guarda il nome"}
-    note: "il collaudo aggiunge due rilievi che cambiano la lettura: la misura e' su DUE SEMI SU OTTO, e l'intestazione include le sigillate, 0,7328 contro 0,7190 senza. Scrive anche un CSV accanto al proprio file e quello non si sposta: la cella porta il percorso"
+    note: "the test adds two findings that change the reading: the measure is on TWO SEEDS OUT OF EIGHT, and the header includes the sealed sessions, 0.7328 against 0.7190 without. It also writes a CSV next to its own file, and that one does not move: the cell carries the path"
 
   - id: name_free_self_history
     arm: name_free
@@ -1866,7 +1866,7 @@ models:
       gpu: not_used
       min_windows: null
       memory_mb: 584
-      note: "il requisito vero e' per NODO e non per run: servono almeno min_columns colonne di comportamento VIVE nella storia pulita del nodo, e la condizione C3 chiede che la quota di nodi giudicabili passi il 60%. Sul robot ne passa il 56,21%, in simulazione l'87,50%: e' una proprieta' della macchina, non una soglia da tarare"
+      note: "the true requirement is per NODE and not per run: at least min_columns behaviour columns must be ALIVE in the clean history of the node, and the condition C3 asks that the share of judgeable nodes exceed 60%. On the robot 56.21% of them pass, in simulation 87.50%: it is a property of the machine, not a threshold to calibrate"
     cost_fit_s: {C2_robot: 0.83}
     source_cost: "MISURATO DA ME ADESSO, C2_robot/P0, 3 run, seme 0: 2,5 s il motore su 3 run, 3,66 s di orologio, 0 celle ok e 3 FALLITE. E' basso perche' la condizione boccia presto. Il costo di una cella COMPLETA e' nella scheda ed e' un altro ordine di grandezza: 288 s per braccio con otto semi e 45 run, piu' 216 s dalla fine del ciclo alla scrittura di M6_conditions.json, su una macchina che aveva addosso altri sei processi (M6 scheda:304). Il valore qui dentro va rifatto dopo la prima ondata vera"
     internal_condition:
@@ -1874,10 +1874,10 @@ models:
       where_it_is_computed: "one_run(...).condizioni, campo `esito`"
     outcome_wave_17_october:
       condition: FAILED
-      number_that_fails: "nodi giudicati 0,5621 contro il 60% dichiarato, su 360 celle su 360. In simulazione C3 passa a 0,8750 ma cadono C1 e C2: il compito pretesto e' INERTE e l'ablazione da' numeri identici su 41 run su 41"
-      source: "name_free_N/VERDETTO.md par. 3, par. 4.2 punto 4 e par. 7; COLLAUDO.md par. 7"
+      number_that_fails: "judged nodes 0.5621 against the declared 60%, on 360 cells out of 360. In simulation C3 passes at 0.8750 but C1 and C2 fall: the pretext task is INERT and the ablation gives identical numbers on 41 runs out of 41"
+      source: "the report of the name-free wave of 17 October and its test report, internal documents of the campaign (not published)"
     variant_without_names: {come: "senza nomi per costruzione: il nodo si confronta con la propria storia, e la storia non ha bisogno del nome"}
-    note: "la sua invarianza PASSA, 0 righe diverse su 109.415, ed e' una delle quattro che passano. Il suo fallimento e' sulla quota di nodi, non sui nomi"
+    note: "its invariance PASSES, 0 different rows out of 109,415, and it is one of the four that pass. Its failure is on the share of nodes, not on the names"
 
   - id: adaptation_axes
     arm: cross_sectional
@@ -1896,10 +1896,10 @@ models:
       ricetta_A3: {value: "lr per 0,1, epoche invariate, nessun congelamento"}
     mandatory_negative_check:
       counts: [loaded_modules, reduced_optimizers, changed_tensors, identical_rows_to_cold]
-      rule: "se un conteggio e' ZERO l'adattamento NON e' avvenuto e la riga VA BUTTATA, non interpretata"
+      rule: "if a count is ZERO the adaptation did NOT happen and the row MUST BE DISCARDED, not interpreted"
       source: "the rules of the campaign"
     internal_condition:
-      rule: "ogni cella di adattamento dichiara i quattro conteggi e la classe S della tassonomia che ha ricaricato. Una cella con conteggi a zero su un braccio diverso da A0 e' FALLITA"
+      rule: "every adaptation cell declares the four counts and the S class of the taxonomy that it reloaded. A cell with counts at zero on an arm other than A0 has FAILED"
     taxonomy_of_cosa_si_reload:
       source: "RICERCA_ADAPTATION_20260824.md:345, leggibile dal codice del fit() PRIMA di misurare"
       fault_classes: {S0: "struttura indipendente dai dati", S1: "posizione e scala per canale", S2: "forma e code", S3: "dipendenza: covarianze, sottospazi, coefficienti AR", S4: "pesi a gradiente", S5: "calibrazione del punteggio"}
@@ -1908,7 +1908,7 @@ models:
     requirements:
       gpu: "consigliata solo per A3"
       min_windows: 24
-      note: "24 finestre, cioe' quattro minuti di prologo, e' il budget reale di una macchina nuova. A 24 finestre non si stimano ne' i pesi (i pozzi misurati sono 4.312 e 26.574 finestre) ne' le code (il ramo 0,98 vuole n >= 251): quindi nel budget vero ritarare non e' una preferenza, e' l'unica mossa disponibile (RICERCA_ADAPTATION_20260824.md:345)"
+      note: "24 windows, that is four minutes of prologue, is the real budget of a new machine. At 24 windows neither the weights (the measured wells are 4,312 and 26,574 windows) nor the tails (the 0.98 branch wants n >= 251) can be estimated: so within the real budget recalibrating is not a preference, it is the only move available (an internal research note on adaptation)"
     cost_fit_s:
       A0_cold: 0.0
       A1_recalibration: 0.0399
@@ -1917,7 +1917,7 @@ models:
       A3_fine_tuning: "il costo del fit del modello per il numero di epoche della ricetta"
     source_cost: "la ritaratura e' misurata: 0,0399 s per tutto il banco, 0,0005 s per run (FROM_VALUTARE_AFTER_CAMPAIGN.md:144). Il valore 0,7 s dichiarato per mesi era un braccio diverso e non si cita"
     statistic: "paired comparison by boot between arms: median of the paired differences and the count of better, worse and equal, never the mean of a column; no p-value on the transfer, three folds give a floor of 0.25"
-    note: "il criterio di adozione di un braccio pre-addestrato e' dichiarato e severo: deve battere la ritaratura su ALMENO DUE MACCHINE e su TUTTE le famiglie, con confronto appaiato e canale dell'iniettore spento (FROM_VALUTARE_AFTER_CAMPAIGN.md:140). E il pavimento di un braccio pre-addestrato non e' il modello nullo: e' il CORPO CON PESI DISTRUTTI piu' un ricostruttore banale a zero parametri (:140)"
+    note: "the adoption criterion of a pre-trained arm is declared and strict: it must beat the recalibration on AT LEAST TWO MACHINES and on ALL the families, with a paired comparison and the channel of the injector off (an internal note of the campaign). And the floor of a pre-trained arm is not the null model: it is the BODY WITH DESTROYED WEIGHTS plus a trivial reconstructor with zero parameters"
 
   - id: name_free_prototype_distance
     arm: name_free

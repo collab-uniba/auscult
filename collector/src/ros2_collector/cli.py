@@ -58,9 +58,22 @@ logging.basicConfig(
 # Argument parsing
 # ═══════════════════════════════════════════════════════════════════════════
 
+
+# The reasons for a session without trace are written to session_info.json as the recorded sessions wrote them
+# (`trace_disabled_reason`, docs/collector/DOCUMENTATION.md, section 11); the screen and the log show them in English.
+_REASONS_SHOWN = {"opzione --no-trace": "--no-trace",
+                  "trace.enabled=false nel config": "trace.enabled=false in the configuration"}
+
+
+def shown_reason(reason: str) -> str:
+    """The reason for a session without trace, as the screen and the log show it."""
+    return _REASONS_SHOWN.get(reason, reason)
+
+
 def parse_args() -> argparse.Namespace:
     """Parse command-line arguments."""
     parser = argparse.ArgumentParser(
+        prog="ros2-collector",
         description="ROS 2 Runtime Collector: LTTng trace and system metrics",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
@@ -215,7 +228,7 @@ def main():
     print(f"  Output:     {config['output_dir']}")
     print(f"  GPU:        {gpu_status}")
     if not trace_enabled:
-        print(f"  Trace:      OFF ({config['trace'].get('motivo') or 'trace.enabled=false'})")
+        print(f"  Trace:      OFF ({shown_reason(config['trace'].get('motivo') or 'trace.enabled=false')})")
     print(f"  Description: {session_description}")
     print("=" * 60)
 
@@ -241,7 +254,7 @@ def main():
                                           "trace.enabled=false nel config")
         log.warning("TRACE OFF (%s): no LTTng session, no "
                     "ctf/, trace columns unmeasured on every row. "
-                    "Only the system columns remain.", state.trace_disabled_reason)
+                    "Only the system columns remain.", shown_reason(state.trace_disabled_reason))
 
     # ── Snapshot of the ROS graph (graph.json) ──
     # At the start of the recording, before the threads: the *_init tracepoints fire when the nodes are built, before tracing starts, so the graph is in no trace.

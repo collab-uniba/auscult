@@ -32,7 +32,7 @@ DEFAULT_CONFIG = {
 
     # What to save: "raw" (one row per LTTng event), "aggregated" (one row
     # per node per window), or "both".
-    "save_mode": "both",
+    "save_mode": "aggregated",
 
     # Where the trace events are analysed.
     #
@@ -54,7 +54,7 @@ DEFAULT_CONFIG = {
     #
     # It also makes the aggregation repeatable: window_seconds can be changed
     # and the run re-analysed without occupying the robot again.
-    "capture_mode": "live",
+    "capture_mode": "disk",
 
     # Who decodes the trace in live mode.
     #
@@ -76,10 +76,10 @@ DEFAULT_CONFIG = {
 
     # CSV file rotation: every N minutes a new file is opened
     # (aggregated_000.csv, aggregated_001.csv, ...). 0 = no rotation.
-    "rolling_minutes": 30,
+    "rolling_minutes": 0,
 
-    # Duration of each aggregation window in seconds. The shipped config.yaml sets 10, the value of every recorded session: this packaged default applies only when no configuration file is read.
-    "window_seconds": 5,
+    # Duration of each aggregation window in seconds: 10, the value of every recorded session.
+    "window_seconds": 10,
 
     # Margin, in TRACE time, past a window's end before it is written: the
     # window is closed once the watermark (highest event timestamp seen)
@@ -108,15 +108,25 @@ DEFAULT_CONFIG = {
     # ── `discovery` section (hosted nodes): DELIBERATELY not here ──
     # The "discovery" key has no default in this dictionary, on purpose: with the section absent the discovery warns "Could not find PID" for every unmatched node at every cycle. Its presence, even empty, enables the warning once per node, the periodic summary and the `attribuzione_pid` block in session_info.json. If it had a default, every session would declare in session_info.json a choice the user did not make. Structure and comments of the fields (`ospiti`, `ospitati_ignoti`, `riepilogo_ogni_cicli`): config.yaml and discovery.py.
 
-    # LTTng tracepoints to enable when no configuration file is read. The shipped config.yaml enables twelve, among them rcl_publish instead of rclcpp_publish and rmw_take, which the take columns need:
-    #   callback_start/end   when a subscription, timer or service callback runs
-    #   rclcpp_publish       when a message is published
-    #   rcl_node_init        when a new node is created (for PID discovery)
+    # LTTng tracepoints to enable: the twelve of every recorded session (the shipped config.yaml lists them too).
+    #   callback_start/end          when a subscription, timer or service callback runs
+    #   rcl_publish                 when a message is published
+    #   rcl_node_init               when a new node is created (for PID discovery)
+    #   the *_init and *_added      the handles of subscriptions and timers, to bind callbacks to their node
+    #   rmw_take                    when a message is taken from the middleware (the take columns)
     "tracepoints": [
         "ros2:callback_start",
         "ros2:callback_end",
-        "ros2:rclcpp_publish",
+        "ros2:rcl_publish",
         "ros2:rcl_node_init",
+        "ros2:rcl_subscription_init",
+        "ros2:rclcpp_subscription_init",
+        "ros2:rclcpp_subscription_callback_added",
+        "ros2:rcl_publisher_init",
+        "ros2:rcl_timer_init",
+        "ros2:rclcpp_timer_link_node",
+        "ros2:rclcpp_timer_callback_added",
+        "ros2:rmw_take",
     ],
 
     # ── LTTng trace on or off ──
@@ -178,7 +188,7 @@ DEFAULT_CONFIG = {
 
         # GPU metrics via pynvml. Requires: pip3 install nvidia-ml-py
         # Only works with NVIDIA GPUs. If True but pynvml is not installed, the columns exist in the CSV and are empty in schema 2 (0 in schema 1).
-        "gpu_metrics": False,
+        "gpu_metrics": True,
     },
 
     # ── Output schema 2 (the `onesta` section) ──
@@ -190,7 +200,7 @@ DEFAULT_CONFIG = {
     # With enabled=false the output format is schema 1 (schema_version 1), so sessions recorded in schema 1 are reprocessed as they are.
     # It can also be a plain boolean (onesta: true) in the YAML.
     "onesta": {
-        "enabled": False,
+        "enabled": True,
 
         # Snapshot of the ROS graph at startup (graph.json): always attempted, even with enabled=false, because it is a new file that does not touch the schema. If rclpy is missing the collector says so and goes on: the graph is precious, not vital.
         "graph_snapshot": True,
@@ -366,13 +376,13 @@ def load_config(config_path: Optional[str], cli_overrides: dict) -> dict:
         _deep_merge(config, user_config)
         log.info("Config loaded from %s", config_path)
     elif config_path:
-        # The packaged defaults are kept for the live mode and the tests that build on them, but they are not the configuration of the recorded data: say so at every start without a file, so that nobody records in another format by accident.
-        log.warning("Config file %s not found: using the packaged defaults, which are NOT "
-                    "the configuration of the recorded data (window_seconds 5 instead of "
-                    "10, capture_mode live instead of disk, output schema 1 instead of 2, "
-                    "four tracepoints without rmw_take; docs/collector/DOCUMENTATION.md, section 6). "
-                    "To record in the format of the data, pass --config with the "
-                    "config.yaml of collector/ in the repository.", config_path)
+        # Since version 2.2.0 the packaged defaults are the configuration of the recorded data (the values of the
+        # shipped config.yaml): a start without the file records in the same format, and the log says where the
+        # values came from.
+        log.warning("Config file %s not found: using the packaged defaults, which are the "
+                    "configuration of the recorded data (window_seconds 10, capture_mode disk, "
+                    "output schema 2, the twelve tracepoints; docs/collector/DOCUMENTATION.md, "
+                    "section 6).", config_path)
 
     # Layer 1: CLI overrides
     for key, value in cli_overrides.items():

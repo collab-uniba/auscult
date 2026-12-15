@@ -10,7 +10,10 @@ them into the names of the deposit. The table that maps those names to the publi
 repository: it is a local file named by the environment variable `AUSCULT_LEGACY_NAMES`, with the columns kind,
 legacy_name, public_name, where, note. With it the readers also accept those names and turn them into the public
 ones where data enters the code, and the parity tools translate the outputs of the launch code. Without it only public
-names are accepted. The translation follows the rules of the export: a whole string value first, then a pattern, then
+names are accepted, with one exception: the few names that the collector writes in an aggregate and the deposit renames
+(two columns and the tokens of `attribution_source`) are public too, in `configs/schema/collector_names.tsv`, so that
+the aggregate of a session recorded by the collector is read without the private table (`collector_map`,
+`collector_attribution_source`; ros2_anomaly.data.deposit.read_aggregate). Every other name maps to itself. The translation follows the rules of the export: a whole string value first, then a pattern, then
 the identifiers inside the string; a JSON key from the key map, then the identifiers inside it.
 
 A legacy name can mean two things in two outputs of the launch code (the same word is the class of a node in the
@@ -33,6 +36,8 @@ from pathlib import Path
 from ros2_anomaly.config import CONFIGS_DIR
 
 TABLE_FILE = CONFIGS_DIR / "schema" / "public_names.tsv"
+COLLECTOR_TABLE_FILE = CONFIGS_DIR / "schema" / "collector_names.tsv"
+COLLECTOR_FIELDS = ("kind", "collector_name", "public_name", "note")
 LEGACY_ENV = "AUSCULT_LEGACY_NAMES"
 SCOPE_SEP = "@"  # a kind of the private table limited to one output: <kind>@<module that writes it>
 PUBLIC_FIELDS = ("kind", "name", "label", "where", "note")
@@ -120,8 +125,26 @@ def legacy_rows() -> tuple[dict, ...]:
 def clear_cache() -> None:
     """Forget the tables read so far (after AUSCULT_LEGACY_NAMES changes)."""
     for f in (public_rows, legacy_rows, public_names, legacy_map, _labels, _identifier_re, _key_map, _value_map,
-              _value_patterns, _identifier_patterns, _reason_map, _reason_patterns):
+              _value_patterns, _identifier_patterns, _reason_map, _reason_patterns, collector_rows, collector_map):
         f.cache_clear()
+
+
+@lru_cache(maxsize=None)
+def collector_rows() -> tuple[dict, ...]:
+    """The public table of the names the collector writes where the deposit renames them; each public side must be a
+    public name of its kind."""
+    rows = _read(COLLECTOR_TABLE_FILE, COLLECTOR_FIELDS)
+    for r in rows:
+        if r["public_name"] not in public_names(r["kind"]):
+            raise ValueError(f"{COLLECTOR_TABLE_FILE.name}: {r['kind']} {r['collector_name']!r} maps to "
+                             f"{r['public_name']!r}, which is not a public name of that kind")
+    return tuple(rows)
+
+
+@lru_cache(maxsize=None)
+def collector_map(kind: str) -> dict:
+    """{name written by the collector: public name} for one kind (`column` or `attribution_token`)."""
+    return {r["collector_name"]: r["public_name"] for r in collector_rows() if r["kind"] == kind}
 
 
 def kinds() -> list[str]:
@@ -284,6 +307,31 @@ def check_attribution_source(value: str) -> str:
             raise UnknownName(f"attribution_source {value!r}: suffix {rest!r} is not public")
         rest = rest[len(s):]
     return value
+
+
+def collector_attribution_source(value: str) -> str:
+    """Public form of an `attribution_source` cell written by the collector, token by token: `cb=<token>|sys=<token>`
+    followed by its suffixes, each token translated by `collector_map("attribution_token")` and a public token kept.
+    The three-field form of the publication observer (`cb=...|pub=...|sys=...`), which no recorded session used, is
+    not a public form and raises UnknownName. Returns the checked public value."""
+    m = _ATTRIBUTION_RE.fullmatch(str(value))
+    if not m:
+        raise UnknownName(f"attribution_source {value!r} is not cb=<token>|sys=<token>")
+    tok = collector_map("attribution_token")
+    known = set(tok) | set(public_names("attribution_token"))
+    bases = sorted((t for t in known if not t.startswith("_")), key=len, reverse=True)
+    suffixes = sorted((t for t in known if t.startswith("_")), key=len, reverse=True)
+    cb, sys_ = m.groups()
+    base = next((b for b in bases if sys_.startswith(b)), None)
+    if base is None:
+        raise UnknownName(f"attribution_source {value!r}: token {sys_!r} is neither public nor of the collector")
+    out, rest = tok.get(base, base), sys_[len(base):]
+    while rest:
+        s = next((x for x in suffixes if rest.startswith(x)), None)
+        if s is None:
+            raise UnknownName(f"attribution_source {value!r}: suffix {rest!r} is neither public nor of the collector")
+        out, rest = out + tok.get(s, s), rest[len(s):]
+    return check_attribution_source(f"cb={tok.get(cb, cb)}|sys={out}")
 
 
 def column(name: str) -> str:

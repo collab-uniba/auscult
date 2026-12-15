@@ -302,7 +302,8 @@ def dilated_ap(
 # The real VUS-PR, faithful to the TSB-AD reference implementation.
 # ---------------------------------------------------------------------------
 #
-# Ported from TSB_AD/evaluation/basic_metrics.py (basic_metricor.sequencing,
+# Ported from TSB_AD/evaluation/basic_metrics.py (TSB-AD, Apache License 2.0: see THIRD_PARTY_NOTICES at the
+# root of the repository) (basic_metricor.sequencing,
 # .range_convers_new, .new_sequence, .RangeAUC_volume_opt) so that the value is
 # comparable with published VUS-PR numbers without taking a dependency on the
 # package. Equivalence is asserted numerically in

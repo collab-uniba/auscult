@@ -11,8 +11,18 @@ A location that nobody configured therefore shows up as `/unconfigured/<key>` in
 
 import os
 import sys
-import tomllib
 from pathlib import Path
+
+# tomllib is in the standard library from Python 3.11. The robot side (the injectors that robot/run_block.sh starts
+# with the python3 of Ubuntu 22.04 and ROS 2 Humble, Python 3.10) imports this module too: there the same parser comes
+# from the tomli package, and without it only reading a paths file fails, with the reason.
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    try:
+        import tomli as tomllib
+    except ModuleNotFoundError:
+        tomllib = None
 
 # The analysis/ folder of the repository checkout (for configs/, robot/ and ros2/; never for data).
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +40,18 @@ def _paths_file() -> Path | None:
 
 
 PATHS_FILE = _paths_file()
-_LOCAL = tomllib.loads(PATHS_FILE.read_text(encoding="utf-8")).get("paths", {}) if PATHS_FILE else {}
+
+
+def _read_paths_file(path: Path | None) -> dict:
+    if path is None:
+        return {}
+    if tomllib is None:
+        raise ModuleNotFoundError(f"reading the paths file {path} needs tomllib (Python 3.11 or later) or the tomli "
+                                  "package on Python 3.10: pip install tomli, or apt install python3-tomli")
+    return tomllib.loads(path.read_text(encoding="utf-8")).get("paths", {})
+
+
+_LOCAL = _read_paths_file(PATHS_FILE)
 SOURCES: dict = {}
 
 

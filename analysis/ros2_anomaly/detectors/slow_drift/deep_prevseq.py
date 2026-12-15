@@ -353,8 +353,12 @@ class SequentialForecast(SlowDriftModel):
         self.net.train()
         done = 0
         self.history = []                       # For the curves in MLflow
+        loss = None                             # set by the first batch; None while no batch was trained
         for ep_ in range(self.epochs):
             if ep_:
+                if loss is None:
+                    raise ValueError(f"{n} training sequences, fewer than one batch of {self.batch}: "
+                                     "no step of the network was taken")
                 self.history.append((ep_ - 1, float(loss.detach()), None))
             perm = torch.randperm(n, generator=gen).to(dev)
             for i in range(0, n - self.batch + 1, self.batch):

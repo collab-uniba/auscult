@@ -28,9 +28,11 @@ GENERIC = {
     "environment variable with a serial number": re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_[1-9]\d{2}\b"),
     "IP address": re.compile(r"(?<![\d.])(?!127\.0\.0\.1(?![\d.]))(?!0\.0\.0\.0(?![\d.]))(?:\d{1,3}\.){3}\d{1,3}(?![\d.])"),
     "home folder of a person": re.compile(r"/home/(?!user\b|pal\b)[a-z][\w.-]*"),
-    "local archive of the blocks": re.compile(r"Documents/Dat[i]"),
-    "hostname of the simulation laptop": re.compile(r"DeCaroli[s]"),
+    "folder of documents of a person": re.compile(r"~/" + r"Documents/"),
 }
+# The exact names of the machines and folders of the authors are not written here: the local file of the machines
+# (AUSCULT_ROBOT_ENV, below) and the file of private patterns (AUSCULT_PRIVATE_PATTERNS, one regular expression per
+# line, read by tools/check_private_locations.py too) give them.
 
 
 def tracked_files() -> list[Path]:
@@ -100,6 +102,16 @@ def test_the_robot_side_has_none_of_the_values_of_the_local_file():
             patterns[f"value of {key}"] = re.compile(re.escape(value))
     found = findings(patterns)
     assert not found, "\n".join(found)
+
+
+def test_the_robot_side_has_none_of_the_private_patterns():
+    name = os.environ.get("AUSCULT_PRIVATE_PATTERNS", "")
+    if not name or not Path(name).is_file():
+        pytest.skip("AUSCULT_PRIVATE_PATTERNS does not name a file of private patterns: only the generic forms are checked")
+    lines = [x.strip() for x in Path(name).read_text(encoding="utf-8").splitlines()
+             if x.strip() and not x.lstrip().startswith("#")]
+    found = findings({f"private pattern {i}": re.compile(x) for i, x in enumerate(lines, 1)})
+    assert not found, "\n".join(f.split(": ", 2)[0] + ": a private pattern" for f in found)
 
 
 def test_the_example_of_the_local_file_has_no_value():

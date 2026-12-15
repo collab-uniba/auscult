@@ -1,4 +1,4 @@
-# The alarm method of the Step and how it is judged, as fixed before the sealed boots were judged.
+# The alarm method of the Step and how it is judged, as frozen before the held-out judgement that the paper reports.
 # ros2_anomaly/alarms/gate_and_scale.py carries the same values as defaults; tests/alarms/step checks that they agree.
 method: gate_and_scale
 gate:                      # RegimeGate: K nodes jumping together open a suspension of the channel

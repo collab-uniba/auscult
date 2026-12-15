@@ -1,6 +1,6 @@
 # Step detector: design decisions
 
-> **Earlier design, not used in the paper.** This page describes the stand-alone Step detector of the package `ros2_anomaly.detectors.step` (formerly L1), an earlier design kept for its command-line tools and its output files. No number of the paper comes from it: the Step numbers of the paper come from the candidates of the launch judged with the moving reference and the alarm method of the Step, described in [Alarm methods](../alarm_methods.md) and computed by `ros2_anomaly/alarms/` and `ros2_anomaly/reproduce/step.py` ([REPRODUCE.md](https://github.com/collab-uniba/auscult/blob/v1.0.0/REPRODUCE.md)). Where this page says "the paper" or names phases, it means the work that preceded the paper (a workshop abstract and its experiments), whose result folders were never part of this repository.
+> **Earlier design, not used in the paper.** This page describes the stand-alone Step detector of the package `ros2_anomaly.detectors.step` (formerly L1), an earlier design kept for its command-line tools and its output files. No number of the paper comes from it: the Step numbers of the paper come from the candidates of the launch judged with the moving reference and the alarm method of the Step, described in [Alarm methods](../alarm_methods.md) and computed by `ros2_anomaly/alarms/` and `ros2_anomaly/reproduce/step.py` ([REPRODUCE.md](https://github.com/collab-uniba/auscult/blob/v1.0.1/REPRODUCE.md)). Where this page says "the paper" or names phases, it means the work that preceded the paper (a workshop abstract and its experiments), whose result folders were never part of this repository.
 
 This is the design document of the Step detector (formerly L1), the package `ros2_anomaly.detectors.step`. For each relevant architectural choice it gives: **context** (why a decision is needed), **options considered**, **decision adopted**, **rationale**, **trade-off**, **observed consequences** and, where applicable, **open questions** left to future iterations.
 
@@ -266,7 +266,7 @@ If both specialised floors are set, they apply. If only one is set, the other in
 ### Trade-off
 
 - **Given up**: two more parameters to tune per metric.
-- **Gained**: experimental flag rate reduced from 3.1% to 0.1% on clean runs (see `packages/l1_detector/doc/REPORT_ESPERIMENTI.md` esp1) without losing sensitivity to real anomalies.
+- **Gained**: experimental flag rate reduced from 3.1% to 0.1% on clean runs (see `packages/l1_detector/doc/REPORT_ESPERIMENTI.md`, not published (the authors keep it), esp1) without losing sensitivity to real anomalies.
 
 ### Consequences
 
@@ -375,7 +375,7 @@ For the first N windows after warm-up, flagged samples enter the buffer anyway (
 - **Single-parameter design**: the operator tunes a single number to control the length of the adaptive period.
 - **Balanced trade-off**: exposure to drift attacks is limited to the grace period (not unlimited as in pure drift). Sensitivity to regime mismatch is high at the start (when it is needed) and zero afterwards.
 - **Backward compatible**: `grace_period_windows: 0` reproduces exactly the behaviour from before the parameter was introduced.
-- **Extends the literature**: no equivalent policy was found in the state of the art (see `packages/l1_detector/doc/SOTA_L1.md`). A potential methodological contribution.
+- **Extends the literature**: no equivalent policy was found in the state of the art (see `packages/l1_detector/doc/SOTA_L1.md`, not published (the authors keep it)). A potential methodological contribution.
 
 ### Trade-off
 
@@ -660,7 +660,7 @@ Already discussed in section 2. Moved to the Broken Correlation detector (autoen
 
 ### 17.3 Multi-baseline with a state classifier (Strategy C)
 
-Discussed in `packages/l1_detector/doc/SOTA_L1.md` section 9.3.2. It would solve the baseline-regime mismatch problem more elegantly than the grace period. But it requires:
+Discussed in `packages/l1_detector/doc/SOTA_L1.md` (not published; the authors keep it), section 9.3.2. It would solve the baseline-regime mismatch problem more elegantly than the grace period. But it requires:
 
 - Generation of N distinct baselines (kill, idle, navigation, manipulation).
 - A state classifier (heuristic or ML).
@@ -703,7 +703,7 @@ Measured on `exp1_clean` (clean run, no injected anomalies, per-(series, window)
 | 10 | 38.38% |
 | 20 | 36.16% |
 
-The "1.7% flag rate" figure that appears in `packages/l1_detector/doc/REPORT_ESPERIMENTI.md` v1 is **per (series, window)**, not per window. The two metrics measure different things:
+The "1.7% flag rate" figure that appears in `packages/l1_detector/doc/REPORT_ESPERIMENTI.md` v1 (not published; the authors keep it) is **per (series, window)**, not per window. The two metrics measure different things:
 
 | Metric | Question | Value on exp1_clean |
 |---------|---------|--------------------|

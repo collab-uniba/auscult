@@ -25,9 +25,11 @@ Windowing:
     A window is written when the trace watermark has passed window_end + grace_period_seconds (30 s in config.yaml), or when the stream has not advanced for stream_stall_seconds.
 """
 
-__version__ = "2.1.2"
+__version__ = "2.2.0"
 
-from .config import DEFAULT_CONFIG, AGG_COLUMNS, RAW_COLUMNS
+from .config import DEFAULT_CONFIG, AGG_COLUMNS, AGG_COLUMNS_V2, RAW_COLUMNS
 from .state import SharedState
 
-__all__ = ["__version__", "DEFAULT_CONFIG", "AGG_COLUMNS", "RAW_COLUMNS", "SharedState"]
+# AGG_COLUMNS are the 41 columns of output schema 1; AGG_COLUMNS_V2 the 43 of output schema 2, the schema of the
+# recorded sessions and of the packaged defaults.
+__all__ = ["__version__", "DEFAULT_CONFIG", "AGG_COLUMNS", "AGG_COLUMNS_V2", "RAW_COLUMNS", "SharedState"]

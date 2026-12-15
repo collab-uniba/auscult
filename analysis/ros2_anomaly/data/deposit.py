@@ -119,8 +119,12 @@ def read_json(path: Path):
 
 def read_aggregate(path: Path) -> pd.DataFrame:
     """An aggregated CSV: every column must be public, and so must every token of `attribution_source`. With the local
-    legacy table the legacy columns, tokens and node names are translated first."""
+    legacy table the legacy columns, tokens and node names are translated first. Without it, an aggregate written by the
+    collector (it has a column of `configs/schema/collector_names.tsv`) gets the public names of that table, and every
+    other name is kept as it is: the aggregates of the deposit have only public names and are read unchanged."""
     df = pd.read_csv(path)
+    if not names.has_legacy_names() and any(c in names.collector_map("column") for c in df.columns):
+        return _collector_aggregate(df)
     if names.has_legacy_names():
         df = df.rename(columns={c: names.public("column", c, strict=False) for c in df.columns})
         if ATTRIBUTION in df.columns:
@@ -134,6 +138,20 @@ def read_aggregate(path: Path) -> pd.DataFrame:
     if ATTRIBUTION in df.columns:
         for v in df[ATTRIBUTION].dropna().unique():
             names.check_attribution_source(v)
+    return df
+
+
+def _collector_aggregate(df: pd.DataFrame) -> pd.DataFrame:
+    """The aggregate of a session recorded by the collector, with the public names of configs/schema/collector_names.tsv:
+    the two page-fault columns renamed and the tokens of `attribution_source` translated; node names and values as
+    written. Then the same checks as every aggregate."""
+    cmap = names.collector_map("column")
+    df = df.rename(columns={c: cmap.get(c, c) for c in df.columns})
+    if ATTRIBUTION in df.columns:
+        att = df[ATTRIBUTION]
+        df[ATTRIBUTION] = att.where(att.isna(), att.map(lambda v: names.collector_attribution_source(v)
+                                                       if isinstance(v, str) else v))
+    names.columns(df.columns)
     return df
 
 

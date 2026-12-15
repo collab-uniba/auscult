@@ -1,6 +1,6 @@
 # Auscult: runtime monitoring of gray failures in ROS 2-based robotic systems
 
-This repository is the replication package of the paper "Runtime Monitoring of Gray Failures in ROS 2-Based Robotic Systems" by Michele De Carolis and Filippo Lanubile. It holds the two components of Auscult and the code that computes every number of the paper from the published data.
+This repository is the replication package of the paper "Runtime Monitoring of Gray Failures in ROS 2-Based Robotic Systems" by Michele De Carolis and Filippo Lanubile. It holds the two components of Auscult, the code that computes the numbers of the development sessions from the published data, and the original code that judged the held-out sessions, archived to be read.
 
 A ROS 2 node can slow down while it keeps publishing, and the operating system measures resources per process, not per node: such a gray failure goes unsignaled, and nothing says which node caused it. Auscult has two components. The **collector** observes a running ROS 2 system and writes one row per node every ten seconds, joining the tracing events of each node with the resource counters of the process that hosts it, with no access to the source code of the nodes. The **detectors** learn normal behavior from these rows and raise an alarm, with a ranking of the nodes, when they depart from it. The paper evaluates candidate detectors on 77 sessions recorded on two physical robots, a TIAGo and a TIAGo Pro, and on the TIAGo Pro in simulation, with faults injected into their nodes, and asks three research questions:
 
@@ -21,7 +21,7 @@ The degradations fall into three classes, by the shape they leave in the telemet
 | [`REPRODUCE.md`](REPRODUCE.md) | every number, table and figure of the paper mapped to its command, input, expected output and time | |
 | [`tools/`](tools/) | checks of the repository: relative links and anchors of the Markdown files, private locations | Python 3, standard library |
 
-The data are not in this repository. They are the Zenodo deposit [10.5281/zenodo.25203650](https://doi.org/10.5281/zenodo.25203650), version 2.0.0, under CC BY 4.0: the rows of the 77 sessions and of the seven sessions with randomly drawn targets, the ground truth of every run, the topic graph of every run, the block and run tables, the samples of the cost of the collector and the long clean recordings of the TIAGo Pro. The raw CTF traces of the runs are not deposited; they are available from the authors on request.
+The data are not in this repository. They are the Zenodo deposit [10.5281/zenodo.25203650](https://doi.org/10.5281/zenodo.25203650), version 2.0.0, under CC BY 4.0: the rows of the 77 sessions and of the seven sessions with randomly drawn targets, the ground truth of every run, the topic graph of every run, the block and run tables, the samples of the cost of the collector and the long clean recordings of the TIAGo Pro. The raw CTF traces of the runs are not deposited; they are available from the authors on request. The files of the deposit are restricted until the paper is accepted, while the record and its metadata are public: reviewers obtain access through the access link provided with the submission, or on request to the corresponding author.
 
 ## Layout
 
@@ -51,16 +51,17 @@ auscult/
 
 ## Requirements
 
-- **Analysis**: Linux and Python 3.12. A processor is enough for the tests, for Table III, for the cost of the collector and for the path from the deposit to five rows of Table V (about a quarter of an hour on four cores). Running the launch again, the scores of every candidate on every fold, takes about twelve days on two GPUs with CUDA 12.6.
-- **Collector**: its unit tests need only Python 3.10 or later. Recording needs Ubuntu 22.04, ROS 2 Humble with `tracetools` built with tracing enabled, LTTng and babeltrace2 ([`collector/README.md`](collector/README.md#requirements)); the robot procedures are in [the documentation](docs/analysis/recording_a_block.md).
-- **ROS 2 packages of the recordings**: the planted node (`analysis/robot/degrading_node_cpp`), the node of the HRI inference (`analysis/robot/hri_inference_cpp`) and the background scenario (`analysis/ros2/baseline_orchestrator`) are built with colcon in a ROS 2 Humble workspace, for example `colcon build --packages-select degrading_node_cpp`; they are needed only to record new sessions.
+- **Analysis**: Linux and Python 3.12. A processor is enough for the tests, for Table III, for the cost of the collector and for the path from the deposit to five rows of Table V (about 40 minutes as written, about 15 with four commands in parallel, on the 64-core machine of the checks; it needs about 6.5 GB of disk, the environment included). The analysis and the recording run on different machines: the analysis on Python 3.12, the recording on Ubuntu 22.04, whose Python is 3.10. Running the launch again, the scores of every candidate on every fold, takes about twelve days on two GPUs with CUDA 12.6.
+- **Collector**: its unit tests need only Python 3.10 or later. Recording needs Ubuntu 22.04, ROS 2 Humble with `tracetools` built with tracing enabled, LTTng and babeltrace2 ([`collector/README.md`](collector/README.md#requirements), which also says how to install it as a tool or run it with the robot scripts); the robot procedures are in [the documentation](docs/analysis/recording_a_block.md).
+- **Robot side of the analysis**: the injectors and helpers that the robot scripts start run with the `python3` of the robot, Python 3.10 on Ubuntu 22.04, with the packages of `analysis/robot/requirements-robot.txt`; CI checks them on Python 3.10. The robot scripts of this layout of the code have been checked by their tests and by CI, not on a robot: the recordings ran an earlier layout of the same code ([Recording a block](docs/analysis/recording_a_block.md)).
+- **ROS 2 packages of the recordings**: the planted node (`analysis/robot/degrading_node_cpp`), the node of the HRI inference (`analysis/robot/hri_inference_cpp`) and the background scenario (`analysis/ros2/baseline_orchestrator`) are built with colcon in a ROS 2 Humble workspace of their own, with the three folders copied or linked into its `src/` ([`analysis/README.md`](analysis/README.md#the-robot-side)); they are needed only to record new sessions. CI builds them in the `ros:humble` image (`tools/ci_ros2_humble.sh`).
 
 ## Quick start
 
 Clone the repository and install the analysis in a new virtual environment; the lock file is the environment the numbers were computed with, and it is installed with `--no-deps` ([`analysis/README.md`](analysis/README.md#install) says why).
 
 ```bash
-git clone https://github.com/collab-uniba/auscult.git
+git clone --branch v1.0.1 https://github.com/collab-uniba/auscult.git
 cd auscult/analysis
 python3.12 -m venv .venv
 .venv/bin/pip install --no-deps -r requirements-cpu.txt
@@ -69,7 +70,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-The suite uses synthetic data and the configuration only: from a new clone, 1,913 tests pass and 100 are skipped with their reason, in about six minutes ([`analysis/README.md`](analysis/README.md#tests) lists the data the skipped ones need). Then the collector, whose tests need no ROS 2:
+The suite uses synthetic data and the configuration only: from a new clone, 1,928 tests pass and 101 are skipped with their reason, in about six minutes ([`analysis/README.md`](analysis/README.md#tests) lists the data the skipped ones need). Then the collector, whose tests need no ROS 2:
 
 ```bash
 cd ../collector
@@ -78,7 +79,7 @@ python3 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-The 190 tests of the collector pass in under a second, on Python 3.10 and 3.12. To compute numbers of the paper, download the deposit and follow [`REPRODUCE.md`](REPRODUCE.md) in the environment of the analysis (`source analysis/.venv/bin/activate`): Table III comes from `python -m ros2_anomaly.data.dataset_table DEPOSIT`, and [From the deposit to the rows of Table V](REPRODUCE.md#from-the-deposit-to-the-rows-of-table-v) computes five rows of Table V cell by cell.
+The 195 tests of the collector pass in under a second, on Python 3.10 and 3.12. To compute numbers of the paper, download the deposit and follow [`REPRODUCE.md`](REPRODUCE.md) in the environment of the analysis (`source analysis/.venv/bin/activate`): Table III comes from `python -m ros2_anomaly.data.dataset_table DEPOSIT`, and [From the deposit to the rows of Table V](REPRODUCE.md#from-the-deposit-to-the-rows-of-table-v) computes five rows of Table V cell by cell.
 
 ## From the paper to the code
 
@@ -99,7 +100,7 @@ The 190 tests of the collector pass in under a second, on Python 3.10 and 3.12. 
 | III | the dataset, per system | the deposit | `python -m ros2_anomaly.data.dataset_table DEPOSIT` |
 | IV | the detectors of the shortlists | the shortlists | `analysis/configs/alarms/`; `analysis/ros2_anomaly/reports/paper_names.py` |
 | V | shortlists on the development sessions | ported code | [REPRODUCE.md, Tables](REPRODUCE.md#tables); five rows from the deposit alone |
-| VI | the same detectors on the held-out sessions | original code, run once | `analysis/frozen/`; [REPRODUCE.md](REPRODUCE.md#where-each-number-comes-from) |
+| VI | the same detectors on the held-out sessions | original code, with everything frozen | `analysis/frozen/`; [REPRODUCE.md](REPRODUCE.md#where-each-number-comes-from) |
 | VII | which node the two top detectors rank first | development: ported code; held-out and randomly drawn targets: original code | `python -m ros2_anomaly.reproduce.which_node` |
 
 ### Figures
@@ -108,10 +109,12 @@ Figures 1, 2, 3, 5 and 6 are drawings; Figure 4 shows four fault sessions to sca
 
 ## What can be reproduced
 
-- **From the deposit alone, on a processor:** Table III and the dataset counts of the text, the cost of the collector, the held-out sessions per machine, the launch datasets of the development sessions (checked against the fingerprints of the launch) and five rows of Table V, every cell as the paper prints it.
+Every path below starts from the files of the deposit, which are restricted until the paper is accepted ([the data](#what-is-here)). Some stages after the bench are library functions without a command line: the judge stage (`analysis/ros2_anomaly/evaluation/`), parts of the alarms stage, three families of macros and the bench files of the two relation detectors; the columns stage needs an index that no command writes. [REPRODUCE.md](REPRODUCE.md#the-path-on-two-gpus-what-this-release-gives-and-what-it-does-not) names the function for each and says what the GPU path needs that is not public.
+
+- **From the deposit alone, on a processor:** Table III and the dataset counts of the text, the cost of the collector, the held-out sessions per machine, the launch datasets of the development sessions (checked against the fingerprints of the launch) and five rows of Table V, every cell, with the means over the seeds unrounded.
 - **From the deposit and the launch, on two GPUs:** every other number on the development sessions. The scores of the launch are not published; the code computes them again from the data, and the frozen choices (shortlists, alarm rules, thresholds, seeds) are in `analysis/configs/`.
 - **Bit for bit where it was checked:** the checks bit for bit ran on the machine that computed the published numbers. On a processor where OpenBLAS selects other kernels, results that go through its linear algebra can differ in the last digits; [REPRODUCE.md](REPRODUCE.md#bit-for-bit-and-on-which-machine) says what this changes.
-- **Not computed again:** the numbers on the held-out sessions and on the randomly drawn targets (Table VI and the held-out rows of the others). They come from the original code, run once on those sessions and then closed; the two pieces of it that only those runs used are in `analysis/frozen/`, to be read. The code of this repository is a port checked bit for bit against the original on the development data, and its held-out side was checked on development folds standing in for the held-out sessions.
+- **Not computed again:** the numbers on the held-out sessions and on the randomly drawn targets (Table VI and the held-out rows of the others). They come from the original code, run on those sessions with everything frozen; the two pieces of it that only those runs used are in `analysis/frozen/`, to be read. The code of this repository is a port checked bit for bit against the original on the development data, and its held-out side was checked on development folds standing in for the held-out sessions.
 
 The terms of the paper are used throughout: a **session** is the period from the startup of the operating system to its shutdown (`boot` in the code), a **planted node** is our C++ node added to the application (`dummy node`), a **fault-free run** is a run timed like a fault run with nothing injected (`sham`), and the **randomly drawn targets** are the seven sessions whose targets were drawn at random (`pilot`). The Italian identifiers that the code keeps from the recordings, such as the keys of the fault catalogues and the names of the output schema of the collector, are listed with their meaning in [Identifiers kept from the recordings](docs/identifiers.md).
 
@@ -124,15 +127,15 @@ analysis/.venv/bin/pip install --no-deps -r analysis/requirements-docs.txt
 analysis/.venv/bin/python -m mkdocs serve
 ```
 
-`mkdocs build --strict` builds the site into `site/`. The pages read as plain Markdown on GitHub as well.
+`mkdocs build --strict` builds the site into `site/`. The site is not hosted anywhere: build it, or read the pages as plain Markdown on GitHub. To score a system of your own with the collector and the detectors, start from [Using Auscult on your own system](docs/analysis/own_system.md).
 
 ## Versions
 
-This is version 1.0.0 of the repository, the version of the paper. It contains the collector 2.1.2 and the analysis 1.1.0; [`CHANGELOG.md`](CHANGELOG.md) says what each contains and how they relate to the code that recorded and analysed the data.
+This is version 1.0.1 of the repository. It contains the collector 2.2.0 and the analysis 1.1.1, which compute the numbers of the paper as version 1.0.0 did; [`CHANGELOG.md`](CHANGELOG.md) says what each contains and how they relate to the code that recorded and analysed the data.
 
 ## Citation
 
-Cite the paper and the data deposit; [`CITATION.cff`](CITATION.cff) gives both, and GitHub shows them under "Cite this repository". For this code, cite this repository at the tag `v1.0.0`.
+Cite the paper and the data deposit; [`CITATION.cff`](CITATION.cff) gives both, and GitHub shows them under "Cite this repository". For this code, cite this repository at the tag `v1.0.1`. The repository has no archived copy with a DOI of its own.
 
 ## License
 

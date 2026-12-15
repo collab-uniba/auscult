@@ -39,3 +39,9 @@ def test_main_prints_the_table(tmp_path: Path, capsys):
     out = capsys.readouterr().out
     assert "Sessions" in out and "Fault-free runs" in out
     assert "sessions 3, usable hours 4.8, injected faults 2, held-out sessions 1" in out
+
+
+def test_main_on_a_folder_without_the_tables_says_what_is_missing(tmp_path: Path, capsys):
+    assert DT.main([str(tmp_path)]) == 2
+    err = capsys.readouterr().err
+    assert "no blocks.tsv and no runs.tsv" in err and "REPRODUCE.md" in err

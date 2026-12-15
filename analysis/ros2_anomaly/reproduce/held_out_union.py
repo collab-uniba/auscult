@@ -444,7 +444,7 @@ LAUNCH_LIMIT = 5         # the culprit within five of the launch criterion, next
 
 
 def road_views(doc: dict) -> dict:
-    """A bench file of the road as which_node.catches reads it: every recording judged once, in the repetition of its key
+    """A bench file of the road as which_node.catches reads it: every recording appears once, in the repetition of its key
     ((seed, run) keys, as for a random check) or in repetition 0."""
     views, reps = {}, set()
     for key, rec in doc["recordings"].items():

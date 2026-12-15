@@ -21,17 +21,10 @@ clean:
 	find . -type f -name "*.py[co]" -delete
 	find . -type d -name "__pycache__" -delete
 
-## Lint using ruff (use `make format` to do formatting)
+## Lint with ruff, the rules of pyproject.toml (pip install --no-deps -r requirements-dev.txt first)
 .PHONY: lint
 lint:
-	$(PYTHON_INTERPRETER) -m ruff format --check
-	$(PYTHON_INTERPRETER) -m ruff check
-
-## Format source code with ruff
-.PHONY: format
-format:
-	$(PYTHON_INTERPRETER) -m ruff check --fix
-	$(PYTHON_INTERPRETER) -m ruff format
+	$(PYTHON_INTERPRETER) -m ruff check ros2_anomaly tests scripts robot ros2
 
 ## Run the test suite
 .PHONY: test
