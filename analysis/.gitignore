@@ -23,6 +23,8 @@
 *.npz
 # the reference arrays of the learned column pairs, for the tests on processors other than the reference machine
 !/tests/alarms/correlation/data/learned_pairs_reference.npz
+# the arrays of the reference machine for the other regression tests (tests/README.md)
+!/tests/reference_arrays/*.npz
 *.parquet
 checkpoints/
 mlruns/

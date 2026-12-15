@@ -67,20 +67,25 @@ def test_theoretical_thresholds_are_360_over_rate_and_phases():
 
 
 @pytest.mark.parametrize("phases", [5, 18])
-def test_calibration_and_triggers_of_the_theoretical_threshold(phases):
+def test_calibration_and_triggers_of_the_theoretical_threshold(phases, reference):
     exp = DOC["expected"][f"module_theoretical_L{phases}"]
     cal = {}
     for m in MACHINES:
         c = B.calibrate_machine(training_of(m), m, phases, "theoretical")
         e = exp["calibration"][m]
         rate = c.calibration_rate if c.calibration_rate is not None else np.zeros(4)
-        assert finite_list(c.thresholds) == e["thresholds"]
-        assert finite_list(rate) == e["calibration_rate"]
+        # bit for bit on the reference machine, within the tolerance elsewhere (tests/conftest.py, `reference`)
+        reference.values(f"theoretical_L{phases}_{m}_thresholds", finite_list(c.thresholds), e["thresholds"])
+        reference.values(f"theoretical_L{phases}_{m}_calibration_rate", finite_list(rate), e["calibration_rate"])
         assert (c.hours, c.boots, c.recordings) == (e["hours"], e["boots"], e["recordings"])
         assert len(c.clean_scores) == e["reference_windows"]
         assert sha(c.clean_scores) == e["reference_sha256"]
         assert (None if c.states is None else len(c.states)) == e["states"]
-        assert (None if c.states is None else sha(c.states)) == e["states_sha256"]
+        if c.states is None:
+            assert e["states_sha256"] is None
+        else:
+            reference.arrays(f"betting_theoretical_L{phases}_{m}_states", [np.asarray(c.states, np.float64)],
+                             lambda a: sha(a[0]), e["states_sha256"])
         assert bool(c.note) == e["insufficient_history"]
         cal[m] = c
     got = [[triggers(B.apply_calibration(scores(r["scores"]), cal[r["machine"]], seed)) for seed in B.JUDGEMENT_SEEDS]
@@ -89,7 +94,7 @@ def test_calibration_and_triggers_of_the_theoretical_threshold(phases):
 
 
 @pytest.mark.parametrize("kind", ["theoretical", "calibrated"])
-def test_the_method_on_the_bench_protocol(kind):
+def test_the_method_on_the_bench_protocol(kind, reference):
     exp = DOC["expected"][f"class_{kind}_L5"]
     training = [CleanRecording(machine=r["machine"], boot=r["boot"], fold=0, long_clean=False, scores=scores(r["scores"]))
                 for r in DOC["training"]]
@@ -103,15 +108,19 @@ def test_the_method_on_the_bench_protocol(kind):
     for mach in MACHINES:
         e = exp["calibration"][mach]
         c = methods[0].calibrations[mach]
-        assert finite_list(c.thresholds) == e["thresholds"]
+        reference.values(f"class_{kind}_{mach}_thresholds", finite_list(c.thresholds), e["thresholds"])
         assert (None if c.states is None else len(c.states)) == e["states"]
-        assert (None if c.states is None else sha(c.states)) == e["states_sha256"]
+        if c.states is None:
+            assert e["states_sha256"] is None
+        else:
+            reference.arrays(f"betting_class_{kind}_L5_{mach}_states", [np.asarray(c.states, np.float64)],
+                             lambda a: sha(a[0]), e["states_sha256"])
         d = dict(methods[0].diagnosis[mach])
         d.pop("machine")
         insufficient = "note" in d
         d.pop("note", None)
         d = {k: (finite_list(v) if isinstance(v, list) else v) for k, v in d.items()}
-        assert dict(d, insufficient_history=insufficient) == e["diagnosis"]
+        reference.values(f"class_{kind}_{mach}_diagnosis", dict(d, insufficient_history=insufficient), e["diagnosis"])
     got = []
     for r in DOC["judged"]:
         per_seed = []
@@ -123,7 +132,7 @@ def test_the_method_on_the_bench_protocol(kind):
 
 
 @pytest.mark.parametrize("rule", ["K36", "CU"])
-def test_the_fixed_thresholds_with_their_calibration_rate(rule):
+def test_the_fixed_thresholds_with_their_calibration_rate(rule, reference):
     exp = DOC["expected"][f"fixed_thresholds_{rule}"]
     training = [CleanRecording(machine=r["machine"], boot=r["boot"], fold=0, long_clean=False, scores=scores(r["scores"]))
                 for r in DOC["training"]]
@@ -132,8 +141,8 @@ def test_the_fixed_thresholds_with_their_calibration_rate(rule):
     assert m.alarm_kind == exp["alarm_kind"]
     for mach, e in exp["calibration"].items():
         d = m.diagnosis[mach]
-        assert finite_list(d["thresholds"]) == e["thresholds"]
-        assert finite_list(d["calibration_rate"]) == e["calibration_rate"]
+        reference.values(f"fixed_{rule}_{mach}_thresholds", finite_list(d["thresholds"]), e["thresholds"])
+        reference.values(f"fixed_{rule}_{mach}_calibration_rate", finite_list(d["calibration_rate"]), e["calibration_rate"])
         assert (d["k"], d["calibration_hours"]) == (e["k"], e["hours"])
     got = []
     for r in DOC["judged"]:

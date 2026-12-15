@@ -51,15 +51,20 @@ def recordings(data):
             for d in sorted(data, key=lambda d: d["run"])]
 
 
-def relations_digest(par, n, digest):
+def relations_arrays(par, n):
     keys = sorted(par.items())
     names = np.array([f"{m}|{c}|{a}|{v[n]}" for (m, c, a), v in keys])
     vals = np.array([[float(x) for x in v[:n]] for _, v in keys], np.float64).reshape(len(keys), n)
-    return digest([names, vals]), len(keys)
+    return [names, vals]
+
+
+def relations_digest(par, n, digest):
+    names, vals = relations_arrays(par, n)
+    return digest([names, vals]), len(names)
 
 
 @pytest.mark.parametrize("excluded", [(), (0,), (0, 2)])
-def test_regression_on_synthetic_recordings(graph_data, excluded, sha):
+def test_regression_on_synthetic_recordings(graph_data, excluded, sha, reference):
     recs = recordings(graph_data)
     edges = {r.run: r.edges(True) for r in recs}
     table = TG.sample_table(TG.training_samples(recs, edges))
@@ -72,10 +77,13 @@ def test_regression_on_synthetic_recordings(graph_data, excluded, sha):
         arrays += [s, M]
     key = "k" + "".join(str(x) for x in excluded)
     expected = EXPECTED[key]
-    assert list(relations_digest(relations, 4, sha)) == expected["relations"]
-    assert list(relations_digest(scales, 2, sha)) == expected["scales"]
-    assert sha(arrays) == expected["scores"]
-    assert float(arrays[0][40]) == expected["first_window_score"]
+    # bit for bit on the reference machine, within the tolerance elsewhere (tests/conftest.py, `reference`)
+    for part, values, n in (("relations", relations, 4), ("scales", scales, 2)):
+        names_and_values = relations_arrays(values, n)
+        assert len(names_and_values[0]) == expected[part][1]
+        reference.arrays(f"topic_graph_{key}_{part}", names_and_values, sha, expected[part][0])
+    reference.arrays(f"topic_graph_{key}_scores", arrays, sha, expected["scores"])
+    reference.values(f"topic_graph_{key}_first_window_score", float(arrays[0][40]), expected["first_window_score"])
 
 
 def test_canonical_name_drops_long_suffixes_only():

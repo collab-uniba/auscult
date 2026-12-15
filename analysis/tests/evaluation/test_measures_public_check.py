@@ -22,13 +22,16 @@ def _value(v):
 
 
 @pytest.mark.parametrize("case", DATA["lists"])
-def test_list_measures_in_the_order_of_the_public_check(case):
+def test_list_measures_in_the_order_of_the_public_check(case, reference):
     got = list_measures(np.array(case["positive_scores"]), np.array(case["positive_labels"]), np.array(case["negative_scores"]),
                         arithmetic="row_means")
     assert tuple(got) == LIST_MEASURES
     for k, v in case["expected"].items():
         e = _value(v)
-        assert (got[k] != got[k] and e != e) or np.float64(got[k]).tobytes() == np.float64(e).tobytes(), k
+        if reference.exact:      # bit for bit on the reference machine (tests/conftest.py, `reference`)
+            assert (got[k] != got[k] and e != e) or np.float64(got[k]).tobytes() == np.float64(e).tobytes(), k
+        else:                    # within the tolerance elsewhere
+            reference.values(k, float(got[k]), e)
 
 
 def test_the_two_orders_differ_in_the_last_bits_only():

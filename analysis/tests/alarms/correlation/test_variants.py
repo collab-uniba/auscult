@@ -170,7 +170,7 @@ def test_moving_mean_needs_half_of_the_rows():
     assert out[0, 0] == 1.0 and np.isnan(out[2, 0]) and out[3, 0] == 3.0
 
 
-def test_regression_of_the_topic_graph_variants(graph_data, sha):
+def test_regression_of_the_topic_graph_variants(graph_data, sha, reference):
     recs = graph_recordings(graph_data)
     fit = {}
     for completed in (False, True):
@@ -183,7 +183,7 @@ def test_regression_of_the_topic_graph_variants(graph_data, sha):
         for r in recs:
             M, s = TG.variant_score(r, edges[r.run], relations, scales, v)
             arrays += [s, M]
-        assert sha(arrays) == EXPECTED[name], name
+        reference.arrays(f"topic_graph_variant_{name}", arrays, sha, EXPECTED[name])
 
 
 @pytest.mark.parametrize("machine", ["tiago", "simulation"])

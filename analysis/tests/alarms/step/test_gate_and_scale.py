@@ -20,7 +20,7 @@ JOBS = [("S", "fixed_thresholds", {}), ("K36", "fixed_thresholds", {}), ("CU", "
 
 
 @pytest.mark.parametrize("rule,procedure,parameters", JOBS)
-def test_judge_entry_against_expected(bench_folder, expected, tmp_path, rule, procedure, parameters):
+def test_judge_entry_against_expected(bench_folder, expected, tmp_path, rule, procedure, parameters, reference):
     v = Entry(name=f"synthetic@moving24.{rule}", fault_class="step", configuration="synthetic", rule=rule, reference="moving24")
     res = S.judge_entry(dict(entry=v, data_folder=str(bench_folder), procedure=procedure, parameters=parameters, shams=True))
     S.write_judgement(res, tmp_path / "out")
@@ -28,7 +28,8 @@ def test_judge_entry_against_expected(bench_folder, expected, tmp_path, rule, pr
     for f in FILES:
         path = tmp_path / "out" / (f + ".gz" if f.split(".")[0] in G.READINGS else f)
         got = path.read_text() if path.suffix != ".gz" else __import__("gzip").decompress(path.read_bytes()).decode()
-        assert got == expected(name, f), f
+        # byte for byte on the reference machine, every number within the tolerance elsewhere (tests/conftest.py)
+        reference.text(f"{name} {f}", got, expected(name, f))
 
 
 def test_the_method_needs_without_names():

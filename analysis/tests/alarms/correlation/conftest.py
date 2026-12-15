@@ -115,39 +115,32 @@ def sha():
     return digest
 
 
-# The learned column pairs go through linear algebra of OpenBLAS, whose kernels depend on the processor: the AVX-512
-# kernels of the reference machine (the AMD EPYC 9555 that computed the published numbers, where OpenBLAS selects
-# Cooperlake; SkylakeX gives the same bits) and the AVX2 kernels of other x86 processors (Haswell, Zen) round
-# differently, by a few units in the last place of float32. The expected digests are those of the reference machine.
-REFERENCE_KERNELS = ("Cooperlake", "SkylakeX")
+# The learned column pairs go through linear algebra of OpenBLAS and through reductions of numpy, whose code depends on
+# the processor: on the reference machine (the AMD EPYC 9555 that computed the published numbers, numpy dispatching its
+# AVX-512 paths and OpenBLAS its Cooperlake kernels) the arrays are those of the expected digests, bit for bit; on other
+# processors (AVX2 paths of numpy, Haswell or Zen kernels of OpenBLAS) they differ by a few units in the last place of
+# float32. Which machine is the reference one is decided once, in tests/conftest.py (the `reference` fixture).
 REFERENCE_ARRAYS = Path(__file__).parent / "data" / "learned_pairs_reference.npz"
 TOLERANCE = 1e-5
 
 
-def blas_kernels():
-    """The core type of the OpenBLAS that numpy uses (None if numpy uses another BLAS)."""
-    from threadpoolctl import threadpool_info
-    return next((i.get("architecture") for i in threadpool_info() if i.get("internal_api") == "openblas"), None)
-
-
 @pytest.fixture
-def same_as_reference():
+def same_as_reference(reference):
     """check(case, arrays, expected_digest): the arrays are the reference ones bit for bit when their digest is the
-    expected one. A different digest fails on the kernels of the reference machine. On other kernels the arrays are
-    compared with those of the reference machine (data/learned_pairs_reference.npz, whose digests are the expected
-    ones): same shapes, types, missing values and non-numeric content, numbers within TOLERANCE of the largest value
-    of each array, relative and absolute."""
-    reference = np.load(REFERENCE_ARRAYS)
+    expected one. A different digest fails on the reference machine. Elsewhere the arrays are compared with those of
+    the reference machine (data/learned_pairs_reference.npz, whose digests are the expected ones): same shapes, types,
+    missing values and non-numeric content, numbers within TOLERANCE of the largest value of each array, relative and
+    absolute."""
+    data = np.load(REFERENCE_ARRAYS)
 
     def check(case, arrays, expected):
         if digest(arrays) == expected:
             return "bit for bit"
-        kernels = blas_kernels()
-        assert kernels not in REFERENCE_KERNELS, f"{case}: not bit for bit on the kernels of the reference machine ({kernels})"
-        keys = sorted((k for k in reference.files if k.rsplit("__", 1)[0] == case), key=lambda k: int(k.rsplit("__", 1)[1]))
+        assert not reference.exact, f"{case}: not bit for bit on the reference machine ({reference.where})"
+        keys = sorted((k for k in data.files if k.rsplit("__", 1)[0] == case), key=lambda k: int(k.rsplit("__", 1)[1]))
         assert len(keys) == len(arrays), case
         for k, a in zip(keys, arrays):
-            r, a = reference[k], np.asarray(a)
+            r, a = data[k], np.asarray(a)
             assert a.shape == r.shape and a.dtype == r.dtype, k
             if r.dtype.kind in "fc":
                 missing = np.isnan(r)
@@ -156,5 +149,5 @@ def same_as_reference():
                 assert np.allclose(a[~missing], r[~missing], rtol=TOLERANCE, atol=TOLERANCE * scale), k
             else:
                 assert np.array_equal(a, r), k
-        return f"within {TOLERANCE} on {kernels}"
+        return f"within {TOLERANCE} on {reference.where}"
     return check

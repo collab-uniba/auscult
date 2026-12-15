@@ -4,6 +4,7 @@ The expected values were computed once by the code that produced the numbers of 
 built here with the same seed; every comparison is exact.
 """
 import numpy as np
+import pytest
 
 from ros2_anomaly.evaluation import episodes as EP, intervals as IV, measures_at_k as MK, operating_points as OP, persistence as PE
 
@@ -81,8 +82,21 @@ def synthetic():
     return s, seq, B, lists
 
 
+EXACT = True     # set for every test by `_reference_mode` below
+
+
+@pytest.fixture(autouse=True)
+def _reference_mode(reference):
+    """Bit for bit on the reference machine, within 1e-9 elsewhere (tests/conftest.py, `reference`)."""
+    global EXACT
+    EXACT = reference.exact
+
+
 def same(a, b):
-    np.testing.assert_array_equal(np.asarray(a, float), np.asarray(b, float))
+    if EXACT:
+        np.testing.assert_array_equal(np.asarray(a, float), np.asarray(b, float))
+    else:
+        np.testing.assert_allclose(np.asarray(a, float), np.asarray(b, float), rtol=1e-9, atol=1e-9, equal_nan=True)
 
 
 def test_episodes_calibration_and_online_rules():

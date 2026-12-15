@@ -25,13 +25,14 @@ def tables():
     return D.read_table(DATA / "stage_fixed.csv"), D.read_table(DATA / "stage_betting.csv")
 
 
-def test_tensors_and_areas_of_a_unit():
+def test_tensors_and_areas_of_a_unit(reference):
     R0, R1 = tables()
     t0, t1 = D.unit_tensors(R0), D.unit_tensors(R1)
-    assert [np.asarray(x).tolist() for x in t0] == EXP["tensors_fixed"]
-    assert [np.asarray(x).tolist() for x in t1] == EXP["tensors_betting"]
-    assert finite_list(D.tensor_areas(*t0)) == EXP["areas_fixed"]
-    assert finite_list(D.tensor_areas(*t1)) == EXP["areas_betting"]
+    # bit for bit on the reference machine, within the tolerance elsewhere (tests/conftest.py, `reference`)
+    reference.values("tensors_fixed", [np.asarray(x).tolist() for x in t0], EXP["tensors_fixed"])
+    reference.values("tensors_betting", [np.asarray(x).tolist() for x in t1], EXP["tensors_betting"])
+    reference.values("areas_fixed", finite_list(D.tensor_areas(*t0)), EXP["areas_fixed"])
+    reference.values("areas_betting", finite_list(D.tensor_areas(*t1)), EXP["areas_betting"])
 
 
 def test_false_alarms_within_the_nominal_rate():

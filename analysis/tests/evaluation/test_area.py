@@ -56,8 +56,21 @@ def synthetic():
     return x, y, tensors
 
 
+EXACT = True     # set for every test by `_reference_mode` below
+
+
+@pytest.fixture(autouse=True)
+def _reference_mode(reference):
+    """Bit for bit on the reference machine, within 1e-9 elsewhere (tests/conftest.py, `reference`)."""
+    global EXACT
+    EXACT = reference.exact
+
+
 def same(a, b):
-    np.testing.assert_array_equal(np.asarray(a, float), np.asarray(b, float))
+    if EXACT:
+        np.testing.assert_array_equal(np.asarray(a, float), np.asarray(b, float))
+    else:
+        np.testing.assert_allclose(np.asarray(a, float), np.asarray(b, float), rtol=1e-9, atol=1e-9, equal_nan=True)
 
 
 def test_log_area_rows_and_single_rows():

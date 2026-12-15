@@ -180,6 +180,19 @@ class TestBenchApprovesTheHealthyMetric:
             assert r["inverted"] < r["random_mean"]
 
 
+def strict_order(scores):
+    """The scores as a strict order: ties broken by position, the earlier window first, every other order kept.
+    `dilated_ap` walks the windows in `argsort` order, and the order that numpy gives to equal scores depends on the SIMD
+    code it dispatches on the processor (AVX-512 or AVX2): on the perfect detector, a score of 0 or 1 with many ties, the
+    defect showed or not depending on the processor. With the ties broken by position it shows on every processor: the
+    perfect detector scores 0.5585 against a random maximum of 0.6055. The random scores have no ties and keep their order."""
+    s = np.asarray(scores, float)
+    order = np.lexsort((np.arange(len(s)), -s))
+    out = np.empty(len(s))
+    out[order] = np.arange(len(s), 0, -1, dtype=float)
+    return out
+
+
 class TestBenchFailsBrokenMetrics:
     """Without these the bench would prove nothing: it would just approve."""
 
@@ -216,7 +229,7 @@ class TestBenchFailsBrokenMetrics:
         def broken(scores, y_true):
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
-                return dilated_ap(scores, y_true, l_max=16)
+                return dilated_ap(strict_order(scores), y_true, l_max=16)
 
         rows = check_table(broken, prevalences=(0.05,), n_draws=500)
         assert rows[0]["perfect"] < rows[0]["random_max"], (

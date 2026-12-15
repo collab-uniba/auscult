@@ -28,11 +28,12 @@ def _inputs():
 
 
 @pytest.mark.parametrize("fault_class", FAULT_CLASSES)
-def test_units_and_fold_areas(fault_class):
+def test_units_and_fold_areas(fault_class, reference):
     runs, judgements, key = _inputs()
     units, folds = unit_tables(runs, judgements, fault_class, configuration_key=key)
-    assert units.to_csv(index=False) == (DATA / f"verified_units_expected_{fault_class}.csv").read_text()
-    assert folds.to_csv(index=False) == (DATA / f"area_per_fold_expected_{fault_class}.csv").read_text()
+    # byte for byte on the reference machine, every number within the tolerance elsewhere (tests/conftest.py)
+    for name, table in ((f"verified_units_expected_{fault_class}.csv", units), (f"area_per_fold_expected_{fault_class}.csv", folds)):
+        reference.text(name, table.to_csv(index=False), (DATA / name).read_text())
 
 
 def test_the_order_of_the_launch_matters():

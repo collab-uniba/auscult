@@ -13,10 +13,11 @@ DATA = Path(__file__).resolve().parent / "data" / "lead"
 MODELS = pd.DataFrame(dict(model_id=["m_b", "m_a"]))     # the order of the models of the stage
 
 
-def test_lead_per_model_as_the_frozen_tables():
+def test_lead_per_model_as_the_frozen_tables(reference):
     lead, equal = D.lead_tables(MODELS, DATA, D.PROCEDURES)
-    assert lead.to_csv(index=False) == (DATA / "lead_expected.csv").read_text()
-    assert equal.to_csv(index=False) == (DATA / "lead_equal_expected.csv").read_text()
+    # byte for byte on the reference machine, every number within the tolerance elsewhere (tests/conftest.py)
+    reference.text("lead_expected.csv", lead.to_csv(index=False), (DATA / "lead_expected.csv").read_text())
+    reference.text("lead_equal_expected.csv", equal.to_csv(index=False), (DATA / "lead_equal_expected.csv").read_text())
     assert tuple(lead.columns) == S.LEAD_COLUMNS
 
 
