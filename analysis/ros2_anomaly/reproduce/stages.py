@@ -83,16 +83,17 @@ def run(name: str, argv: list[str]) -> int:
     return int(entry(argv) or 0)
 
 
-def reports(stage_outputs: Path, out: Path, model_order: list | None = None) -> dict:
+def reports(stage_outputs: Path, out: Path, model_order: list | None = None, all_measures_at_k: bool = False) -> dict:
     """Every generator whose inputs are present under the stage outputs. model_order: the order in which the launch
-    sorted the detectors, for the check of the measures at k on the first protocol."""
+    sorted the detectors, for the check of the measures at k on the first protocol. all_measures_at_k: the tables of every
+    detector also with AUP@k and AUR@k, under supplementary/tables/ (reports/tables/development.py)."""
     from ros2_anomaly.reports import macros, measures_moving
     from ros2_anomaly.reports.tables import content, development, sealed
     done = {}
     if (stage_outputs / "bench/run_index.json").is_file() and (stage_outputs / "alarms/correlation_first_reference/run_index.json").is_file():
         done["measures_moving"] = measures_moving.build(stage_outputs, out, model_order)
     if all((stage_outputs / folder / "run_index.json").is_file() for folder in development.FILES):
-        done["development"] = development.build(stage_outputs, out)
+        done["development"] = development.build(stage_outputs, out, all_measures_at_k)
     if (stage_outputs / "judge/run_index.json").is_file():
         done["common"] = macros.build(stage_outputs, out)
     from ros2_anomaly.reports import five_best
@@ -121,8 +122,10 @@ def reports_main(argv=None) -> int:
     ap.add_argument("--stage-outputs", required=True, type=Path, help="root folder of the outputs of the earlier stages")
     ap.add_argument("--out", required=True, type=Path, help="output folder of the reports")
     ap.add_argument("--model-order", type=Path, help="one model per line: the order of the launch for the check of the measures at k")
+    ap.add_argument("--all-measures-at-k", action="store_true",
+                    help="also write the tables of every detector with AUF1@k, AUP@k and AUR@k under supplementary/tables/")
     a = ap.parse_args(argv)
-    done = reports(a.stage_outputs, a.out, a.model_order.read_text().split() if a.model_order else None)
+    done = reports(a.stage_outputs, a.out, a.model_order.read_text().split() if a.model_order else None, a.all_measures_at_k)
     for name, account in done.items():
         print(f"{name}: {account['rows']} rows, {account['macros']} macros")
     if not done:

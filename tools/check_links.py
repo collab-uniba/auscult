@@ -5,7 +5,7 @@
 
 A relative link must name a file or folder that exists, and its anchor, if any, a heading of the target file (anchors as
 GitHub writes them). Links to this repository on GitHub at the released tag (https://github.com/collab-uniba/auscult/
-blob/v1.0.1/... or tree/v1.0.1/...), which the pages of the documentation site use for files outside docs/, are checked
+blob/v1.0.2/... or tree/v1.0.2/...), which the pages of the documentation site use for files outside docs/, are checked
 against the working tree in the same way. Other absolute links are not checked. Links inside code are ignored.
 Exit status 0 when every link resolves, 1 otherwise. Standard library only.
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {".git", ".venv", "venv", "site", "node_modules", "__pycache__", ".pytest_cache", ".ruff_cache"}
-OWN = re.compile(r"^https://github\.com/collab-uniba/auscult/(?:blob|tree)/v1\.0\.1/(.*)$")
+OWN = re.compile(r"^https://github\.com/collab-uniba/auscult/(?:blob|tree)/v1\.0\.2/(.*)$")
 LINK = re.compile(r"!?\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 

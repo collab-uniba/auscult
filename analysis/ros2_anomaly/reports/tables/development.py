@@ -37,6 +37,10 @@ In the shortlist table the Mahalanobis baseline of the step keeps the rule froze
 (reproduce/simple_rows.py, 3 of 6 with the fixed thresholds), as in the held-out tables, instead of the rule with the
 largest area; the table of every detector shows the rule with the largest area, and the nested area chooses the rule again
 inside each fold.
+
+The tables of every detector (tables/tab_all_<class>_<part>.tex) give, of the measures at k over the folds, AUF1@k; with
+all_measures_at_k (the option --all-measures-at-k) the same tables with AUF1@k, AUP@k and AUR@k are written as well, under
+supplementary/tables/, with the same rows; the files written without the option do not change.
 """
 
 from __future__ import annotations
@@ -105,6 +109,19 @@ HEAD_ALL = {3: r"""\begin{tabularx}{\textwidth}{@{}r l >{\raggedright\arraybacks
  & & & & & \multicolumn{3}{c}{Area by training (TIAGo / TIAGo Pro / Sim.)} & \multicolumn{2}{c}{Mean $\pm$ s.d. over the folds} & & \\
 \cmidrule(lr){6-8}\cmidrule(lr){9-10}
 \# & Model & Config & Fit & Area & Each machine & TIAGo + Pro & All three & Area & AUF1@$k$ & Thr. & Fixed \\
+\midrule
+"""}
+HEAD_ALL_MEASURES = {3: r"""\begin{tabularx}{\textwidth}{@{}r l >{\raggedright\arraybackslash}X l r c c c c c c c l l r@{}}
+\toprule
+ & & & & & \multicolumn{3}{c}{Area by training (TIAGo / TIAGo Pro / Sim.)} & \multicolumn{4}{c}{Mean $\pm$ s.d. over the folds} & & & \\
+\cmidrule(lr){6-8}\cmidrule(lr){9-12}
+\# & Model & Config & Fit & Area & Each machine & TIAGo + Pro & All three & Area & AUF1@$k$ & AUP@$k$ & AUR@$k$ & Ref. & Thr. & Fixed \\
+\midrule
+""", 2: r"""\begin{tabularx}{\textwidth}{@{}r l >{\raggedright\arraybackslash}X l r c c c c c c c l r@{}}
+\toprule
+ & & & & & \multicolumn{3}{c}{Area by training (TIAGo / TIAGo Pro / Sim.)} & \multicolumn{4}{c}{Mean $\pm$ s.d. over the folds} & & \\
+\cmidrule(lr){6-8}\cmidrule(lr){9-12}
+\# & Model & Config & Fit & Area & Each machine & TIAGo + Pro & All three & Area & AUF1@$k$ & AUP@$k$ & AUR@$k$ & Thr. & Fixed \\
 \midrule
 """}
 EXTRA_COLUMNS = {"step": 3, "broken_correlation": 3, "slow_drift": 2}
@@ -676,8 +693,9 @@ class Development:
         return next(y for y in self.order[cls][0] if y["model"] == model)
 
 
-def all_tables(D: Development, out: Path) -> None:
-    """The tables of every detector, three parts per class, and their data."""
+def all_tables(D: Development, out: Path, all_measures_at_k: bool = False) -> None:
+    """The tables of every detector, three parts per class, and their data. With all_measures_at_k: only the tables,
+    with AUP@k and AUR@k after AUF1@k, under supplementary/tables/."""
     for part, code, name, _, _ in CLASSES:
         rows, comparison = D.order[code]
         extra = EXTRA_COLUMNS[code]
@@ -685,7 +703,8 @@ def all_tables(D: Development, out: Path) -> None:
         def tex_row(x):
             number = "" if not x["candidate"] else (bold(x["place"]) if x["in_list"] else str(x["place"]))
             tail = [x["ref"], x["thr"], x["plain"]] if extra == 3 else [x["thr"], x["plain"]]
-            return " & ".join([number] + x["cells"] + tail) + r" \\"
+            measures = x["fold_k"] if all_measures_at_k else []
+            return " & ".join([number] + x["cells"] + measures + tail) + r" \\"
         lines = [tex_row(x) for x in rows if x["candidate"]]
         lines_c = [tex_row(next(y for y in rows if y["model"] == m)) for m in comparison]
         step = -(-(len(lines) + len(comparison)) // 3)
@@ -693,8 +712,13 @@ def all_tables(D: Development, out: Path) -> None:
         parts = [lines[cuts[i]:cuts[i + 1]] for i in range(3)]
         for i, p in enumerate(parts, 1):
             end = ("\n\\midrule\n" + "\n".join(lines_c)) if i == 3 else ""
-            (out / "tables" / f"tab_all_{part}_{i}.tex").write_text(HEAD_ALL[extra] + "\n".join(p) + end + TAIL)
+            if all_measures_at_k:
+                (out / "supplementary" / "tables" / f"tab_all_{part}_{i}.tex").write_text(HEAD_ALL_MEASURES[extra] + "\n".join(p) + end + TAIL)
+            else:
+                (out / "tables" / f"tab_all_{part}_{i}.tex").write_text(HEAD_ALL[extra] + "\n".join(p) + end + TAIL)
         assert sum(len(p) for p in parts) == len(lines)
+        if all_measures_at_k:
+            continue
         data = []
         for x in rows:
             cv = dict(candidate_place=x.get("place") if x["candidate"] else None, shortlist_place=x["in_list"], **x["csv"])
@@ -1040,13 +1064,16 @@ def check_numbers(D: Development, put) -> None:
     put("hDriftNExact", "%.1f" % (100 * a0), "harmonic mean of the entry with one decimal")
 
 
-def build(stage_outputs: Path, out: Path) -> dict:
-    """Every development table, the shortlist data, the two procedures and the macros, under the output folder."""
+def build(stage_outputs: Path, out: Path, all_measures_at_k: bool = False) -> dict:
+    """Every development table, the shortlist data, the two procedures and the macros, under the output folder; with
+    all_measures_at_k, also the tables of every detector with AUF1@k, AUP@k and AUR@k under supplementary/tables/."""
     out = Path(out)
     for folder in ("tables", "data", "supplementary/tables"):
         (out / folder).mkdir(parents=True, exist_ok=True)
     D = Development(Path(stage_outputs))
     all_tables(D, out)
+    if all_measures_at_k:
+        all_tables(D, out, all_measures_at_k=True)
     shortlist, _ = shortlist_table(D, out)
     S = numbers(D)
     (out / "tables/numbers_development.tex").write_text(S.tex())
@@ -1061,8 +1088,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m ros2_anomaly.reports.tables.development", description="the tables and macros of development")
     ap.add_argument("--stage-outputs", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--all-measures-at-k", action="store_true",
+                    help="also write the tables of every detector with AUF1@k, AUP@k and AUR@k under supplementary/tables/")
     a = ap.parse_args(argv)
-    account = build(a.stage_outputs, a.out)
+    account = build(a.stage_outputs, a.out, a.all_measures_at_k)
     print(f"development: {account['rows']} shortlist rows, {account['macros']} macros")
     return 0
 

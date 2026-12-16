@@ -61,7 +61,7 @@ auscult/
 Clone the repository and install the analysis in a new virtual environment; the lock file is the environment the numbers were computed with, and it is installed with `--no-deps` ([`analysis/README.md`](analysis/README.md#install) says why).
 
 ```bash
-git clone --branch v1.0.1 https://github.com/collab-uniba/auscult.git
+git clone --branch v1.0.2 https://github.com/collab-uniba/auscult.git
 cd auscult/analysis
 python3.12 -m venv .venv
 .venv/bin/pip install --no-deps -r requirements-cpu.txt
@@ -70,7 +70,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-The suite uses synthetic data and the configuration only: from a new clone, 1,928 tests pass and 101 are skipped with their reason, in about six minutes ([`analysis/README.md`](analysis/README.md#tests) lists the data the skipped ones need). Then the collector, whose tests need no ROS 2:
+The suite uses synthetic data and the configuration only: from a new clone, 1,936 tests pass and 101 are skipped with their reason, in about six minutes ([`analysis/README.md`](analysis/README.md#tests) lists the data the skipped ones need). Then the collector, whose tests need no ROS 2:
 
 ```bash
 cd ../collector
@@ -131,11 +131,11 @@ analysis/.venv/bin/python -m mkdocs serve
 
 ## Versions
 
-This is version 1.0.1 of the repository. It contains the collector 2.2.0 and the analysis 1.1.1, which compute the numbers of the paper as version 1.0.0 did; [`CHANGELOG.md`](CHANGELOG.md) says what each contains and how they relate to the code that recorded and analysed the data.
+This is version 1.0.2 of the repository. It contains the collector 2.2.0 and the analysis 1.2.0, which compute the numbers of the paper as version 1.0.0 did; [`CHANGELOG.md`](CHANGELOG.md) says what each contains and how they relate to the code that recorded and analysed the data.
 
 ## Citation
 
-Cite the paper and the data deposit; [`CITATION.cff`](CITATION.cff) gives both, and GitHub shows them under "Cite this repository". For this code, cite this repository at the tag `v1.0.1`. The repository has no archived copy with a DOI of its own.
+Cite the paper and the data deposit; [`CITATION.cff`](CITATION.cff) gives both, and GitHub shows them under "Cite this repository". For this code, cite this repository at the tag `v1.0.2`. The repository has no archived copy with a DOI of its own.
 
 ## License
 

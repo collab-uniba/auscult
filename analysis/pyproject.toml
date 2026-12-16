@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ros2-anomaly"
-version = "1.1.1"
+version = "1.2.0"
 description = "Detection and attribution of runtime degradation in ROS 2 stacks: Step, Broken Correlation and Slow Drift"
 readme = "README.md"
 license = { text = "MIT" }
@@ -34,7 +34,7 @@ slow-drift-adapter = "ros2_anomaly.detectors.slow_drift.adaptation.cli:main"
 
 [project.urls]
 Repository = "https://github.com/collab-uniba/auscult"
-Documentation = "https://github.com/collab-uniba/auscult/tree/v1.0.1/docs/analysis"
+Documentation = "https://github.com/collab-uniba/auscult/tree/v1.0.2/docs/analysis"
 
 [tool.setuptools.packages.find]
 include = ["ros2_anomaly*"]

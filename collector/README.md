@@ -182,4 +182,4 @@ The changelog, the citation, the contribution rules and the license are those of
 
 ## Citation and license
 
-Cite the paper and the repository at the tag of the version you used, `v1.0.1` for this one ([`CITATION.cff`](../CITATION.cff)); the data deposit has its own DOI, above. The code is released under the MIT license ([`LICENSE`](../LICENSE)).
+Cite the paper and the repository at the tag of the version you used, `v1.0.2` for this one ([`CITATION.cff`](../CITATION.cff)); the data deposit has its own DOI, above. The code is released under the MIT license ([`LICENSE`](../LICENSE)).

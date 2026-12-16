@@ -36,4 +36,4 @@ analysis/.venv/bin/pip install --no-deps -r analysis/requirements-docs.txt
 analysis/.venv/bin/python -m mkdocs build --strict
 ```
 
-`mkdocs serve` serves the site locally instead of building it. Pages link to files outside this folder through the repository on GitHub, at the tag `v1.0.1`.
+`mkdocs serve` serves the site locally instead of building it. Pages link to files outside this folder through the repository on GitHub, at the tag `v1.0.2`.

@@ -4,7 +4,7 @@ This page is for a reader who records a ROS 2 system of their own with the colle
 
 ## 1. Record
 
-Record sessions with the collector as [`collector/README.md`](https://github.com/collab-uniba/auscult/blob/v1.0.1/collector/README.md#record) says: at least one clean session, the reference, and the sessions to judge. Since collector 2.2.0 the packaged defaults are the configuration of the recorded data (ten-second windows, output schema 2, disk mode with the postprocess afterwards), so a session of yours has the format of the sessions of the deposit. Each session folder holds `aggregated_000.csv`, one row per node and window with 43 columns.
+Record sessions with the collector as [`collector/README.md`](https://github.com/collab-uniba/auscult/blob/v1.0.2/collector/README.md#record) says: at least one clean session, the reference, and the sessions to judge. Since collector 2.2.0 the packaged defaults are the configuration of the recorded data (ten-second windows, output schema 2, disk mode with the postprocess afterwards), so a session of yours has the format of the sessions of the deposit. Each session folder holds `aggregated_000.csv`, one row per node and window with 43 columns.
 
 ## 2. Read the rows with the names of the analysis
 
@@ -41,7 +41,7 @@ This is not the pipeline of the paper. The paper judges every detector with a sl
 
 ## 4. What the pipeline of the paper needs for a new machine
 
-The commands of [`REPRODUCE.md`](https://github.com/collab-uniba/auscult/blob/v1.0.1/REPRODUCE.md) run on the three machines of the study and refuse any other. To run them on a machine of yours, all of the following is needed; none of it is done for you.
+The commands of [`REPRODUCE.md`](https://github.com/collab-uniba/auscult/blob/v1.0.2/REPRODUCE.md) run on the three machines of the study and refuse any other. To run them on a machine of yours, all of the following is needed; none of it is done for you.
 
 1. **The machine in the closed vocabulary.** A row of kind `machine` in `configs/schema/public_names.tsv`, with its class (`robot` or `simulation`) as the note: `deposit.machines()` and `deposit.machine_class()` read them, and every reader stops on a machine that is not listed.
 2. **The recordings in the layout of the deposit.** A folder `<machine>/<date>_block<N>/` per session, holding `00_baseline/` and one `NN_<run type>/` per run, each with `traces/session_*/aggregated_000.csv` with public names and, for a fault run, `anomaly_log.json` with the onset and the target; `blocks.tsv` and `runs.tsv` at the root with the role (`development`), stratum and session of every block and the type and family of every run; the graph snapshots in `graphs/`. [Reading the deposit](deposit.md) and [The archive and the reproduction](archive_and_reproduction.md) describe each file. The run types must be those of `configs/faults/`, whose catalogue maps each to a fault class.
@@ -49,4 +49,4 @@ The commands of [`REPRODUCE.md`](https://github.com/collab-uniba/auscult/blob/v1
 4. **The folds.** A fold assignment of the sessions of the machine, in the form of `configs/launch/fold_assignment.json`, passed with `--fold-assignment`.
 5. **The scores.** `python -m ros2_anomaly.alarms.moving_reference` accepts `--dataset` only among `tiago`, `tiago_pro` and `simulation` (`LAUNCH_DATASETS` in `ros2_anomaly/alarms/moving_reference.py`): the choice must be extended.
 
-After that, the stages of [`REPRODUCE.md`](https://github.com/collab-uniba/auscult/blob/v1.0.1/REPRODUCE.md#the-stages) apply as they are written. This has not been tried on a machine outside the study.
+After that, the stages of [`REPRODUCE.md`](https://github.com/collab-uniba/auscult/blob/v1.0.2/REPRODUCE.md#the-stages) apply as they are written. This has not been tried on a machine outside the study.

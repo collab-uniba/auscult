@@ -2,6 +2,33 @@
 
 The repository has one version, given by its tags. Each of its two components keeps the version of its Python package, written below for every version of the repository.
 
+## 1.0.2 (2026-12-16)
+
+`REPRODUCE.md` follows the revised Sections VII and VIII of the paper, and the code writes the new tables of the supplementary material that come from the development sessions. No number of the paper changes: the development chain and the reports stage of `REPRODUCE.md` give the same files as 1.0.1, byte for byte, and no module that computes the scores, the bench files, the judgements or the rows changes.
+
+| component | folder | Python package | version |
+|---|---|---|---|
+| collector | `collector/` | `ros2-runtime-collector` (import `ros2_collector`) | 2.2.0 |
+| analysis | `analysis/` | `ros2-anomaly` (import `ros2_anomaly`) | 1.2.0 |
+
+### REPRODUCE.md
+
+- The table of every macro lists the 154 macros that the paper prints: 23 more (the counts at the strictest threshold, held-out areas and rates quoted in the text, the counts of the broken correlations on the planted node and of the fault-free runs, and numbers of the supplementary material that the text quotes), and 61 fewer, which the paper no longer prints.
+- A fourth provenance, the analyses of the authors on development outputs, for the four development macros that the code of this repository does not write; each is defined in the notes on the paper.
+- New sections: the counts of runs from `runs.tsv` of the deposit (the step faults, the creeps, the fault-free runs, the broken correlations on the planted node), and the threshold stability on the development sessions. The table of the numbers of the text that are not macros gives those of the revised Sections VII and VIII.
+- The notes on the paper say why the T / P / S cell of the learned column pairs in Table VI prints 0.2, and what the new held-out macros sum.
+- The check from a fresh clone says which version ran which commands.
+
+### Analysis 1.2.0
+
+- `python -m ros2_anomaly.reproduce.threshold_stability` (new): for an entry, on the bench files of the development sessions, the calibrated thresholds of every machine with the calibration of Table V (four folds) and with the nested one (three folds), their smallest, median and largest value over the folds and their ratio; with `--leave-out`, the four-fold calibration without the named runs, the faults detected and the false alarms with both, and the largest clean decision score of every recording; with `--table`, the two tables of the supplementary material. Eight tests on the synthetic bench of the Step tests; the four-fold thresholds are those of the judgement of the Step on that bench.
+- The reports stage and `reports/tables/development.py` take `--all-measures-at-k`: the tables of every detector are written again, with AUP@k and AUR@k after AUF1@k, under `supplementary/tables/`. Without the option every file is the one of 1.1.1, byte for byte.
+
+### The repository
+
+- `supplement/README.md` says what the tables of every detector print, which command writes the new tables of the supplementary material, and where the interval of the gain of the gated thresholds comes from.
+- Version 1.0.2 in `README.md`, `CITATION.cff` and the links of the site to the tag `v1.0.2`.
+
 ## 1.0.1 (2026-12-15)
 
 Corrections after three independent evaluations of the artifact at 1.0.0. No number of the paper changes: the development chain and the reports stage of `REPRODUCE.md` give the same files as 1.0.0, and the five rows of Table V from the deposit are computed by the same code.
