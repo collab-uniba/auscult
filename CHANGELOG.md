@@ -2,6 +2,19 @@
 
 The repository has one version, given by its tags. Each of its two components keeps the version of its Python package, written below for every version of the repository.
 
+## 1.0.3 (2026-12-17)
+
+The saturation attributor of the analysis answers with the first place of the process, as the paper defines it. No number of the paper changes.
+
+| component | folder | Python package | version |
+|---|---|---|---|
+| collector | `collector/` | `ros2-runtime-collector` (import `ros2_collector`) | 2.2.0 |
+| analysis | `analysis/` | `ros2-anomaly` (import `ros2_anomaly`) | 1.2.1 |
+
+### Analysis 1.2.1
+
+- The saturation attributor (`evaluation/attribution.py`) counts its answer right (`sat_correct`) when the process it ranks first, the one whose growth explains the largest share of the growth of the machine, is the culprit process (`sat_att_proc_K1`), as the paper says. Up to 1.2.0 it was right with the culprit node among the first five (`sat_att_node_K5`), which the attributor still writes beside it. The pre-registered test of the randomly drawn targets keeps its own criterion, the culprit process among the first five (`pilot_success` and `rise`). The answer reaches the judgements of the Slow Drift through the bench files (`reproduce/test_road.py`, `reproduce/development_bench.py`): for the detectors that rank no node, and for the saturations outside the graph, whose answer does not change. On the 29 saturations of the development sessions it changes in 3 of 7,954 windows, in two saturations of the planted node in simulation where its process is second; the judgements of the paper do not change, and of the 196 judgements of the 32 candidates that read the attributor (every fixed rule, the betting and the betting with calibrated thresholds) two change, both of the score ensemble of the masked network with the learned cumulative sum and the cost, which the paper does not print: its areas do not change, and its nested area changes only in simulation, from 5.3 to 5.2, with the harmonic mean at 0 before and after. Tests pin both criteria (`tests/evaluation/test_saturation_attributor.py`).
+
 ## 1.0.2 (2026-12-16)
 
 `REPRODUCE.md` follows the revised Sections VII and VIII of the paper, and the code writes the new tables of the supplementary material that come from the development sessions. No number of the paper changes: the development chain and the reports stage of `REPRODUCE.md` give the same files as 1.0.1, byte for byte, and no module that computes the scores, the bench files, the judgements or the rows changes.

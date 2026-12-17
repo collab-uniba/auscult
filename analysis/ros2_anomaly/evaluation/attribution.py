@@ -51,6 +51,11 @@ BLIND_PRIOR_SEED = 20261104                  # The draw of the ties of the blind
 SAT_WINDOWS = 30                             # section 5: the 30 windows (5 minutes) ending with the alarm
 SAT_FIRST_SHARE = 0.5                        # no process explains at least half of the growth ...
 SAT_UNEXPLAINED = 0.5                        # ... and the unexplained part is at least half: out of the graph
+# sat_correct, the answer of the saturation attributor that the judgements read: right when the process it ranks first
+# is the culprit process, as the paper defines it (sat_att_proc_K1). Up to version 1.2.0 of the analysis it was the
+# culprit node among the first five (sat_att_node_K5). The pre-registered test of the randomly drawn targets keeps its
+# own top-five criterion (MAIN_K in pilot_success and rise).
+SAT_CORRECT_K = 1
 
 # The logical cores are read from provenance_pre.json (host.cpu_cores_logical) of the run, then from
 # cohabitation.json (logical_cores). Fallback only if neither is there, with the values read in the provenance
@@ -362,7 +367,7 @@ def saturation_attributor(d, w_csv, n_cores, K=KAPPA, culprit=None):
         for kk in K:
             out[f"sat_att_node_K{kk}"] = bool(not outside and np.isfinite(r_node) and r_node <= kk)
             out[f"sat_att_proc_K{kk}"] = bool(not outside and np.isfinite(r_proc) and r_proc <= kk)
-        out["sat_correct"] = out[f"sat_att_node_K{MAIN_K}"] if MAIN_K in K else np.nan
+        out["sat_correct"] = out[f"sat_att_proc_K{SAT_CORRECT_K}"] if SAT_CORRECT_K in K else np.nan
     elif culprit == OUT_OF_GRAPH:
         out["sat_correct"] = bool(outside)
     return out

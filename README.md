@@ -70,7 +70,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-The suite uses synthetic data and the configuration only: from a new clone, 1,936 tests pass and 101 are skipped with their reason, in about six minutes ([`analysis/README.md`](analysis/README.md#tests) lists the data the skipped ones need). Then the collector, whose tests need no ROS 2:
+The suite uses synthetic data and the configuration only: from a new clone, 1,945 tests pass and 101 are skipped with their reason, in about six minutes ([`analysis/README.md`](analysis/README.md#tests) lists the data the skipped ones need). Then the collector, whose tests need no ROS 2:
 
 ```bash
 cd ../collector
