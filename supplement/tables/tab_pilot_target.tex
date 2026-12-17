@@ -1,0 +1,30 @@
+\begin{tabular}{@{}l l l c r r r c c c@{}}
+\toprule
+ & & & Shares its & \multicolumn{2}{c}{Rank of the faulty process} & Rank of the & & Absent from the & \\
+\cmidrule(lr){5-6}
+ & Fault type & Target & process & at the alarm & on clean windows & faulty node & Localized & five before & Success \\
+\midrule
+\multicolumn{10}{@{}l}{\clstep~\emph{Ridge regression, cost given work; top-5 nodes}} \\
+ & Freeze & \texttt{/hri\_face\_body\_matcher} & no & 1 & 41 & 1 & yes & yes & yes \\
+ & CPU step & \texttt{/hri\_engagement} & yes & 1 & 37 & 1 & yes & yes & yes \\
+ & CPU impulse & \texttt{/led\_manager\_node} & no & 1 & 18 & 1 & yes & yes & yes \\
+ & Freeze & \texttt{/hri\_face\_detect} & no & 1 & 8 & 1 & yes & yes & yes \\
+ & CPU step & \texttt{/hri\_face\_detect} & no & 1 & 13 & 1 & yes & yes & yes \\
+ & CPU impulse & \texttt{/led\_manager\_node} & no & 1 & 3 & 1 & yes & no & no \\
+ & Freeze & \texttt{/led\_manager\_node} & no & 1 & 22 & 1 & yes & yes & yes \\
+ & CPU step & \texttt{/hri\_face\_detect} & no & 1 & 10 & 1 & yes & yes & yes \\
+ & CPU impulse & \texttt{/hri\_engagement} & yes & 1 & 42 & 1 & yes & yes & yes \\
+\midrule
+\multicolumn{10}{@{}l}{\clcorr~\emph{Topic-graph relations, flow and in-node pairs, moving level}} \\
+ & Message delay & \texttt{/hri\_face\_body\_matcher} & no & 1 & 32 & 1 & yes & yes & yes \\
+ & Message delay & \texttt{/led\_manager\_node} & no & 1 & 7 & 1 & yes & yes & yes \\
+ & Message delay & \texttt{/hri\_engagement} & yes & 1 & 2 & 64 & yes & no & no \\
+ & Message delay & \texttt{/hri\_person\_manager} & yes & 1 & 24 & 2 & yes & yes & yes \\
+\midrule
+\multicolumn{10}{@{}l}{\clcorr~\emph{PCA, whole-window vector, SPE and Hotelling T2}} \\
+ & Message delay & \texttt{/hri\_face\_body\_matcher} & no & -- & 42 & -- & no & yes & no \\
+ & Message delay & \texttt{/led\_manager\_node} & no & 4 & 26 & 4 & no & yes & yes \\
+ & Message delay & \texttt{/hri\_engagement} & yes & 2 & 33 & 12 & no & yes & yes \\
+ & Message delay & \texttt{/hri\_person\_manager} & yes & 1 & 42 & 2 & yes & yes & yes \\
+\bottomrule
+\end{tabular}

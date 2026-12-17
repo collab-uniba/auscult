@@ -1,0 +1,17 @@
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X c l r c r c c c r@{}}
+\toprule
+ & & & & & \multicolumn{2}{c}{Area} & Area with & \multicolumn{3}{c}{Mean $\pm$ s.d.\ over the folds} & Nested \\
+\cmidrule(lr){6-7}\cmidrule(lr){9-11}
+ & Model & Config & Fit & Rule & Harmonic & T\,/\,P\,/\,S & another rule & AUF1@$k$ & AUP@$k$ & AUR@$k$ & area \\
+\midrule
+\cldrift~1 & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & \fitrun & \rulebet & \textbf{82} & 66 / 96 / 92 & 58 (3/6\,\rulecalib) & 86 $\pm$ 11 & 87 $\pm$ 9 & 81 $\pm$ 16 & 82 \\
+\phantom{\cldrift}~2 & Gradient-boosted trees & supervised, rows of (node, window) & \fitlabels & 1/1\,\rulecalib & \textbf{41} & 50 / 26 / 67 & 32 (\rulebet) & 57 $\pm$ 20 & 64 $\pm$ 13 & 45 $\pm$ 29 & 30 \\
+\phantom{\cldrift}~3 & Robust z-score & machine CPU and free memory (margin) & \fitrun & \rulepage\,\rulecalib & \textbf{27} & 19 / 98 / 22 & 24 (\rulebet) & 70 $\pm$ 23 & 75 $\pm$ 19 & 58 $\pm$ 30 & 10 \\
+\phantom{\cldrift}~4 & Theil-Sen slope & 30 windows, CPU & \fitrun & \rulebet & \textbf{27} & 22 / 46 / 22 & 25 (\rulepage\,\rulecalib) & 0$^{\ast}$ & 7 $\pm$ 48 & 0$^{\ast}$ & 32 \\
+\phantom{\cldrift}~5 & Voting ensemble & band, z-score, POT, adaptive window & \fitrun & \rulepage\,\rulecalib & \textbf{20} & 10 / 30 / 48 & 6 (\rulebet) & 39 $\pm$ 35 & 42 $\pm$ 32 & 31 $\pm$ 46 & 20 \\
+\phantom{\cldrift}~N & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & \fitlabels & 3/6\,\rulecalib & \textbf{31} & 20 / 30 / 62 & 26 (\rulebet) & 35 $\pm$ 32 & 45 $\pm$ 29 & 14 $\pm$ 43 & 15 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & \fitrun & 1/1\,\rulecalib & \textbf{0} & 0 / 18 / 60 & 0 (\rulebet) & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 0 \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & \fitlabels & 2/3\,\rulecalib & \textbf{22} & 14 / 22 / 48 & 0 (\rulebet) & 82 $\pm$ 17 & 80 $\pm$ 18 & 84 $\pm$ 18 & 19 \\
+\bottomrule
+\end{tabularx}

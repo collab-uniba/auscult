@@ -1,0 +1,105 @@
+% The fifteen inline symbols of the paper, COLLAB palette.
+% Needs: \usepackage{tikz} (and xcolor, loaded by tikz).
+% Black and white: put \def\collabbw{} before \input{collab_symbols}.
+% Robust commands, so they work in captions, section titles and table cells.
+% Every size is in em, so a symbol scales with the text around it; each one sits on the
+% baseline and is about as tall as a capital letter.
+\ifdefined\collabbw
+  \definecolor{csInk}{gray}{0}
+  \definecolor{csGold}{gray}{0.50}
+  \definecolor{csSky}{gray}{0.70}
+  \definecolor{csSlate}{gray}{0.30}
+  \definecolor{csLight}{gray}{0.86}
+  \definecolor{csStep}{gray}{0.55}
+  \definecolor{csCorr}{gray}{0.37}
+  \definecolor{csDrift}{gray}{0.23}
+\else
+  \definecolor{csInk}{HTML}{143D59}
+  \definecolor{csGold}{HTML}{F4B41C}
+  \definecolor{csSky}{HTML}{9CBBD1}
+  \definecolor{csSlate}{HTML}{5C7789}
+  \definecolor{csLight}{HTML}{CBDCE8}
+  % the three classes, as in the workshop deck and in Fig. 5
+  \definecolor{csStep}{HTML}{F4B41C}
+  \definecolor{csCorr}{HTML}{0F7D82}
+  \definecolor{csDrift}{HTML}{7E3A73}
+\fi
+\newcommand{\collabsym}[1]{\tikz[baseline=0pt,x=1em,y=1em,line cap=round,line join=round]{#1}}
+
+% Three degradation classes: open strokes
+\DeclareRobustCommand{\clstep}{\collabsym{\draw[csStep,line width=0.12em](0,0.02)--(0.34,0.02)--(0.34,0.6)--(0.84,0.6);}}
+\DeclareRobustCommand{\clcorr}{\collabsym{\draw[csCorr,line width=0.12em](0,0.31)--(0.3,0.31)--(0.84,0.6)(0.3,0.31)--(0.84,0.02);}}
+\DeclareRobustCommand{\cldrift}{\collabsym{\draw[csDrift,line width=0.12em](0,0.02)--(0.58,0.6)--(0.84,0.6);}}
+
+% Four model families: solid shapes
+\DeclareRobustCommand{\famdist}{\collabsym{\fill[csInk,rounded corners=0.05em](0,0)--(0.66,0)--(0.33,0.62)--cycle;}}
+\DeclareRobustCommand{\famrec}{\collabsym{\fill[csGold,rounded corners=0.04em](0,0.62)--(0.56,0.62)--(0,0)--(0.56,0)--cycle;}}
+\DeclareRobustCommand{\famtree}{\collabsym{\fill[csSky,rounded corners=0.04em](0.16,0)--(0.48,0)--(0.64,0.31)--(0.48,0.62)--(0.16,0.62)--(0,0.31)--cycle;}}
+\DeclareRobustCommand{\famnone}{\collabsym{\draw[csSlate,line width=0.16em,line cap=butt](0,0.31)--(0.6,0.31)(0.3,0.01)--(0.3,0.61);}}
+
+% Five block types
+\DeclareRobustCommand{\blkabrupt}{\collabsym{\fill[csInk,rounded corners=0.04em](0.32,0)--(0.64,0.31)--(0.32,0.62)--(0,0.31)--cycle;}}
+\DeclareRobustCommand{\blkcreep}{\collabsym{\fill[csGold](0.31,0.31) circle (0.31);}}
+\DeclareRobustCommand{\blkcorr}{\collabsym{\fill[csSky,rounded corners=0.05em](0,0.62)--(0.66,0.62)--(0.33,0)--cycle;
+  \ifdefined\collabbw\draw[csInk,line width=0.05em,rounded corners=0.05em](0,0.62)--(0.66,0.62)--(0.33,0)--cycle;\fi}}
+\DeclareRobustCommand{\blksat}{\collabsym{\fill[csGold,rounded corners=0.04em](0.06,0)rectangle(0.56,0.42);
+  \draw[csInk,line width=0.08em](0,0.58)--(0.62,0.58);}}
+\DeclareRobustCommand{\blkclean}{\collabsym{\draw[csSlate,line width=0.09em](0.31,0.31) circle (0.265);}}
+
+% Three targets: squares, marked like the runs of Fig. 3
+\DeclareRobustCommand{\tgtmove}{\collabsym{\filldraw[fill=csLight,draw=csInk,line width=0.07em,rounded corners=0.07em](0.035,0.035)rectangle(0.585,0.585);}}
+\DeclareRobustCommand{\tgtdummy}{\collabsym{%
+  \begin{scope}\clip[rounded corners=0.07em](0.035,0.035)rectangle(0.585,0.585);
+    \fill[csSky](0,0)rectangle(0.62,0.62);
+    \foreach \d in {-0.42,-0.14,0.14,0.42}{\draw[white,line width=0.075em,line cap=butt](\d,0)--(\d+0.62,0.62);}
+  \end{scope}
+  \draw[csInk,line width=0.07em,rounded corners=0.07em](0.035,0.035)rectangle(0.585,0.585);}}
+\DeclareRobustCommand{\tgtshadow}{\collabsym{\draw[csInk,line width=0.07em,dash pattern=on 0.13em off 0.09em,rounded corners=0.07em](0.035,0.035)rectangle(0.585,0.585);}}
+
+% Table I: a check for what the detectors read, and four layer marks. The three bars are the
+% stack of Fig. 2, the filled one is the layer that emits; the solid gold block is the
+% operating system, gold as the cost in Fig. 1.
+\DeclareRobustCommand{\colread}{\collabsym{\draw[csInk,line width=0.13em,line cap=round,line join=round](0.02,0.33)--(0.22,0.08)--(0.62,0.6);}}
+% Every bar is a layer; the filled one is taller than the other two, so that the layer is recognised by its
+% position and its thickness together.
+\newcommand{\laystack}[6]{\collabsym{%
+  \fill[#1,rounded corners=0.03em](0,\ifnum#2=1 0.46\else0.49\fi)rectangle(0.66,\ifnum#2=1 0.62\else0.58\fi);
+  \fill[#3,rounded corners=0.03em](0,\ifnum#4=1 0.25\else0.28\fi)rectangle(0.66,\ifnum#4=1 0.41\else0.37\fi);
+  \fill[#5,rounded corners=0.03em](0,\ifnum#6=1 0.04\else0.07\fi)rectangle(0.66,\ifnum#6=1 0.20\else0.16\fi);}}
+\DeclareRobustCommand{\layrclcpp}{\laystack{csInk}{1}{csLight}{0}{csLight}{0}}
+\DeclareRobustCommand{\layrcl}{\laystack{csLight}{0}{csInk}{1}{csLight}{0}}
+\DeclareRobustCommand{\layrmw}{\laystack{csLight}{0}{csLight}{0}{csInk}{1}}
+\DeclareRobustCommand{\layos}{\collabsym{\fill[csGold,rounded corners=0.06em](0,0.05)rectangle(0.66,0.60);}}
+
+% Fig. 3: the pair, two runs inside the navy outline that groups them there.
+\DeclareRobustCommand{\runpair}{\collabsym{%
+  \begin{scope}\clip[rounded corners=0.04em](0.10,0.20)rectangle(0.42,0.44);
+    \fill[csSky](0.10,0.20)rectangle(0.42,0.44);
+    \foreach \d in {-0.20,0.00,0.20}{\draw[white,line width=0.06em,line cap=butt](0.10+\d,0.20)--(0.10+\d+0.24,0.44);}\end{scope}
+  \fill[csLight,rounded corners=0.04em](0.46,0.20)rectangle(0.78,0.44);
+  \draw[csInk,line width=0.065em,rounded corners=0.10em](0.035,0.13)rectangle(0.845,0.51);}}
+
+% Tables IV and V and Fig. 9: what a detector is, and the rows a result is read against.
+% A ribbon for the shortlist, a dashed ring for the name-free lane (no name on the node), a tag for the labels;
+% the comparison rows in slate: a square for the best simple detector, a triangle for a control, a bar for the random score.
+\DeclareRobustCommand{\mdlist}{\collabsym{\fill[csInk,rounded corners=0.03em](0.08,0)--(0.08,0.62)--(0.52,0.62)--(0.52,0)--(0.30,0.19)--cycle;}}
+\DeclareRobustCommand{\mdnamefree}{\collabsym{\draw[csInk,line width=0.075em,dash pattern=on 0.115em off 0.075em](0.31,0.31) circle (0.26);}}
+\DeclareRobustCommand{\mdlabels}{\collabsym{\fill[csGold,rounded corners=0.03em](0,0.10)--(0.40,0.10)--(0.64,0.31)--(0.40,0.52)--(0,0.52)--cycle;\fill[white](0.43,0.31) circle (0.055);}}
+\DeclareRobustCommand{\cmpsimple}{\collabsym{\fill[csSlate,rounded corners=0.04em](0.05,0.05)rectangle(0.57,0.57);}}
+\DeclareRobustCommand{\cmpcontrol}{\collabsym{\fill[csSlate,rounded corners=0.04em](0,0.03)--(0.66,0.03)--(0.33,0.60)--cycle;}}
+\DeclareRobustCommand{\cmprandom}{\collabsym{\fill[csSlate,rounded corners=0.03em](0,0.23)rectangle(0.62,0.39);}}
+
+% What a detector is fitted on (column Fit of Tables IV and V): one run bar, as in Fig. 4, for a detector fitted on the
+% run judged; three stacked bars for one fitted on the clean windows of many boots; the gold tag for one fitted on labels.
+\DeclareRobustCommand{\fitrun}{\collabsym{\filldraw[fill=csLight,draw=csInk,line width=0.06em,rounded corners=0.08em](0.02,0.18)rectangle(0.70,0.44);}}
+\DeclareRobustCommand{\fitboots}{\collabsym{\foreach \y in {0.02,0.23,0.44}{\filldraw[fill=csLight,draw=csInk,line width=0.05em,rounded corners=0.05em](0.02,\y)rectangle(0.70,\y+0.16);}}}
+\DeclareRobustCommand{\fitlabels}{\mdlabels}
+
+
+% Alarm rules: the cumulative sum of Page (a sum that climbs to a dashed threshold and restarts), the betting (a capital
+% that grows to the alarm), and the gated thresholds (a gate of two posts and two bars).
+\DeclareRobustCommand{\rulepage}{\collabsym{\draw[csInk,line width=0.10em](0,0.04)--(0.18,0.10)--(0.34,0.30)--(0.50,0.60)--(0.50,0.04)--(0.72,0.14);\draw[csInk,line width=0.05em,dash pattern=on 0.07em off 0.05em](0,0.60)--(0.74,0.60);}}
+\DeclareRobustCommand{\rulebet}{\collabsym{\draw[csDrift,line width=0.11em](0,0.05) .. controls (0.40,0.07) and (0.54,0.20) .. (0.62,0.52);\fill[csGold,draw=csInk,line width=0.035em](0.64,0.55) circle (0.11);}}
+\DeclareRobustCommand{\rulegated}{\collabsym{\draw[csSlate,line width=0.11em,line cap=butt](0.07,0)--(0.07,0.64)(0.55,0)--(0.55,0.64);\draw[csSlate,line width=0.10em,line cap=butt](0.07,0.50)--(0.55,0.50)(0.07,0.24)--(0.55,0.24);}}
+% Calibrated thresholds: a ruler, the threshold set by calibration.
+\DeclareRobustCommand{\rulecalib}{\collabsym{\draw[csInk,line width=0.09em,line cap=butt](0,0.08)--(0.70,0.08);\foreach \x in {0.04,0.24,0.44,0.64}{\draw[csInk,line width=0.07em,line cap=butt](\x+0.01,0.08)--(\x+0.01,0.30);}\draw[csInk,line width=0.07em,line cap=butt](0.35,0.08)--(0.35,0.52);}}

@@ -1,0 +1,53 @@
+\begin{tabular}{@{}r l l c l r c c c c c c c l@{}}
+\toprule
+ & & & & & \multicolumn{4}{c}{Area: harmonic mean, and T\,/\,P\,/\,S by training} & \multicolumn{4}{c}{Mean $\pm$ s.d.\ over the folds} &  \\
+\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+\# & Model & Config & Fit & Rule & Harmonic & Each machine & Two robots & All three & Area & AUF1@$k$ & AUP@$k$ & AUR@$k$ & Ref. \\
+\midrule
+77 & Peer comparison & rank among peers, window 90 & \fitrun & 1/1\,\rulecalib & \textbf{0} & \textbf{1 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+78 & Isolation Forest & segment mean, s.d. and slopes & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 / 0 & \textbf{0 / 0 / 1} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+79 & Masked reconstruction net & conditioned on a summary of the reference; max node & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+80 & CUSUM & excess slope, CPU & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+81 & CUSUM & excess slope, CPU, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+82 & CUSUM & excess slope, CPU and memory & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+83 & CUSUM & excess slope, CPU and memory, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+84 & EWMA & excess slope, CPU & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+85 & EWMA & excess slope, CPU, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+86 & EWMA & excess slope, CPU and memory & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+87 & EWMA & excess slope, CPU and memory, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+88 & GLR, ramp & excess slope, CPU & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+89 & GLR, ramp & excess slope, CPU, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+90 & GLR, ramp & excess slope, CPU and memory & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+91 & GLR, ramp & excess slope, CPU and memory, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+92 & Theil-Sen slope & 30 windows, CPU & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+93 & Theil-Sen slope & 30 windows, CPU and memory & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+94 & Score ensemble & masked network, learned CUSUM, cost given work & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+95 & Score ensemble & masked network and learned CUSUM & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+96 & Scan statistic & no threshold & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+97 & Chan mixture & max node, p0 = 0.05 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+98 & Chan mixture & max node, p0 = 0.05, memory at scale 1 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+99 & Chan mixture & max node, p0 = 1/sqrt(d) & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+100 & Chan mixture & max node, p0 = 1/sqrt(d), memory at scale 1 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+101 & Chan mixture & top-3 nodes, p0 = 0.05 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+102 & Chan mixture & top-3 nodes, p0 = 0.05, memory at scale 1 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+103 & Chan mixture & top-3 nodes, p0 = 1/sqrt(d) & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+104 & Chan mixture & top-3 nodes, p0 = 1/sqrt(d), memory at scale 1 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+105 & Robust z-score & machine CPU and free memory (margin) & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+106 & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+107 & Robust z-score & total callback work of the machine & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+108 & Transformer & small, univariate probabilistic forecaster; max node & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+109 & Transformer & small, univariate probabilistic forecaster; top-5 nodes & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+110 & Transformer encoder & masked reconstruction of the segment tail & \fitboots & per node\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+111 & CUSUM & variance of the residual of strong pairs & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+112 & Scan statistic & multi-stream, threshold per scale & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+113 & Scan statistic & threshold per family and scale & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+114 & Scan statistic & memory at scale 1 only & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+115 & Scan statistic & without the median-uncertainty term & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+116 & Scan statistic & without clipping & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+117 & Peer comparison & rank among peers, window 180 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+\midrule
+\cmpsimple & Mahalanobis distance & per node, unscaled & \fitrun & 3/6\,\rulecalib & \textbf{46} & \textbf{38 / 43 / 63} & = & = & 30 $\pm$ 26 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+\cmpcontrol & Variance ratio & expanding against rolling s.d. & \fitrun & 2/3\,\rulecalib & \textbf{10} & \textbf{4 / 28 / 33} & = & = & 9 $\pm$ 18 & 0$^{\ast}$ & 2 $\pm$ 26 & 0$^{\ast}$ & sliding \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & \fitlabels & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+\bottomrule
+\end{tabular}

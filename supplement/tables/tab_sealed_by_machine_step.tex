@@ -1,0 +1,55 @@
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X c l l r c c r r c c c c r@{}}
+\toprule
+ & & & & & & & \multicolumn{3}{c}{Threshold for 1 false alarm/h} & Clean & False per h, & & & & Dev. \\
+\cmidrule(lr){8-10}
+ & Model & Config & Fit & Rule & Machine & Area & Localized & 95\% int. & False alarms & hours & 95\% int. & AUF1@$k$ & AUP@$k$ & AUR@$k$ & area \\
+\midrule
+\clstep~1 & Ridge regression & \smash{\parbox[t]{\hsize}{\raggedright cost given work; top-5 nodes}} & \fitrun & 3/6\,\rulegated & TIAGo & 73 & 9/9 & 66--100 & 6 & 4.5 & 0.5--2.9 & 87 & 74 & 95 & 100 \\
+ &  &  &  &  & TIAGo Pro & 100 & 3/3 & 29--100 & 0 & 1.8 & 0.0--2.0 & 100 & 100 & 100 & 85 \\
+ &  &  &  &  & Simulation & 100 & 9/9 & 66--100 & 0 & 3.1 & 0.0--1.2 & 100 & 100 & 100 & 100 \\
+\addlinespace[0.5pt]
+ & \emph{calibrated thresholds} &  &  & 3/6\,\rulecalib & TIAGo & 73 & 9/9 & 66--100 & 7 & 4.5 & 0.6--3.2 & 87 & 74 & 95 & 63 \\
+ &  &  &  &  & TIAGo Pro & 100 & 3/3 & 29--100 & 1 & 1.8 & 0.0--3.0 & 100 & 100 & 100 & 73 \\
+ &  &  &  &  & Simulation & 82 & 9/9 & 66--100 & 2 & 3.1 & 0.1--2.3 & 100 & 100 & 100 & 100 \\
+\addlinespace[2pt]
+\phantom{\clstep}~2 & Ridge regression & \smash{\parbox[t]{\hsize}{\raggedright cost given work; max node}} & \fitrun & 3/6\,\rulegated & TIAGo & 73 & 9/9 & 66--100 & 2 & 4.5 & 0.1--1.6 & 89 & 85 & 95 & 100 \\
+ &  &  &  &  & TIAGo Pro & 100 & 3/3 & 29--100 & 1 & 1.8 & 0.0--3.0 & 100 & 100 & 100 & 85 \\
+ &  &  &  &  & Simulation & 100 & 9/9 & 66--100 & 7 & 3.1 & 0.9--4.6 & 100 & 100 & 100 & 89 \\
+\addlinespace[0.5pt]
+ & \emph{calibrated thresholds} &  &  & 3/6\,\rulecalib & TIAGo & 58 & 9/9 & 66--100 & 7 & 4.5 & 0.6--3.2 & 89 & 85 & 95 & 65 \\
+ &  &  &  &  & TIAGo Pro & 100 & 3/3 & 29--100 & 1 & 1.8 & 0.0--3.0 & 100 & 100 & 100 & 75 \\
+ &  &  &  &  & Simulation & 100 & 9/9 & 66--100 & 4 & 3.1 & 0.3--3.3 & 100 & 100 & 100 & 100 \\
+\addlinespace[2pt]
+\phantom{\clstep}~3 & Peer comparison & \smash{\parbox[t]{\hsize}{\raggedright shrunk regression on peer median, narrow}} & \fitrun & 3/6\,\rulegated & TIAGo & 92 & 9/9 & 66--100 & 4 & 4.5 & 0.2--2.3 & 96 & 95 & 98 & 66 \\
+ &  &  &  &  & TIAGo Pro & 67 & 3/3 & 29--100 & 1 & 1.8 & 0.0--3.0 & 100 & 100 & 100 & 90 \\
+ &  &  &  &  & Simulation & 100 & 9/9 & 66--100 & 1 & 3.1 & 0.0--1.8 & 100 & 99 & 100 & 100 \\
+\addlinespace[0.5pt]
+ & \emph{calibrated thresholds} &  &  & 3/6\,\rulecalib & TIAGo & 63 & 7/9 & 40--97 & 4 & 4.5 & 0.2--2.3 & 96 & 95 & 98 & 56 \\
+ &  &  &  &  & TIAGo Pro & 100 & 3/3 & 29--100 & 1 & 1.8 & 0.0--3.0 & 100 & 100 & 100 & 90 \\
+ &  &  &  &  & Simulation & 98 & 9/9 & 66--100 & 4 & 3.1 & 0.3--3.3 & 100 & 99 & 100 & 75 \\
+\addlinespace[2pt]
+\phantom{\clstep}~4 & Mahalanobis distance & \smash{\parbox[t]{\hsize}{\raggedright per node, standardized}} & \fitrun & 2/3\,\rulecalib & TIAGo & 71 & 9/9 & 66--100 & 4 & 4.5 & 0.2--2.3 & 92 & 86 & 97 & 85 \\
+ &  &  &  &  & TIAGo Pro & 67 & 3/3 & 29--100 & 2 & 1.8 & 0.1--3.9 & 100 & 100 & 100 & 70 \\
+ &  &  &  &  & Simulation & 100 & 9/9 & 66--100 & 3 & 3.1 & 0.2--2.8 & 100 & 100 & 100 & 89 \\
+\addlinespace[0.5pt]
+ & \emph{gated thresholds} &  &  & 2/3\,\rulegated & TIAGo & 65 & 8/9 & 52--100 & 6 & 4.5 & 0.5--2.9 & 77 & 75 & 75 & 90 \\
+ &  &  &  &  & TIAGo Pro & 45 & 2/3 & 9--99 & 1 & 1.8 & 0.0--3.0 & 54 & 63 & 32 & 41 \\
+ &  &  &  &  & Simulation & 89 & 8/9 & 52--100 & 3 & 3.1 & 0.2--2.8 & 79 & 75 & 75 & 100 \\
+\addlinespace[2pt]
+\phantom{\clstep}~5 & Peer comparison & \smash{\parbox[t]{\hsize}{\raggedright series minus peer median, narrow}} & \fitrun & 3/6\,\rulegated & TIAGo & 88 & 9/9 & 66--100 & 2 & 4.5 & 0.1--1.6 & 94 & 94 & 97 & 67 \\
+ &  &  &  &  & TIAGo Pro & 89 & 3/3 & 29--100 & 1 & 1.8 & 0.0--3.0 & 100 & 100 & 100 & 77 \\
+ &  &  &  &  & Simulation & 100 & 9/9 & 66--100 & 2 & 3.1 & 0.1--2.3 & 100 & 99 & 100 & 100 \\
+\addlinespace[0.5pt]
+ & \emph{calibrated thresholds} &  &  & 3/6\,\rulecalib & TIAGo & 83 & 7/9 & 40--97 & 0 & 4.5 & 0.0--0.8 & 94 & 94 & 97 & 55 \\
+ &  &  &  &  & TIAGo Pro & 83 & 3/3 & 29--100 & 2 & 1.8 & 0.1--3.9 & 100 & 100 & 100 & 53 \\
+ &  &  &  &  & Simulation & 98 & 9/9 & 66--100 & 7 & 3.1 & 0.9--4.6 & 100 & 99 & 100 & 70 \\
+\addlinespace[2pt]
+\phantom{\clstep}~N & Empirical quantile depth\,\mdnamefree & \smash{\parbox[t]{\hsize}{\raggedright share of cells outside the reference range}} & \fitrun & 2/3\,\rulegated & TIAGo & 48 & 7/9 & 40--97 & 10 & 4.5 & 1.1--4.1 & 62 & 63 & 52 & 72 \\
+ &  &  &  &  & TIAGo Pro & 67 & 3/3 & 29--100 & 1 & 1.8 & 0.0--3.0 & 100 & 100 & 100 & 70 \\
+ &  &  &  &  & Simulation & 78 & 7/9 & 40--97 & 0 & 3.1 & 0.0--1.2 & 69 & 76 & 55 & 79 \\
+\addlinespace[0.5pt]
+ & \emph{calibrated thresholds} &  &  & 2/3\,\rulecalib & TIAGo & 53 & 7/9 & 40--97 & 9 & 4.5 & 0.9--3.8 & 62 & 63 & 52 & 63 \\
+ &  &  &  &  & TIAGo Pro & 67 & 3/3 & 29--100 & 1 & 1.8 & 0.0--3.0 & 100 & 100 & 100 & 70 \\
+ &  &  &  &  & Simulation & 78 & 7/9 & 40--97 & 0 & 3.1 & 0.0--1.2 & 69 & 76 & 55 & 79 \\
+\bottomrule
+\end{tabularx}

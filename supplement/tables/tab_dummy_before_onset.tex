@@ -1,0 +1,39 @@
+\begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X r r r r@{}}
+\toprule
+ & & & \multicolumn{2}{c}{False per h} & \multicolumn{2}{c}{Windows, \% (random node)} \\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+ & Model & Config & \tgtdummy{} runs & \tgtmove{} runs & \tgtdummy{} first & \tgtdummy{} among five \\
+\midrule
+\clstep & Ridge regression & cost given work; top-5 nodes & 1.54 & 1.37 & 3.3 (2.3) & 13.1 (11.6) \\
+ & Ridge regression & cost given work; max node & 1.27 & 0.82 & 3.3 (2.3) & 13.1 (11.6) \\
+ & Peer comparison & shrunk regression on peer median, narrow & 1.72 & 0.14 & 2.4 (2.1) & 9.9 (10.4) \\
+ & Mahalanobis distance & per node, standardized & 1.08 & 1.65 & 4.5 (1.9) & 14.7 (9.5) \\
+ & Peer comparison & series minus peer median, narrow & 1.63 & 0.55 & 2.8 (2.1) & 11.2 (10.4) \\
+ & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & 1.17 & 1.37 & 2.2 (2.4) & 11.7 (11.9) \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & 1.54 & 0.96 & 2.8 (1.9) & 10.9 (9.5) \\
+\cmpcontrol & Deep SVDD & per node; untrained; max node & 1.03 & 0.66 & 1.9 (1.9) & 8.7 (9.4) \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & 0.16 & 0.26 & -- & -- \\
+\midrule
+\clcorr & Topic-graph relations & flow and in-node pairs, moving level & 1.81 & 0.82 & 7.9 (2.0) & 31.6 (10.0) \\
+ & Learned column pairs & recent-past residual, tail evidence & 1.27 & 0.41 & 15.3 (2.2) & 44.1 (10.8) \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & 4.04 & 1.06 & 49.8 (1.9) & 75.1 (9.4) \\
+ & Autoencoder & dense, fitted on the reference of the run & 1.08 & 0.82 & 2.5 (1.9) & 12.3 (9.5) \\
+ & PCA & per node, two-stage fusion & 1.81 & 0.82 & 3.5 (1.9) & 12.6 (9.5) \\
+ & Empirical quantile depth\,\mdnamefree & per cell of a node, max & 1.72 & 0.55 & 4.4 (2.4) & 12.1 (11.9) \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & 1.54 & 0.96 & 2.8 (1.9) & 10.9 (9.5) \\
+\cmpcontrol & Variance ratio & expanding against rolling s.d. & 2.08 & 0.41 & 4.4 (1.9) & 23.2 (9.5) \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & 0.16 & 0.26 & -- & -- \\
+\midrule
+\cldrift & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & 0.12 & 0.33 & -- & -- \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & 2.27 & 1.06 & 49.8 (1.9) & 74.9 (9.4) \\
+ & Masked autoencoder\,\mdnamefree & one network shared by all nodes & 1.20 & 0.79 & 4.9 (1.8) & 14.9 (8.9) \\
+ & Robust z-score & machine CPU and free memory (margin) & 0.16 & 0.26 & -- & -- \\
+ & Theil-Sen slope & 30 windows, CPU & 0.21 & 0.00 & -- & -- \\
+ & Voting ensemble & band, z-score, POT, adaptive window & 1.15 & 0.00 & 5.3 (1.9) & 17.9 (9.5) \\
+ & z-score & per series, count beyond k & 1.65 & 0.00 & 4.6 (1.9) & 20.8 (9.5) \\
+\addlinespace[2pt]
+\cmpcontrol & Positional oracle & fault positions of the training runs & 0.49 & 1.58 & -- & -- \\
+\bottomrule
+\end{tabularx}

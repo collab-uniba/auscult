@@ -1,0 +1,29 @@
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X c l r c c c c c c c r@{}}
+\toprule
+ & & & & & \multicolumn{4}{c}{Area: harmonic mean, and T\,/\,P\,/\,S by training} & \multicolumn{4}{c}{Mean $\pm$ s.d.\ over the folds} & Nested \\
+\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+ & Model & Config & Fit & Rule & Harmonic & Each machine & Two robots & All three & Area & AUF1@$k$ & AUP@$k$ & AUR@$k$ & area \\
+\midrule
+\clstep~1 & Ridge regression & cost given work; top-5 nodes & \fitrun & 3/6\,\rulegated & \textbf{95} & \textbf{100 / 85 / 100} & = & = & 88 $\pm$ 21 & 87 $\pm$ 15 & 83 $\pm$ 19 & 96 $\pm$ 6 & 91 \\
+\phantom{\clstep}~2 & Ridge regression & cost given work; max node & \fitrun & 3/6\,\rulegated & \textbf{91} & \textbf{100 / 85 / 89} & = & = & 87 $\pm$ 16 & 88 $\pm$ 15 & 85 $\pm$ 19 & 96 $\pm$ 6 & 79 \\
+\phantom{\clstep}~3 & Peer comparison & shrunk regression on peer median, narrow & \fitrun & 3/6\,\rulegated & \textbf{83} & \textbf{66 / 90 / 100} & = & = & 72 $\pm$ 18 & 92 $\pm$ 11 & 92 $\pm$ 9 & 92 $\pm$ 14 & 71 \\
+\phantom{\clstep}~4 & Mahalanobis distance & per node, standardized & \fitrun & 2/3\,\rulecalib & \textbf{81} & \textbf{85 / 70 / 89} & = & = & 69 $\pm$ 22 & 90 $\pm$ 12 & 87 $\pm$ 14 & 96 $\pm$ 5 & 81 \\
+\phantom{\clstep}~5 & Peer comparison & series minus peer median, narrow & \fitrun & 3/6\,\rulegated & \textbf{79} & \textbf{67 / 77 / 100} & = & = & 68 $\pm$ 23 & 92 $\pm$ 6 & 91 $\pm$ 6 & 96 $\pm$ 6 & 60 \\
+\phantom{\clstep}~N & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & \fitrun & 2/3\,\rulegated & \textbf{74} & \textbf{72 / 70 / 79} & = & = & 46 $\pm$ 42 & 58 $\pm$ 26 & 62 $\pm$ 25 & 39 $\pm$ 40 & 74 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & \fitrun & 3/6\,\rulecalib & \textbf{72} & \textbf{65 / 60 / 100} & = & = & 57 $\pm$ 38 & 83 $\pm$ 15 & 81 $\pm$ 16 & 90 $\pm$ 8 & 70 \\
+\cmpcontrol & Deep SVDD & per node; untrained; max node & \fitboots & 3/6\,\rulecalib & \textbf{63} & \textbf{53 / 58 / 88} & 54 / 57 & 54 / 57 / 85 & 46 $\pm$ 35 & 66 $\pm$ 24 & 69 $\pm$ 25 & 55 $\pm$ 36 & 64 \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & \fitlabels & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 0 \\
+\midrule
+\clcorr~1 & Topic-graph relations & flow and in-node pairs, moving level & \fitboots & 3/6\,\rulecalib & \textbf{59} & \textbf{39 / 74 / 83} & -- & -- & 37 $\pm$ 19 & 72 $\pm$ 4 & 70 $\pm$ 5 & 70 $\pm$ 7 & 35 \\
+\phantom{\clcorr}~2 & Learned column pairs & recent-past residual, tail evidence & \fitboots & 1/1\,\rulecalib & \textbf{54} & \textbf{55 / 48 / 60} & -- & -- & 24 $\pm$ 18 & 75 $\pm$ 10 & 76 $\pm$ 10 & 69 $\pm$ 20 & 24 \\
+\phantom{\clcorr}~3 & Gradient-boosted trees & supervised, rows of (node, window) & \fitlabels & 3/6\,\rulecalib & \textbf{48} & 24 / 26 / 100 & 35 / 46 & \textbf{40 / 41 / 75} & 46 $\pm$ 33 & 76 $\pm$ 9 & 78 $\pm$ 9 & 69 $\pm$ 9 & 4 \\
+\phantom{\clcorr}~4 & Autoencoder & dense, fitted on the reference of the run & \fitrun & 2/3\,\rulecalib & \textbf{44} & \textbf{44 / 31 / 77} & = & = & 28 $\pm$ 19 & 13 $\pm$ 17 & 15 $\pm$ 17 & 0$^{\ast}$ & 44 \\
+\phantom{\clcorr}~5 & PCA & whole-window vector, SPE and Hotelling T2 & \fitrun & 2/3\,\rulecalib & \textbf{43} & \textbf{35 / 43 / 57} & = & = & 30 $\pm$ 23 & 7 $\pm$ 22 & 10 $\pm$ 23 & 0$^{\ast}$ & 42 \\
+\phantom{\clcorr}~N & Empirical quantile depth\,\mdnamefree & per cell of a node, max & \fitrun & 2/3\,\rulecalib & \textbf{38} & \textbf{38 / 28 / 58} & = & = & 29 $\pm$ 21 & 0 $\pm$ 17 & 4 $\pm$ 17 & 0$^{\ast}$ & 35 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & \fitrun & 3/6\,\rulecalib & \textbf{46} & \textbf{38 / 43 / 63} & = & = & 30 $\pm$ 26 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 45 \\
+\cmpcontrol & Variance ratio & expanding against rolling s.d. & \fitrun & 2/3\,\rulecalib & \textbf{10} & \textbf{4 / 28 / 33} & = & = & 9 $\pm$ 18 & 0$^{\ast}$ & 2 $\pm$ 26 & 0$^{\ast}$ & 10$^{\|}$ \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & \fitlabels & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 0 \\
+\bottomrule
+\end{tabularx}

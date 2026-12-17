@@ -1,0 +1,45 @@
+\begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X l l r r r l l@{}}
+\toprule
+ & & & & Area & Nested & & & Nested minus \cmpsimple{} & Nested minus \cmpcontrol{} \\
+ & Model & Config & Ref. & [by session] & area & Localized & False per h & [by session] & [by session] \\
+\midrule
+\clstep & Ridge regression & cost given work; top-5 nodes & sliding & 94.6 [74, 100] & 91.4 & 39/39 & 1.14 & 21.1 [$-$3.5, 37.2] & 27.7 [2, 46] \\
+ & Ridge regression & cost given work; max node & sliding & 91.0 [73, 100] & 78.8 & 39/39 & 1.14 & 8.5 [$-$10.6, 30.1] & 15.2 [$-$5.3, 39.6] \\
+ & Peer comparison & shrunk regression on peer median, narrow & sliding & 82.6 [60, 96] & 71.0 & 36/39 & 0.88 & 0.7 [$-$22.0, 22.1] & 7.4 [$-$19.1, 35.4] \\
+ & Mahalanobis distance & per node, standardized & sliding & 80.5 [63, 94] & 80.7 & 39/39 & 1.14 & 10.4 [$-$1.6, 21.9] & 17.0 [$-$5.7, 38.6] \\
+ & Peer comparison & series minus peer median, narrow & sliding & 79.2 [55, 95] & 60.1 & 35/39 & 0.88 & $-$10.2 [$-$34.9, 17.5] & $-$3.5 [$-$32.3, 31.4] \\
+ & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & sliding & 73.6 [49, 82] & 73.6 & 30/39 & 1.10 & 3.4 [$-$22.2, 15.2] & 10.0 [$-$10.5, 19.1] \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & sliding & 71.6 [51, 86] & 70.3 & 36/39 & 1.23 & -- & -- \\
+\cmpcontrol & Deep SVDD & per node; untrained; max node & fixed & 63.3 [44, 80] & 63.6 & 33.5/39 & 1.19 & -- & -- \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & fixed & 0.0 [0, 0] & 0.0 & 0/39 & 0.55 & -- & -- \\
+\cmpcontrol & Clock & window index & sliding & 0.0 [0, 0] & -- & 0/39 & 1.55 & -- & -- \\
+\cmpcontrol & Onset oracle & onset and target known & fixed & 88.9 [81, 99] & -- & 39/39 & 1.28 & -- & -- \\
+\midrule
+\clcorr & Topic-graph relations & flow and in-node pairs, moving level & sliding & 58.6 [34, 86] & 35.4 & 23/28 & 0.98 & n.c. & n.c. \\
+ & Learned column pairs & recent-past residual, tail evidence & sliding & 53.6 [3, 77] & 24.2 & 20/28 & 0.54 & n.c. & n.c. \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & fixed & 47.9 [2, 76] & 4.3 & 23.25/28 & 1.57 & n.c. & n.c. \\
+ & Autoencoder & dense, fitted on the reference of the run & sliding & 44.5 [0, 64] & 44.5 & 18/28 & 1.04 & $-$0.3 [n.c.] & 34.4 [0, 58] \\
+ & PCA & whole-window vector, SPE and Hotelling T2 & sliding & 43.1 [0, 63] & 42.2 & 18/28 & 1.01 & $-$2.5 [n.c.] & 32.2 [0, 50] \\
+ & Empirical quantile depth\,\mdnamefree & per cell of a node, max & sliding & 38.1 [0, 55] & 35.4 & 15/28 & 1.32 & $-$9.4 [n.c.] & 25.3 [0, 45] \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & sliding & 45.7 [0, 60] & 44.8 & 16/28 & 1.23 & -- & -- \\
+\cmpcontrol & Variance ratio & expanding against rolling s.d. & sliding & 10.3 [0, 24] & 10.0$^{\|}$ & 8/28 & 1.07 & -- & -- \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & fixed & 0.0 [0, 0] & 0.0 & 0/28 & 0.55 & -- & -- \\
+\cmpcontrol & Clock & window index & sliding & 0.0 [0, 0] & -- & 0/28 & 1.55 & -- & -- \\
+\cmpcontrol & Onset oracle & onset and target known & fixed & 95.9 [86, 100] & -- & 27/28 & 1.28 & -- & -- \\
+\midrule
+\cldrift & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & fixed & 82.4 [71, 93] & 82.4 & 23.25/29 & 0.18 & -- & 63.5 [36, 91] \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & fixed & 41.2 [11, 58] & 29.7 & 17/29 & 3.99 & -- & n.c. \\
+ & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & fixed & 30.5 [0, 49] & 15.3 & 15.75/29 & 2.68 & -- & n.c. \\
+ & Robust z-score & machine CPU and free memory (margin) & fixed & 27.2 [0, 73] & 9.6 & 20/29 & 6.21 & -- & $-$9.4 [$-$34.5, 67.3] \\
+ & Theil-Sen slope & 30 windows, CPU & fixed & 27.0 [0, 47] & 31.7 & 8.25/29 & 0.45 & -- & 12.7 [n.c.] \\
+ & Voting ensemble & band, z-score, POT, adaptive window & fixed & 20.1 [0, 58] & 20.1 & 14/29 & 1.55 & -- & 1.1 [$-$31.2, 47.4] \\
+ & z-score & per series, count beyond k & fixed & 0.0 [0, 0] & 0.0 & 12/29 & 13.65 & -- & -- \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & fixed & 0.0 [0, 0] & 0.0 & 13/29 & 4.93 & -- & -- \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & fixed & 21.6 [0, 40] & 19.0 & 18/29 & 1.05 & -- & -- \\
+\cmpcontrol & Clock & window index & fixed & 0.0 [0, 0] & -- & 0/29 & 1.19 & -- & -- \\
+\cmpcontrol & Onset oracle & onset and target known & fixed & 83.7 [68, 98] & -- & 29/29 & 1.19 & -- & -- \\
+\bottomrule
+\end{tabularx}

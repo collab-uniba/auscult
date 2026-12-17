@@ -1,0 +1,48 @@
+\begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X r r c c r r c c@{}}
+\toprule
+ & & & \multicolumn{4}{c}{Development sessions} & \multicolumn{4}{c}{Held-out sessions} \\
+\cmidrule(lr){4-7}\cmidrule(l){8-11}
+ & & & & & Detected, & Localized, & & & Detected, & Localized, \\
+ & Model & Config & Detected & Localized & T\,/\,P\,/\,S & T\,/\,P\,/\,S & Detected & Localized & T\,/\,P\,/\,S & T\,/\,P\,/\,S \\
+\midrule
+\multicolumn{11}{@{}l}{\clstep~\emph{Step}: 39 faults on the development sessions (14 / 10 / 15), 21 on the held-out sessions (9 / 3 / 9)} \\
+ & Ridge regression & cost given work; top-5 nodes & 39 & 39 & 14 / 10 / 15 & 14 / 10 / 15 & 21 & 21 & 9 / 3 / 9 & 9 / 3 / 9 \\
+ & Ridge regression & cost given work; max node & 39 & 39 & 14 / 10 / 15 & 14 / 10 / 15 & 21 & 21 & 9 / 3 / 9 & 9 / 3 / 9 \\
+ & Peer comparison & shrunk regression on peer median, narrow & 37 & 36 & 12 / 10 / 15 & 12 / 9 / 15 & 21 & 21 & 9 / 3 / 9 & 9 / 3 / 9 \\
+ & Mahalanobis distance & per node, standardized & 39 & 39 & 14 / 10 / 15 & 14 / 10 / 15 & 21 & 21 & 9 / 3 / 9 & 9 / 3 / 9 \\
+ & Peer comparison & series minus peer median, narrow & 35 & 35 & 12 / 8 / 15 & 12 / 8 / 15 & 21 & 21 & 9 / 3 / 9 & 9 / 3 / 9 \\
+ & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & 32 & 30 & 11 / 7 / 14 & 11 / 7 / 12 & 18 & 17 & 7 / 3 / 8 & 7 / 3 / 7 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & 38 & 36 & 14 / 9 / 15 & 14 / 8 / 14 & 21 & 21 & 9 / 3 / 9 & 9 / 3 / 9 \\
+\cmpcontrol & Deep SVDD & per node; untrained; max node & 34.5 & 33.5 & 11.5 / 8 / 15 & 11.25 / 7.25 / 15 & -- & -- & -- & -- \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & 1 & 0 & 1 / 0 / 0 & 0 / 0 / 0 & -- & -- & -- & -- \\
+\cmpcontrol & Onset oracle & onset and target known & 39 & 39 & 14 / 10 / 15 & 14 / 10 / 15 & 21 & 21 & 9 / 3 / 9 & 9 / 3 / 9 \\
+\midrule
+\multicolumn{11}{@{}l}{\clcorr~\emph{Broken correlation}: 28 faults on the development sessions (11 / 4 / 13), 12 on the held-out sessions (6 / 3 / 3)} \\
+ & Topic-graph relations & flow and in-node pairs, moving level & 25 & 23 & 8 / 4 / 13 & 8 / 4 / 11 & 11 & 11 & 6 / 2 / 3 & 6 / 2 / 3 \\
+ & Learned column pairs & recent-past residual, tail evidence & 21 & 20 & 7 / 3 / 11 & 6 / 3 / 11 & 9 & 9 & 6 / 0 / 3 & 6 / 0 / 3 \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & 23.25 & 23.25 & 6.25 / 4 / 13 & 6.25 / 4 / 13 & 12 & 12 & 6 / 3 / 3 & 6 / 3 / 3 \\
+ & Autoencoder & dense, fitted on the reference of the run & 20 & 18 & 8 / 2 / 10 & 7 / 2 / 9 & 6 & 3 & 4 / 1 / 1 & 2 / 0 / 1 \\
+ & PCA & whole-window vector, SPE and Hotelling T2 & 19 & 18 & 7 / 2 / 10 & 7 / 1 / 10 & 6 & 5 & 4 / 0 / 2 & 3 / 0 / 2 \\
+ & Empirical quantile depth\,\mdnamefree & per cell of a node, max & 16 & 15 & 6 / 2 / 8 & 5 / 2 / 8 & 2 & 2 & 2 / 0 / 0 & 2 / 0 / 0 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & 19 & 16 & 7 / 2 / 10 & 5 / 2 / 9 & 5 & 4 & 4 / 0 / 1 & 3 / 0 / 1 \\
+\cmpcontrol & Variance ratio & expanding against rolling s.d. & 8 & 8 & 1 / 2 / 5 & 1 / 2 / 5 & 4 & 3 & n.c. & n.c. \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & 1 & 0 & 1 / 0 / 0 & 0 / 0 / 0 & -- & -- & -- & -- \\
+\cmpcontrol & Onset oracle & onset and target known & 28 & 27 & 11 / 4 / 13 & 10 / 4 / 13 & 12 & 11 & 6 / 3 / 3 & n.c. \\
+\midrule
+\multicolumn{11}{@{}l}{\cldrift~\emph{Slow drift}: 29 saturations on the development sessions (8 / 6 / 15), 12 on the held-out sessions (4 / 4 / 4)} \\
+ & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & 25.75 & 23.25 & 4.75 / 6 / 15 & 4.75 / 4.75 / 13.75 & 12 & 11 & 4 / 4 / 4 & 4 / 4 / 3 \\
+ & \emph{calibrated thresholds} &  & 26 & 20 & 6 / 6 / 14 & 5 / 5 / 10 & 12 & 10 & 4 / 4 / 4 & 4 / 3 / 3 \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & 17 & 17 & 4 / 3 / 10 & 4 / 3 / 10 & 6.75 & 6.75 & 2 / 2 / 2.75 & 2 / 2 / 2.75 \\
+ & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & 15.75 & 15.75 & 2.25 / 4 / 9.5 & 2.25 / 4 / 9.5 & 6.5 & 5 & 1 / 2.5 / 3 & 1 / 2 / 2 \\
+ & Robust z-score & machine CPU and free memory (margin) & 25 & 20 & 4 / 6 / 15 & 4 / 5 / 11 & 10 & 8 & 2 / 4 / 4 & 2 / 3 / 3 \\
+ & Theil-Sen slope & 30 windows, CPU & 8.25 & 8.25 & 2.25 / 3 / 3 & 2.25 / 3 / 3 & 3 & 2.5 & 1 / 1 / 1 & 0.5 / 1 / 1 \\
+ & \emph{cumulative sum} &  & 12 & 11 & 5 / 3 / 4 & 5 / 2 / 4 & 3 & 3 & 1 / 1 / 1 & 1 / 1 / 1 \\
+ & Voting ensemble & band, z-score, POT, adaptive window & 16 & 14 & 2 / 3 / 11 & 2 / 3 / 9 & n.c. & 6 & n.c. & 2 / 2 / 2 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & 13 & 13 & 0 / 3 / 10 & 0 / 3 / 10 & 7 & 4 & 0 / 4 / 3 & 0 / 2 / 2 \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & 18 & 18 & 1 / 4 / 13 & 1 / 4 / 13 & -- & -- & -- & -- \\
+\cmpcontrol & Onset oracle & onset and target known & 29 & 29 & 8 / 6 / 15 & 8 / 6 / 15 & 12 & 12 & 4 / 4 / 4 & 4 / 4 / 4 \\
+\bottomrule
+\end{tabularx}

@@ -40,7 +40,7 @@ GENERIC = {
 # publishes for its corresponding author; it is allowed there and nowhere else.
 MAINTAINER = ("michele.decarolis" + "@uniba.it", {"package.xml", "setup.py"})
 TEXT = {".py", ".md", ".txt", ".toml", ".yaml", ".yml", ".json", ".jsonl", ".tsv", ".csv", ".cfg", ".ini", ".sh",
-        ".cff", ".launch", ".xml", ".rst", ".cpp", ".hpp", ".h", ".env", ".pth", ""}
+        ".cff", ".launch", ".xml", ".rst", ".cpp", ".hpp", ".h", ".env", ".pth", ".tex", ""}
 
 
 def private_patterns() -> dict:

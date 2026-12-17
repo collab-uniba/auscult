@@ -1,0 +1,44 @@
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{34mm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\emph{Rows}} \\
+\clstep, \clcorr, \cldrift & the three classes of degradation: step, broken correlation, slow drift \\
+1 to 5, N & rank of an entry among the candidates that read node names, and the node-agnostic entry \\
+\mdnamefree & node-agnostic detector \\
+\cmpsimple & Mahalanobis baseline \\
+\cmpcontrol & control or oracle (Section~\ref{sec:controls}) \\
+\emph{calibrated thresholds}, \emph{gated thresholds}, \emph{cumulative sum} & the detector of the row above with these thresholds, or with this alarm rule \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Machines and targets}} \\
+T, P, S & TIAGo, TIAGo Pro, simulation \\
+\tgtmove, \tgtdummy, \tgtshadow & application node (\texttt{/move\_group} in most runs), planted node, process outside the computation graph \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Detector}} \\
+\keycol{Config} & main parameters of the detector \\
+\keycol{Fit} & what the detector learns from: \fitrun{} the run it judges, \fitboots{} the training sessions, \fitlabels{} labels \\
+\keycol{Ref.} & reference window: sliding or fixed \\
+\keycol{Rule} & alarm rule: 3/6 means 3 of the last 6 windows above the threshold, \rulepage{} cumulative sum, \rulebet{} betting, \emph{per node} a sum or a score for each node (Section~\ref{sec:setup}); thresholds: \rulecalib{} calibrated, \rulegated{} gated \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Counts at a threshold}} \\
+\keycol{Detected} & failures with an alarm in time; for a saturation, failures predicted \\
+\keycol{Localized} & faults whose failure is detected and whose faulty process is identified \\
+\keycol{Node first} & faults localized with the faulty node itself in the first place \\
+\keycol{False alarms}, \keycol{False per h} & false alarms, and false alarms per clean hour \\
+\keycol{Delay} & seconds from the onset to the end of the window in which the alarm begins, median over the faults localized \\
+\keycol{Lead time} & minutes from the alarm to the exhaustion of the resource, median over the saturations predicted \\
+\keycol{95\% int.} & 95\% interval: Clopper--Pearson for a share, in percent, and Garwood for a rate, or, where the heading says so, by session (Section~\ref{sec:intervals}) \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Areas and ranking measures, from 0 to 100}} \\
+\keycol{Area}, \keycol{Harmonic} & harmonic mean of the areas on the machines \\
+\keycol{T\,/\,P\,/\,S} & area, or count, on the TIAGo, the TIAGo Pro and the simulation \\
+\keycol{Nested area} & area with the variant chosen again in the folds (Section~\ref{sec:area}) \\
+\keycol{Dev. area} & area of the same row on the development sessions \\
+\keycol{AUF1@$k$}, \keycol{AUP@$k$}, \keycol{AUR@$k$} & ranking measures corrected for chance: 0 is a random order, 100 an ideal one (Section~\ref{sec:ranking}) \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Marks in a cell}} \\
+$=$ & same value as the cell beside it: the detector is fitted on the run, so the training does not change it, or its thresholds are already calibrated \\
+-- & does not apply to the row, or the row is not judged there \\
+n.c. & not computed \\
+$0^{\ast}$ & below a random order, printed as zero \\
+$^{\|}$ & nested area of the broken correlation computed without the stricter separation of Section~\ref{sec:area} \\
+\bottomrule
+\end{tabularx}

@@ -3,6 +3,15 @@
 # The documentation site built by mkdocs build
 /site/
 
+# The build of the supplementary material (supplement/README.md): its PDF is not kept in the repository
+/supplement/*.pdf
+/supplement/*.aux
+/supplement/*.log
+/supplement/*.out
+/supplement/*.fls
+/supplement/*.fdb_latexmk
+/supplement/*.synctex.gz
+
 # Python and editors, at the root
 __pycache__/
 *.py[cod]

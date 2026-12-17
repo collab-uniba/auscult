@@ -1,0 +1,21 @@
+\begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X r r r r r r r r r r r r @{}}
+\toprule
+ & & & \multicolumn{3}{c}{1/1\,\rulecalib} & \multicolumn{3}{c}{2/3\,\rulecalib} & \multicolumn{3}{c}{3/6\,\rulecalib} & \multicolumn{3}{c}{\rulepage\,\rulecalib} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(l){13-15}
+ & Model & Config & Area & Localized & Delay & Area & Localized & Delay & Area & Localized & Delay & Area & Localized & Delay \\
+\midrule
+\clstep & Ridge regression & cost given work; top-5 nodes & 65.5 & 38 & 7 & 89.3 & 39 & 16 & \textbf{94.6} & 39 & 26 & 45.5 & 32 & 23 \\
+ & Ridge regression & cost given work; max node & 83.8 & 38 & 7 & 86.6 & 39 & 16 & \textbf{91.0} & 39 & 26 & 51.0 & 32 & 24 \\
+ & Peer comparison & shrunk regression on peer median, narrow & 70.8 & 39 & 9 & 81.6 & 39 & 18 & \textbf{82.6} & 36 & 27 & 59.4 & 32 & 19 \\
+ & Mahalanobis distance & per node, standardized & 64.4 & 36 & 8 & \textbf{80.5} & 39 & 16 & 78.4 & 39 & 26 & 46.4 & 34 & 23 \\
+ & Peer comparison & series minus peer median, narrow & 66.6 & 39 & 9 & 72.9 & 38 & 18 & \textbf{79.2} & 35 & 27 & 55.1 & 31 & 25 \\
+ & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & 55.1 & 29 & 10 & \textbf{73.6} & 30 & 19 & 67.5 & 30 & 27 & 52.5 & 30 & 17 \\
+\midrule
+\clcorr & Topic-graph relations & flow and in-node pairs, moving level & 0.0 & 14 & 8 & 45.2 & 20 & 19 & \textbf{58.6} & 23 & 29 & 51.2 & 24 & 46 \\
+ & Learned column pairs & recent-past residual, tail evidence & \textbf{53.6} & 20 & 38 & 52.3 & 20 & 48 & 58.3 & 21 & 58 & 58.1 & 25 & 128 \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & 46.8 & 21.25 & 15 & 42.1 & 21.25 & 20 & \textbf{47.9} & 23.25 & 30 & 6.4 & 24 & 45 \\
+ & Autoencoder & dense, fitted on the reference of the run & 0.0 & 13 & 446 & \textbf{44.5} & 18 & 458 & 37.2 & 16 & 468 & 19.4 & 12 & 405 \\
+ & PCA & whole-window vector, SPE and Hotelling T2 & 0.0 & 14 & 433 & \textbf{43.1} & 18 & 458 & 36.6 & 17 & 466 & 1.3 & 13 & 398 \\
+ & Empirical quantile depth\,\mdnamefree & per cell of a node, max & 34.6 & 16 & 448 & \textbf{38.1} & 15 & 461 & 35.3 & 15 & 471 & 23.1 & 9 & 481 \\
+\bottomrule
+\end{tabularx}

@@ -1,0 +1,46 @@
+\begin{tabularx}{\textwidth}{@{}r l >{\raggedright\arraybackslash}X c l r c r r c@{}}
+\toprule
+ & & & & & \multicolumn{2}{c}{Area} & Area with & Nested & AUF1@$k$, mean \\
+\cmidrule(lr){6-7}
+\# & Model & Config & Fit & Rule & Harmonic & T\,/\,P\,/\,S & another rule & area & $\pm$ s.d.\ over the folds \\
+\midrule
+39 & Chan mixture & top-3 nodes, p0 = 0.05 & \fitrun & 1/1\,\rulecalib & \textbf{1} & 0 / 16 / 39 & 0 (\rulebet) & 1 & 7 $\pm$ 27 \\
+40 & Chan mixture & top-3 nodes, p0 = 0.05, memory at scale 1 & \fitrun & 1/1\,\rulecalib & \textbf{1} & 0 / 16 / 39 & 0 (\rulebet) & 1 & 7 $\pm$ 27 \\
+41 & Masked reconstruction net & instantaneous, from the other families; top-5 nodes & \fitboots & 2/3\,\rulecalib & \textbf{1} & 0 / 17 / 33 & 0 (\rulebet) & 1 & 0$^{\ast}$ \\
+42 & Chan mixture & max node, p0 = 0.05 & \fitrun & 1/1\,\rulecalib & \textbf{1} & 0 / 10 / 45 & 0 (\rulebet) & 0 & 17 $\pm$ 38 \\
+43 & Chan mixture & max node, p0 = 0.05, memory at scale 1 & \fitrun & 1/1\,\rulecalib & \textbf{1} & 0 / 10 / 45 & 0 (\rulebet) & 0 & 17 $\pm$ 38 \\
+44 & Chan mixture & max node, p0 = 1/sqrt(d) & \fitrun & 1/1\,\rulecalib & \textbf{1} & 0 / 10 / 44 & 0 (\rulebet) & 0 & 22 $\pm$ 37 \\
+45 & Chan mixture & max node, p0 = 1/sqrt(d), memory at scale 1 & \fitrun & 1/1\,\rulecalib & \textbf{1} & 0 / 10 / 44 & 0 (\rulebet) & 0 & 21 $\pm$ 37 \\
+46 & EWMA & excess slope, CPU & \fitboots & 3/6\,\rulecalib & \textbf{1} & 0 / 20 / 12 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+47 & GLR, ramp & excess slope, CPU & \fitboots & 3/6\,\rulecalib & \textbf{1} & 0 / 33 / 8 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+48 & Masked reconstruction net & conditioned on a summary of the reference; top-5 nodes & \fitboots & 3/6\,\rulecalib & \textbf{1} & 0 / 6 / 27 & 0 (\rulebet) & 1 & 0$^{\ast}$ \\
+49 & Xie-Siegmund mixture & p0 = 0.001 & \fitrun & 3/6\,\rulecalib & \textbf{1} & 0 / 8 / 12 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+50 & Xie-Siegmund mixture & p0 = 0.01 & \fitrun & 3/6\,\rulecalib & \textbf{1} & 0 / 8 / 12 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+51 & Causal CNN & learned CUSUM, synthetic faults; max node & \fitboots & 3/6\,\rulecalib & \textbf{1} & 0 / 43 / -- & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+52 & Score ensemble & masked network and learned CUSUM & \fitboots & 3/6\,\rulecalib & \textbf{1} & 0 / 8 / 3 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+53 & Theil-Sen regression & residual of seven column pairs per node & \fitrun & 2/3\,\rulecalib & \textbf{1} & 0 / 2 / 27 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+54 & Autoencoder & dense, fitted on the reference of the run & \fitrun & 1/1\,\rulecalib & \textbf{0} & 0 / 16 / 48 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+55 & Causal CNN & learned CUSUM, synthetic faults; top-5 nodes & \fitboots & 3/6\,\rulecalib & \textbf{0} & 0 / 29 / -- & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+56 & Masked reconstruction net & one metric family hidden, recent history; max node & \fitboots & 3/6\,\rulecalib & \textbf{0} & 0 / 24 / -- & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+57 & USAD & -- & \fitrun & 1/1\,\rulecalib & \textbf{0} & 0 / 16 / 47 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+58 & LODA & -- & \fitrun & 3/6\,\rulecalib & \textbf{0} & 0 / 6 / 27 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+59 & Masked reconstruction net & one metric family hidden, recent history; top-5 nodes & \fitboots & 3/6\,\rulecalib & \textbf{0} & 0 / 0 / 28 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+60 & Masked reconstruction net & instantaneous, from the other families; max node & \fitboots & \rulepage\,\rulecalib & \textbf{0} & 0 / 39 / -- & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+61 & Deep SVDD & per node; max node & \fitboots & 2/3\,\rulecalib & \textbf{0} & 0 / 22 / 45 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+62 & Deep SVDD & per node; top-5 nodes & \fitboots & \rulepage\,\rulecalib & \textbf{0} & 0 / 12 / 44 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+63 & TCN & one-step forecaster per node; top-5 nodes & \fitboots & 2/3\,\rulecalib & \textbf{0} & 0 / 56 / 44 & 0 (\rulebet) & 0 & 8 $\pm$ 29 \\
+64 & CUSUM & excess slope, CPU & \fitboots & \rulepage\,\rulecalib & \textbf{0} & 0 / 26 / 7 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+65 & CUSUM & excess slope, CPU, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 33 / 18 & n.c. & 0 & 3 $\pm$ 57 \\
+66 & CUSUM & excess slope, CPU and memory & \fitboots & \rulepage\,\rulecalib & \textbf{0} & 0 / 0 / 1 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+67 & CUSUM & excess slope, CPU and memory, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 18 & n.c. & 0 & 0$^{\ast}$ \\
+68 & EWMA & excess slope, CPU, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 17 / 18 & n.c. & 0 & 0$^{\ast}$ \\
+69 & EWMA & excess slope, CPU and memory & \fitboots & 2/3\,\rulecalib & \textbf{0} & 1 / 0 / 42 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+70 & EWMA & excess slope, CPU and memory, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 2 / 48 & n.c. & 0 & 7 $\pm$ 3 \\
+71 & GLR, ramp & excess slope, CPU, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 17 / 20 & n.c. & 0 & 0$^{\ast}$ \\
+72 & GLR, ramp & excess slope, CPU and memory & \fitboots & \rulepage\,\rulecalib & \textbf{0} & 0 / 0 / 7 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+73 & GLR, ramp & excess slope, CPU and memory, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 3 / 34 & n.c. & 0 & 7 $\pm$ 3 \\
+74 & KS test & last 60 windows against the reference & \fitrun & \rulepage\,\rulecalib & \textbf{0} & 0 / 3 / 4 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+75 & Windowed mean test & scales 30, 60 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & 0 / 49 / 4 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+76 & Windowed mean test & scales 1, 6, 30, 60 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & 0 / 49 / 4 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+\bottomrule
+\end{tabularx}

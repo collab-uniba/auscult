@@ -1,0 +1,22 @@
+\begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X l r c c c c r c@{}}
+\toprule
+ & & & & \multicolumn{3}{c}{Localized} & \multicolumn{2}{c}{False per h} & \multicolumn{2}{c}{Area} \\
+\cmidrule(lr){5-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+ & Model & Config & Rule & & Clopper--Pearson & by session & (Garwood) & by session & & by session \\
+\midrule
+\clstep & Ridge regression & cost given work; top-5 nodes & 3/6\,\rulegated & 21/21 & 84--100 & 100--100 & 0.63 (0.2--1.4) & 0.1--1.3 & 89 & 68--100 \\
+ & Ridge regression & cost given work; max node & 3/6\,\rulegated & 21/21 & 84--100 & 100--100 & 1.05 (0.5--1.9) & 0.5--1.7 & 89 & 68--100 \\
+ & Peer comparison & shrunk regression on peer median, narrow & 3/6\,\rulegated & 21/21 & 84--100 & 100--100 & 0.63 (0.2--1.4) & 0.1--1.4 & 84 & 59--100 \\
+ & Mahalanobis distance & per node, standardized & 2/3\,\rulecalib & 21/21 & 84--100 & 100--100 & 0.95 (0.4--1.8) & 0.4--1.7 & 77 & 49--100 \\
+ & Peer comparison & series minus peer median, narrow & 3/6\,\rulegated & 21/21 & 84--100 & 100--100 & 0.53 (0.2--1.2) & 0.1--1.1 & 92 & 65--100 \\
+\midrule
+\clcorr & Topic-graph relations & flow and in-node pairs, moving level & 3/6\,\rulecalib & 11/12 & 62--100 & 75--100 & 0.84 (0.4--1.7) & 0.0--2.0 & 41 & 0--100 \\
+ & Learned column pairs & recent-past residual, tail evidence & 1/1\,\rulecalib & 9/12 & 43--95 & 36--100 & 0.21 (0.0--0.8) & 0.0--0.7 & 1 & 0--73 \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & 3/6\,\rulecalib & 12/12 & 74--100 & n.c. & 1.23 (0.5--2.6) & n.c. & 84 & n.c. \\
+ & Autoencoder & dense, fitted on the reference of the run & 2/3\,\rulecalib & 3/12 & 5--57 & 0--60 & 1.05 (0.5--1.9) & 0.6--1.6 & 0 & 0--0 \\
+ & PCA & whole-window vector, SPE and Hotelling T2 & 2/3\,\rulecalib & 5/12 & 15--72 & n.c. & 0.95 (0.4--1.8) & n.c. & 0 & n.c. \\
+\midrule
+\cldrift & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & \rulebet & 11/12 & 62--100 & 75--100 & 0.36 (0.0--1.4) & 0.1--0.6 & 98 & 95--100 \\
+ & \emph{calibrated thresholds} &  & 3/6\,\rulecalib & 10/12 & 52--98 & 63--100 & 2.44 (1.3--4.3) & 0.9--4.2 & 50 & 19--100 \\
+\bottomrule
+\end{tabularx}

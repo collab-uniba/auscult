@@ -1,0 +1,19 @@
+\begin{tabular}{@{}c l l l l l r r r@{}}
+\toprule
+ & Model & Config & Rule & Calibrated on & & TIAGo & TIAGo Pro & Simulation \\
+\midrule
+\clstep & Ridge regression & cost given work; top-5 nodes & 3/6\,\rulecalib & every recording & threshold & 38.6--108.0 & 15.7--87.0 & 9.0--15.5 \\
+ &  &  &  &  & detected & 3/14 & 2/10 & 15/15 \\
+ &  &  &  &  & false per h & 0.24 & 0.28 & 0.17 \\
+ &  &  &  & without the three & threshold & 12.1--16.6 & 10.5--16.6 & 9.0--15.5 \\
+ &  &  &  &  & detected & 14/14 & 10/10 & 15/15 \\
+ &  &  &  &  & false per h & 0.72 & 0.84 & 0.17 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & 3/6\,\rulecalib & every recording & threshold & 1275.9--2190.8 & 786.4--3631.4 & 564.9--931.0 \\
+ &  &  &  &  & detected & 4/14 & 4/10 & 15/15 \\
+ &  &  &  &  & false per h & 0.16 & 0.28 & 0.17 \\
+ &  &  &  & without the three & threshold & 805.8--1033.5 & 223.0--938.4 & 564.9--931.0 \\
+ &  &  &  &  & detected & 12/14 & 7/10 & 15/15 \\
+ &  &  &  &  & false per h & 0.64 & 0.98 & 0.17 \\
+\bottomrule
+\end{tabular}

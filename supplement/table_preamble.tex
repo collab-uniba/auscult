@@ -1,0 +1,13 @@
+% The packages and commands of the tables, loaded after \input{collab_symbols}: booktabs (rules of different
+% weights, the right spaces) and tabularx (a column that takes all the width left).
+\usepackage{booktabs}
+\usepackage{tabularx}
+% A key under a table: the entry in italics on the left, symbols and words on the right.
+% [#1] = width of the column of the entries, #2 = width of the table (\textwidth or \columnwidth).
+\newenvironment{tabkey}[2][3.7em]{\par\smallskip\scriptsize\noindent
+  \begin{tabular}{@{}>{\itshape}p{#1}@{\enspace}>{\raggedright\arraybackslash}p{\dimexpr#2-#1-0.5em\relax}@{}}}%
+  {\end{tabular}\par}
+% Space between two items on the same line of a key.
+\newcommand{\keysep}{\hspace{1.1em}}
+% The name of a column inside a key, as in the paper.
+\newcommand{\keycol}[1]{\mbox{\textbf{#1}}}

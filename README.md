@@ -17,7 +17,7 @@ The degradations fall into three classes, by the shape they leave in the telemet
 | [`collector/`](collector/README.md) | the collector: the Python package that records the rows (`ros2_collector`), the configuration of every recorded session (`config.yaml`), the callback tracepoints for Python nodes (`tools/rclpy_tracing/`), an experimental C++ aggregator (`native/`) and unit tests that need no ROS 2 | Python 3.10 on Ubuntu 22.04 with ROS 2 Humble and LTTng, on the robot |
 | [`analysis/`](analysis/README.md) | the detectors, the alarm methods, the evaluation and the code that computes the numbers of the paper (the Python package `ros2_anomaly`), the frozen choices of the study (`configs/`), the original code of the held-out runs (`frozen/`, read-only), the session scripts and fault injectors of the robots (`robot/`, `ros2/`) and the tests | Python 3.12 on Linux; a processor is enough for the tests and for the path from the deposit to Table V |
 | [`docs/`](docs/index.md) | the documentation of both components, one MkDocs site (`mkdocs.yml`) | |
-| [`supplement/`](supplement/README.md) | the supplementary material of the paper, placed here at release, and which of its tables the code writes | |
+| [`supplement/`](supplement/README.md) | the LaTeX source of the supplementary material of the paper, and which of its tables the code writes | pdfLaTeX with the class IEEEtran |
 | [`REPRODUCE.md`](REPRODUCE.md) | every number, table and figure of the paper mapped to its command, input, expected output and time | |
 | [`tools/`](tools/) | checks of the repository: relative links and anchors of the Markdown files, private locations | Python 3, standard library |
 
@@ -44,7 +44,7 @@ auscult/
 │   ├── data/                        where the deposit goes on disk (ignored by git)
 │   └── tests/                       pytest suite, mirroring the package
 ├── docs/                            pages of the site: index.md, collector/, analysis/
-├── supplement/                      the supplementary material of the paper
+├── supplement/                      the LaTeX source of the supplementary material of the paper
 ├── tools/                           checks of the repository
 └── .github/workflows/ci.yml         tests of both components on the processor, the site, the checks
 ```
@@ -61,7 +61,7 @@ auscult/
 Clone the repository and install the analysis in a new virtual environment; the lock file is the environment the numbers were computed with, and it is installed with `--no-deps` ([`analysis/README.md`](analysis/README.md#install) says why).
 
 ```bash
-git clone --branch v1.0.2 https://github.com/collab-uniba/auscult.git
+git clone --branch v1.0.3 https://github.com/collab-uniba/auscult.git
 cd auscult/analysis
 python3.12 -m venv .venv
 .venv/bin/pip install --no-deps -r requirements-cpu.txt
@@ -131,11 +131,11 @@ analysis/.venv/bin/python -m mkdocs serve
 
 ## Versions
 
-This is version 1.0.2 of the repository. It contains the collector 2.2.0 and the analysis 1.2.0, which compute the numbers of the paper as version 1.0.0 did; [`CHANGELOG.md`](CHANGELOG.md) says what each contains and how they relate to the code that recorded and analysed the data.
+This is version 1.0.3 of the repository. It contains the collector 2.2.0 and the analysis 1.2.1, which give the numbers of the paper as version 1.0.0 did; [`CHANGELOG.md`](CHANGELOG.md) says what each contains and how they relate to the code that recorded and analysed the data.
 
 ## Citation
 
-Cite the paper and the data deposit; [`CITATION.cff`](CITATION.cff) gives both, and GitHub shows them under "Cite this repository". For this code, cite this repository at the tag `v1.0.2`. The repository has no archived copy with a DOI of its own.
+Cite the paper and the data deposit; [`CITATION.cff`](CITATION.cff) gives both, and GitHub shows them under "Cite this repository". For this code, cite this repository at the tag `v1.0.3`. The repository has no archived copy with a DOI of its own.
 
 ## License
 

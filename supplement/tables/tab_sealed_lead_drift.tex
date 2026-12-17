@@ -1,0 +1,15 @@
+\begin{tabular}{@{}l l l l c c c c@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{Development, 8 / 6 / 15 saturations} & \multicolumn{2}{c}{Held-out, 4 / 4 / 4 saturations} \\
+\cmidrule(lr){5-6}\cmidrule(l){7-8}
+ & Model & Config & Rule & Predicted & Median lead time (min) & Predicted & Median lead time (min) \\
+\midrule
+\cldrift~1 & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & \rulebet & 4.75 / 6 / 15 & 14 / 23 / 26 & 4 / 4 / 4 & 15 / 23 / 28 \\
+ & \emph{calibrated thresholds} &  & 3/6\,\rulecalib & 6 / 6 / 14 & 15 / 25 / 27 & 4 / 4 / 4 & 13 / 25 / 28 \\
+\phantom{\cldrift}~2 & Gradient-boosted trees & supervised, rows of (node, window) & 1/1\,\rulecalib & 4 / 3 / 10 & 25 / 28 / 28 & 2 / 2 / 2.75 & n.c. \\
+\phantom{\cldrift}~3 & Robust z-score & machine CPU and free memory (margin) & \rulepage\,\rulecalib & 4 / 6 / 15 & 18 / 23 / 27 & 2 / 4 / 4 & n.c. \\
+\phantom{\cldrift}~4 & Theil-Sen slope & 30 windows, CPU & \rulebet & 2.25 / 3 / 3 & 16 / 26 / 28 & 1 / 1 / 1 & n.c. \\
+\phantom{\cldrift}~5 & Voting ensemble & band, z-score, POT, adaptive window & \rulepage\,\rulecalib & 2 / 3 / 11 & 12 / 17 / 27 & n.c. & n.c. \\
+\phantom{\cldrift}~N & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & 3/6\,\rulecalib & 2.25 / 4 / 9.5 & 19 / 27 / 25 & 1 / 2.5 / 3 & n.c. \\
+\bottomrule
+\end{tabular}

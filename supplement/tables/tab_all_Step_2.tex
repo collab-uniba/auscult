@@ -1,0 +1,52 @@
+\begin{tabular}{@{}r l l c l r c c c c c c c l r@{}}
+\toprule
+ & & & & & \multicolumn{4}{c}{Area: harmonic mean, and T\,/\,P\,/\,S by training} & \multicolumn{4}{c}{Mean $\pm$ s.d.\ over the folds} &  & Area with \\
+\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+\# & Model & Config & Fit & Rule & Harmonic & Each machine & Two robots & All three & Area & AUF1@$k$ & AUP@$k$ & AUR@$k$ & Ref. & \rulecalib \\
+\midrule
+33 & Robust z-score & no peers, wide column filter & \fitrun & 3/6\,\rulecalib & \textbf{31} & \textbf{28 / 26 / 45} & = & = & 23 $\pm$ 18 & 52 $\pm$ 18 & 54 $\pm$ 17 & 46 $\pm$ 35 & sliding & = \\
+34 & Two-phase prototypes\,\mdnamefree & column weights, contrastive & \fitlabels & 3/6\,\rulecalib & \textbf{30} & 22 / 61 / 0 & \textbf{21 / 54} & 13 / 53 / 0 & 19 $\pm$ 27 & 33 $\pm$ 29 & 38 $\pm$ 28 & 15 $\pm$ 37 & fixed & = \\
+35 & KS test & last 60 windows against the reference & \fitrun & 1/1\,\rulegated & \textbf{29} & \textbf{18 / 40 / 46} & = & = & 10 $\pm$ 22 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding & 0 \\
+36 & Theil-Sen regression & residual of seven column pairs per node & \fitrun & 3/6\,\rulecalib & \textbf{29} & \textbf{18 / 33 / 58} & = & = & 24 $\pm$ 22 & 39 $\pm$ 36 & 40 $\pm$ 36 & 29 $\pm$ 42 & sliding & = \\
+37 & Masked autoencoder\,\mdnamefree & frozen, scale per node from the reference & \fitboots & 2/3\,\rulecalib & \textbf{21} & \textbf{13 / 21 / 61} & 16 / 24 & 15 / 16 / 60 & 11 $\pm$ 15 & 34 $\pm$ 19 & 36 $\pm$ 18 & 21 $\pm$ 24 & fixed & = \\
+38 & Transformer & reference as context, synthetic faults; max node & \fitboots & 2/3\,\rulecalib & \textbf{18} & \textbf{14 / 32 / 16} & 11 / 13 & 1 / 3 / 8 & 15 $\pm$ 15 & 28 $\pm$ 29 & 34 $\pm$ 25 & 4 $\pm$ 41 & fixed & = \\
+39 & Mahalanobis distance & per node, shape pooled over training runs & \fitboots & 2/3\,\rulecalib & \textbf{18} & 29 / 4 / 59 & \textbf{14 / 24} & 6 / 12 / 55 & 21 $\pm$ 31 & 28 $\pm$ 28 & 34 $\pm$ 26 & 5 $\pm$ 37 & fixed & = \\
+40 & Two-phase prototypes\,\mdnamefree & column weights learned on triplets & \fitlabels & 2/3\,\rulecalib & \textbf{15} & 10 / 34 / 0 & \textbf{9 / 41} & 2 / 11 / 0 & 14 $\pm$ 19 & 37 $\pm$ 23 & 39 $\pm$ 23 & 21 $\pm$ 35 & fixed & = \\
+41 & Xie-Siegmund mixture & p0 = 0.01 & \fitrun & 2/3\,\rulecalib & \textbf{14} & \textbf{44 / 5 / 93} & = & = & 46 $\pm$ 37 & 70 $\pm$ 34 & 68 $\pm$ 35 & 79 $\pm$ 23 & sliding & = \\
+42 & Xie-Siegmund mixture & p0 = 0.001 & \fitrun & 1/1\,\rulecalib & \textbf{14} & \textbf{44 / 5 / 91} & = & = & 43 $\pm$ 40 & 68 $\pm$ 38 & 67 $\pm$ 37 & 70 $\pm$ 45 & sliding & = \\
+43 & Masked reconstruction net & conditioned on a summary of the reference; max node & \fitboots & 1/1\,\rulecalib & \textbf{14} & 7 / 32 / 0 & \textbf{12 / 17} & 6 / 36 / 0 & 35 $\pm$ 40 & 52 $\pm$ 33 & 53 $\pm$ 32 & 43 $\pm$ 41 & fixed & = \\
+44 & Quantile exceedance & share of nodes with p95 above its quantile & \fitrun & 3/6\,\rulegated & \textbf{13} & \textbf{12 / 8 / 63} & = & = & 6 $\pm$ 14 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding & 0 \\
+45 & Masked reconstruction net & instantaneous, from the other families; max node & \fitboots & 1/1\,\rulecalib & \textbf{13} & 5 / 46 / 0 & \textbf{8 / 25} & 3 / 50 / 0 & 17 $\pm$ 24 & 39 $\pm$ 20 & 43 $\pm$ 16 & 20 $\pm$ 32 & fixed & = \\
+46 & Isolation Forest\,\mdnamefree & node-agnostic rows & \fitrun & \rulepage\,\rulecalib & \textbf{11} & \textbf{6 / 12 / 29} & = & = & 7 $\pm$ 15 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+47 & Masked reconstruction net & one metric family hidden, recent history; top-5 nodes & \fitboots & 2/3\,\rulecalib & \textbf{10} & 1 / 12 / 36 & \textbf{7 / 16} & 2 / 16 / 53 & 10 $\pm$ 12 & 10 $\pm$ 35 & 17 $\pm$ 32 & 0$^{\ast}$ & fixed & = \\
+48 & Median/MAD band & per series & \fitrun & 3/6\,\rulecalib & \textbf{10} & \textbf{4 / 17 / 66} & = & = & 5 $\pm$ 9 & 23 $\pm$ 25 & 25 $\pm$ 25 & 14 $\pm$ 31 & sliding & = \\
+49 & Theil-Sen regression & strong pairs pooled over training runs & \fitboots & 2/3\,\rulecalib & \textbf{9} & \textbf{4 / 20 / 44} & 0 / 20 & 9 / 1 / 47 & 0 & 0$^{\ast}$ & 1 $\pm$ 30 & 0$^{\ast}$ & fixed & = \\
+50 & KS test & last 18 windows against the reference & \fitrun & 2/3\,\rulecalib & \textbf{5} & \textbf{3 / 3 / 30} & = & = & 0 $\pm$ 1 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding & = \\
+51 & Transformer & reference as context, synthetic faults; top-5 nodes & \fitboots & 1/1\,\rulecalib & \textbf{4} & 3 / 1 / 9 & \textbf{4 / 4} & 1 / 2 / 10 & 6 $\pm$ 13 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+52 & Peer comparison & rank among peers, window 30 & \fitrun & 2/3\,\rulecalib & \textbf{4} & \textbf{16 / 9 / 1} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+53 & Causal CNN & learned CUSUM, synthetic faults; max node & \fitboots & 2/3\,\rulecalib & \textbf{3} & \textbf{1 / 85 / 87} & 1 / 52 & 1 / 39 / 93 & 8 $\pm$ 17 & 40 $\pm$ 18 & 44 $\pm$ 18 & 22 $\pm$ 28 & fixed & = \\
+54 & Contrastive network\,\mdnamefree & -- & \fitlabels & 2/3\,\rulecalib & \textbf{3} & \textbf{1 / 3 / 16} & 0 / 2 & 1 / 1 / 15 & 1 $\pm$ 3 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+55 & Masked reconstruction net & instantaneous, from the other families; top-5 nodes & \fitboots & 2/3\,\rulecalib & \textbf{2} & \textbf{1 / 20 / 45} & 0 / 25 & 0 / 13 / 47 & 1 $\pm$ 3 & 5 $\pm$ 28 & 12 $\pm$ 25 & 0$^{\ast}$ & fixed & = \\
+56 & Masked reconstruction net & conditioned on a summary of the reference; top-5 nodes & \fitboots & 2/3\,\rulecalib & \textbf{2} & 0 / 15 / 62 & \textbf{1 / 16} & 0 / 14 / 2 & 2 $\pm$ 3 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+57 & Causal CNN & learned CUSUM, synthetic faults; top-5 nodes & \fitboots & 2/3\,\rulecalib & \textbf{1} & \textbf{1 / 10 / 68} & 1 / 52 & 0 / 4 / 84 & 0 & 7 $\pm$ 46 & 14 $\pm$ 44 & 0$^{\ast}$ & fixed & = \\
+58 & LOF\,\mdnamefree & node-agnostic rows & \fitrun & 2/3\,\rulecalib & \textbf{1} & \textbf{7 / 6 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+59 & Prototypical network\,\mdnamefree & clean prototype from the reference of the run & \fitlabels & \rulepage\,\rulecalib & \textbf{0} & 0 / 0 / 16 & 0 / 0 & \textbf{1 / 0 / 2} & 1 $\pm$ 1 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+60 & Median/MAD band & k series out of band & \fitrun & 3/6\,\rulecalib & \textbf{0} & \textbf{0 / 4 / 33} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding & = \\
+61 & One-class SVM\,\mdnamefree & node-agnostic rows & \fitrun & 2/3\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 78} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+62 & Mahalanobis distance\,\mdnamefree & node-agnostic rows, all nodes together & \fitrun & 2/3\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 71} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+63 & GRU forecaster & tail of the segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 30 & 0 / 0 & \textbf{0 / 0 / 58} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+64 & PCA\,\mdnamefree & node-agnostic rows & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 51} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+65 & LSTM autoencoder & predicts the tail of the segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 1 & 0 / 0 & \textbf{0 / 0 / 30} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+66 & Deep SVDD & on segments & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 5 & 5 / 0 & \textbf{1 / 0 / 29} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+67 & Two-sample contrast & second half of the segment against the first & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 / 0 & \textbf{0 / 0 / 29} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+68 & Mahalanobis distance & flattened segment, Ledoit-Wolf & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 / 0 & \textbf{0 / 0 / 20} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+69 & Siamese network\,\mdnamefree & triplet margin & \fitlabels & 1/1\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 8} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+70 & PCA & flattened segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 1 & 0 / 0 & \textbf{0 / 0 / 4} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+71 & TCN autoencoder & segments, ensemble of five & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 / 0 & \textbf{0 / 0 / 4} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+72 & Isolation Forest & segment mean and s.d. & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 / 0 & \textbf{0 / 0 / 1} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+73 & Isolation Forest & segment mean, s.d. and slopes & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 / 0 & \textbf{0 / 0 / 1} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+74 & CUSUM & excess slope, CPU & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+75 & CUSUM & excess slope, CPU, grid rule & \fitboots & per node\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+76 & CUSUM & excess slope, CPU and memory & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed & = \\
+\bottomrule
+\end{tabular}

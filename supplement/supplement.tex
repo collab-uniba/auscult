@@ -1,0 +1,857 @@
+\documentclass[journal,onecolumn]{IEEEtran}
+\usepackage{amsmath,amsfonts}
+\usepackage{array}
+\usepackage{textcomp}
+\usepackage{xurl}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,patterns}
+\usepackage{rotating}
+\usepackage{placeins}
+\input{collab_symbols}
+\input{table_preamble}
+\input{numbers/development}
+\input{numbers/comparison_rows}
+\input{numbers/betting}
+\input{numbers/development_intervals}
+\input{numbers/column_sets}
+\input{numbers/nested}
+\input{numbers/process_rank}
+% The tables stay near their paragraph and share the page with the text.
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.04}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{5}
+\setcounter{bottomnumber}{5}
+\setcounter{totalnumber}{8}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+
+\begin{document}
+\title{Supplementary Material for ``Runtime Monitoring of Gray Failures in ROS~2-Based Robotic Systems''}
+\markboth{Supplementary Material}{Supplementary Material}
+\maketitle
+
+This supplement gives in full the results that the paper summarizes. The detectors, the sessions, the way of judging, the names and the symbols are those of the paper. Section~\ref{sec:read} explains how to read the tables. Section~\ref{sec:measures} gives the details of the measures, of the controls and of the alarm rules. Section~\ref{sec:all} lists every candidate on the development sessions, and Section~\ref{sec:lists} gives the shortlists with all six entries, on the development and on the held-out sessions. Section~\ref{sec:rv-detected-localized} counts the failures detected and the faults localized. Section~\ref{sec:further} reports the further analyses.
+
+\section{How to Read the Tables}
+\label{sec:read}
+
+\subsection{Faults, Failures and False Alarms}
+\label{sec:terms}
+
+\emph{Fault} and \emph{failure} have the meaning they have in the paper. A fault is what we inject into a node, or into a process outside the computation graph. A failure is what the fault causes: the service that the robot delivers deviates from the correct one, for instance by being late. Each fault run holds one fault and the failure it causes. An alarm detects the failure, and the ranking of the nodes at that alarm localizes the fault. The tables therefore count \emph{failures detected} and \emph{faults localized}, out of the same runs.
+
+\subsubsection*{Detected} The failure of a run is detected when an alarm begins in a window that ends after the onset of the fault and starts no later than 30~s after the fault ends. An alarm that is already on at the onset does not count. A detector is credited only on the runs of its class.
+
+\subsubsection*{Localized} The fault of a run is localized when the failure is detected and the top-ranked node at that alarm belongs to the faulty process. If several nodes share the first place, the fault counts as not localized. \emph{Node first} is stricter: the fault is localized, and the top-ranked node is the faulty node itself, not another node of its process.
+
+\subsubsection*{Delay} The delay runs from the onset of the fault to the end of the window in which the alarm begins. The tables give its median over the faults localized.
+
+\subsubsection*{Saturations} The failure of a saturation run counts as detected only when it is \emph{predicted}, that is, when the first alarm after the onset comes at least 10 minutes before the resource is exhausted. The \emph{lead time} runs from that alarm to exhaustion. A saturation degrades every node, so its faulty process is identified in another way. On an in-graph saturation, the answer is the top-ranked node, or the process reported by the \emph{localizer} for the detectors that rank no node, such as the time to exhaustion. On an out-of-graph saturation, the answer always comes from the localizer, and \emph{outside the graph} is the only correct one. The localizer looks at the last five minutes and takes the resource, processor or memory, whose use grows faster relative to its capacity. It reports the process with the largest share of the growth of the machine, or a process outside the graph when no process explains half of it.
+
+\subsubsection*{False alarms} False alarms are counted on the clean windows of every fault run, whatever its class, and on those of the clean sessions. A sequence of $D$ consecutive clean windows in alarm counts as $\lceil D/12\rceil$ false alarms, one every 2 minutes. The cumulative sum and the betting start again after every alarm, so each of their alarms counts as one. A rate \emph{per hour} is always per clean hour, that is, per hour of clean windows judged.
+
+\subsubsection*{The four thresholds} Every detector is judged at four thresholds, set for 1/6, 1/3, 1 and 6 false alarms per hour. Unless the heading of a column says otherwise, a count refers to the threshold set for one false alarm per hour and sums the three machines. The rate \emph{measured} on the sessions judged can differ from the rate \emph{set}, and the tables print the rate measured.
+
+\subsubsection*{Counts with decimals} A detector that depends on a random seed is trained and judged four times, with three exceptions (Section~\ref{sec:lists-how}), and the betting starts from four saved states (Section~\ref{sec:betting}). The counts are then means over these four repetitions. The paper rounds them, and this supplement prints them as they are.
+
+\subsection{Area, Variants and Nested Area}
+\label{sec:area}
+
+\subsubsection*{Area} The area is the one that the paper defines: the mean height, between 1/6 and 6 false alarms per hour and on a logarithmic axis, of the staircase drawn by the four thresholds. Its height is the share of failures that are detected and whose fault is also localized. The area is computed on each machine and multiplied by 100. The harmonic mean over the machines orders the candidates.
+
+\subsubsection*{Variants} A \emph{candidate} is a detection method together with the values of its parameters, summarized in the column \keycol{Config}. Its \emph{variants} differ in the training, in the alarm rule and, for the step, in the thresholds, calibrated or gated. The variants of the two relation detectors of the broken correlation, the topic-graph relations and the learned column pairs, also differ in some values of the parameters: which relations they read, and the level from which they measure a departure. Every candidate enters the tables with the variant that gives it the largest area on the development sessions.
+
+\subsubsection*{Nested area} This choice makes the area optimistic, because the variant is chosen on the sessions that judge it. The nested area repeats the choice in every fold on the other four folds, judges the variant chosen on the fold left out, and pools the five folds left out. For the broken correlation the separation is stricter: the thresholds and the models that guide the choice never saw the fold judged either. The mark $^{\|}$ is on the few nested areas of this class that were computed without it.
+
+\subsection{Configuration, Training, Reference Window and Alarm Rule}
+\label{sec:setup}
+
+\subsubsection*{Configuration} The column \keycol{Config} gives the main parameters of a detector, enough to tell apart the candidates that share a name. \emph{Max node} and \emph{top-5 nodes} tell how the scores of the nodes become the score of the window: the highest one, or the mean of the five highest. A \emph{segment} is a sequence of 30 windows of one node. In the peer comparisons and in the robust z-score, the \emph{narrow} filter keeps only the series whose median absolute deviation on the reference is not zero, and the \emph{wide} one drops only the series that are constant there. In the repository of the paper, the file \path{analysis/configs/schema/public_names.tsv} links every name to its code.
+
+\subsubsection*{Training} A detector fitted on the training sessions or on labels can learn from them in three ways, and the tables give the area under each: one model for each machine (\emph{Each machine}), one model for the two robots, judged on them alone (\emph{Two robots}), and one model for the three machines together (\emph{All three}). A detector fitted on the run learns nothing from the training sessions, so its area does not change. They serve only to calibrate its thresholds.
+
+\subsubsection*{Reference window} With the \emph{sliding} reference window, a recording is judged in blocks of 12 windows, and for every block the detector is fitted again on the 24 windows that end 12 windows before it. The first 24 windows of a recording are never judged, and they are the reference of the first two blocks. The sliding window reads no label, so it also slides over a fault, whose first windows enter the reference two to four minutes after the onset. The \emph{fixed} reference window is the first 60\% of the wait before the fault. A clean session has no wait, and its fixed window is as long as in a run with the median wait of that machine.
+
+\subsubsection*{Relation detectors} The topic-graph relations and the learned column pairs learn their relations from the training sessions, but they are judged on the same windows as the detectors with the sliding window, and the tables mark them as sliding. They measure the departure from each relation against its median in the recent past of the recording, windows $w-36$ to $w-13$ for window $w$ in the first and $w-48$ to $w-25$ in the second.
+
+\subsubsection*{Alarm rule} A rule written $M/N$ raises the alarm when at least $M$ of the last $N$ windows are above the threshold. The cumulative sum adds, at every window, $\ln(1+\max(s,0))$ for the score $s$ and subtracts the 0.9 quantile of the same quantity on the clean windows of the training sessions. It never goes below zero, and it starts again from zero after an alarm. The betting is described in Section~\ref{sec:betting}, and the gated thresholds in Section~\ref{sec:gated}.
+
+\subsubsection*{Rules per node} Seventeen candidates do not give one score per window, and their rule is written \emph{per node}. The window raises the alarm when the statistic of any node passes the threshold, and that statistic then starts again. Their thresholds are calibrated like the others, on a fixed grid of values. Eleven of these candidates score whole segments: the GRU forecaster, the LSTM and TCN autoencoders, the Transformer encoder, the Deep SVDD on segments, the two-sample contrast, the Mahalanobis distance and the PCA on the flattened segment, the two Isolation Forests on the statistics of a segment and the robust z-score on the publications. The other six are the CUSUM, the EWMA and the GLR marked \emph{grid rule}.
+
+\subsection{Symbols}
+\label{sec:symbols}
+
+Table~\ref{tab:key} collects the symbols of the paper, the columns and the marks. They are the same in every table of this supplement. What is specific to one table is explained in the paragraph that introduces it.
+
+\begin{table}[!htb]
+\caption{Symbols, columns and marks of the tables.}
+\label{tab:key}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\input{tables/tab_key}
+\end{table}
+
+
+\section{Measures, Controls and Alarm Rules}
+\label{sec:measures}
+
+\subsection{Why the Area}
+\label{sec:why}
+
+Where positives are rare and false alarms are costly, detectors are often compared by a curve that gives the share of positives found against the false positives per unit of observation, summarized over a fixed range. Setio et al.~\cite{setio2017} average the sensitivity of detectors of lung nodules at seven rates of false positives per scan, and Bilen et al.~\cite{bilen2020} integrate the detections of sound events against the false positives per hour. Our area follows the same idea, with four thresholds, and counts a failure only when its fault is also localized. Its exact form is ours.
+
+The axis is logarithmic because a monitor that raises between one and six false alarms per hour is of little use, and on a linear axis that part of the range would weigh six sevenths of the result. The range is fixed, so a detector that never raises an alarm and a detector that is always in alarm both have an area of zero. The F1 at a single threshold does not give this guarantee: it would rank a detector that is always in alarm above half of the candidates.
+
+The harmonic mean over the machines, also used across machine types by the DCASE challenge on machine condition monitoring~\cite{kawaguchi2021}, reflects that a monitor has to work on every robot. With an arithmetic mean, a detector that detects almost nothing on one robot would enter a shortlist thanks to the simulation alone.
+
+The volume under the precision-recall surface~\cite{paparrizos2022} cannot order these candidates, because in every run the fault comes after the wait, and a score that only grows with the position in the run is rewarded. On the saturation runs, the positional oracle, which reads nothing but the position, reaches 0.998 out of 1.
+
+\subsection{Intervals}
+\label{sec:intervals}
+
+The 95\% interval of a share is that of Clopper and Pearson, computed on the mean count where a detector has repetitions. The interval of a rate of false alarms is that of Garwood. Both assume that the faults, or the false alarms, are independent of one another.
+
+An interval \emph{by session} does not assume it. It draws the sessions of each machine again, with replacement, and takes the 2.5 and the 97.5 percentiles of the result over the draws. We use 20{,}000 draws, and 10{,}000 for the rates of Table~\ref{tab:rv-betting-threshold}. The same draws serve for all the rows of a class, so the difference between two rows is paired. Thresholds and choices stay fixed, so the interval holds the variability of the judgment, not that of the calibration or of the choice.
+
+\subsection{Ranking Measures}
+\label{sec:ranking}
+
+The area judges a detector at its four thresholds. Three ranking measures, AUF1@$k$, AUP@$k$ and AUR@$k$, judge instead the order of its scores. They rank sequences of 12 windows, either all faulty or all clean. The faulty sequences are the first 12 windows of each fault or, for a saturation, the last 12 windows that end at least 10 minutes before exhaustion. The clean sequences are all the complete sequences of 12 clean windows. Each sequence takes the highest score inside it, after the alarm rule, and the sequences of a machine are sorted by this score. Precision, recall and F1 at depth $k$ of the sorted list, averaged over all the depths, give the three measures. A failure counts only if the detector localizes its fault at the strictest threshold at which it detects the failure. The sequences and this condition are ours.
+
+Not even an ideal order reaches 100 on these measures, and a random one does not give zero: on AUF1@$k$, the first reaches 17 to 31 here and the second 5 to 10. We therefore correct them for chance, as Campos et al.~\cite{campos2016} do for outlier detection,
+\begin{equation}
+\tilde M=100\,\frac{M-M_{\mathrm{rand}}}{M_{\mathrm{ideal}}-M_{\mathrm{rand}}},
+\end{equation}
+where $M_{\mathrm{ideal}}$ is the value with all the faulty sequences on top and $M_{\mathrm{rand}}$ is the exact expectation over random orders. Zero is then a random order and 100 an ideal one. A detector that orders the windows well but identifies the wrong process falls below zero, and the tables print it as $0^{\ast}$.
+
+Two cases need a choice. A detector with gated thresholds is ranked by its score before the gate. The betting has no single score, because its capitals start again after every alarm, at a different moment for each threshold. Its windows are ranked by the logarithm of the mean capital computed without starting again.
+
+These measures do not order the candidates. A monitor works at a threshold, and they say nothing about the false alarms raised there. They also reward the position in the run: on the slow drift, the positional oracle reaches 82 on AUF1@$k$, close to the 86 of the time to exhaustion.
+
+\subsection{Baseline, Controls and Oracles}
+\label{sec:controls}
+
+The entries of the shortlists are read against other rows, which are not candidates.
+
+\subsubsection*{Mahalanobis baseline (\cmpsimple)} It is the Mahalanobis distance of the row of each node from its mean in the reference, not standardized, and a window scores its highest node. Its rule is 3/6 for the step and for the broken correlation and 1/1 for the slow drift.
+
+\subsubsection*{Best controls (\cmpcontrol)} The best control of the step is an untrained Deep SVDD, a network that keeps its random initial weights. The best control of the broken correlation is the variance ratio. For each column of a node, it takes the logarithm of the ratio between the standard deviation since the start of the recording and that over the last six windows. It sums these logarithms over the columns of the node, and a window scores its highest node. The best control of the slow drift is the positional oracle.
+
+\subsubsection*{Positional oracle (\cmpcontrol)} It scores each window by how often the same fraction of a run was faulty in the training folds. It reads no measurement.
+
+\subsubsection*{Onset oracle (\cmpcontrol)} It raises its alarm at the end of the fixed reference window, where the onset is expected, and ranks the target of the injection first. It exists only with the fixed window, and only the rows with that window are read against it. Its area is \AtwoStepProtocolClockAreaRep{} on the step, \AtwoCorrProtocolClockAreaRep{} on the broken correlation and \AtwoDriftProtocolClockAreaRep{} on the slow drift. The time to exhaustion with the betting is level with it, with an area of \hDriftOne{} and a difference of \AtwoDriftOneVsProtocolClockRep{} points (95\% interval by session from \AtwoDriftOneVsProtocolClockRepLo{} to \AtwoDriftOneVsProtocolClockRepHi). Every other row with the fixed window lies below it.
+
+\subsubsection*{Clock (\cmpcontrol)} It scores a window by its index in the recording.
+
+\subsubsection*{z-score} It is a second simple detector, which counts the series of a node that lie more than $k$ standard deviations from their mean. The paper does not use it as a comparison row, so it carries no mark.
+
+\subsubsection*{Random node} For the localization, the comparison is with a node drawn at random among the nodes alive at the alarm. The tables print in brackets the count expected from this draw, computed exactly.
+
+\subsection{Changes of Regime and Gated Thresholds}
+\label{sec:gated}
+
+An application node can change regime in the middle of a clean recording, when its callbacks or its publications settle at another rate.
+
+\subsubsection*{Change of regime} A node changes regime at window $c$ when, for 30 consecutive windows from $c$, its callback count or its publication count lies outside $[m/3,\,3m]$, where $m$ is the median of that count over the first 24 windows and is at least 10. Only the first change of a recording counts. This rule reads two columns and no score.
+
+\subsubsection*{Scale of each node} Gated thresholds apply to the step detectors fitted on the run with the sliding window. The score of a node is first read in units of that node: its median on the clean windows of the training sessions is subtracted, and the result is divided by the distance between the 0.99 quantile and the median. This distance is taken to be at least a tenth of that of the typical node of the machine, and a node seen on fewer than 120 clean windows takes the two values of the typical node.
+
+\subsubsection*{Gate} A node \emph{jumps} when its score exceeds $a+4\max(b-a,\,|a|/2)$, where $a$ and $b$ are the median and the maximum of its own last 24 scores. When ten or more nodes jump at the same window the gate closes, and while it is closed an alarm is held as a warning of a change of regime. The gate opens again when at least six windows have passed and the last six are back below the earlier level. If the score has not come back after 36 windows, the new level is accepted and subtracted. The gate closes at most twice in a recording. A warning counts as a false alarm unless the gate closed within six windows of a change of regime confirmed by the rule above.
+
+\subsubsection*{Where gated thresholds are used} An entry uses them only if, on the development sessions, they lose none of the step faults that the calibrated thresholds localize at one false alarm per hour. Five of the six entries of the step shortlist pass this test, and the standardized Mahalanobis distance does not. A node-agnostic detector uses the gate without the scale of each node. With the cumulative sum, the thresholds are always calibrated.
+
+\subsubsection*{Scores after a change of regime} For the broken correlation, the scores are brought back to their level after a change of regime. From window $c+36$ on, their median over windows $c+6$ to $c+35$ is subtracted, for the window and for each node, and the thresholds are calibrated on clean windows treated in the same way. The scores of the slow drift are never corrected in this way.
+
+\subsection{Betting}
+\label{sec:betting}
+
+\subsubsection*{Bets} The betting is an e-CUSUM~\cite{shin2024}. The score of the time to exhaustion at a window covers the 18 windows that end there, that is, 3 minutes. This score is compared with the $n$ scores of the clean windows of the training sessions of the machine, and becomes the p-value $p=(1+q)/(n+1)$, where $q$ is the number of clean scores at least as high. Two bets should not share their data, so the windows are assigned in turn to 18 series, each of which bets once every 18 windows. Every series holds six capitals, one for each exponent $\kappa$ among 0.15, 0.25, 0.40, 0.50, 0.70 and 0.80, and a bet multiplies the capital by $\kappa\,p^{\kappa-1}$. Before a bet, a capital below 1 goes back to 1.
+
+\subsubsection*{Alarm} The alarm is raised when the mean of the 108 capitals reaches $c=360/(rL)$, where $r$ is the rate of false alarms set, $L=18$, and 360 is the number of windows in an hour. The threshold is thus 120, 60, 20 and 3.3 for 1/6, 1/3, 1 and 6 false alarms per hour, and it is not calibrated on the data. After an alarm, all the capitals go back to 1.
+
+\subsubsection*{Starting states} With all the capitals at 1, the betting would be slower at the start of a recording than in a monitor that has been running for hours. The betting is therefore run twice over the clean windows of the training sessions, and during the second pass its state is saved every 25 windows and at the end of every recording. A recording starts from one of these states, and four draws of the state count as four repetitions. A machine needs clean windows from at least three training sessions, and at least 32 of them.
+
+\subsubsection*{Other detectors} Every slow-drift candidate with one score per window is also judged with the betting, with the same constants.
+
+\subsubsection*{Bound} If each p-value were valid given the earlier windows, the false alarms per hour in the long run would be at most $r/(1-rL/360)$, that is, 0.17, 0.34, 1.05 and 8.57 at the four thresholds. The assumption does not hold here, because two consecutive scores are computed on 18 windows each and share 17 of them. Table~\ref{tab:rv-betting-threshold} compares the bound with the rates measured.
+
+\subsection{False Alarms per Day}
+\label{sec:baserate}
+
+A threshold set for one false alarm every six hours allows four per day. At this threshold, the entries of the shortlists raise on the development sessions a median of \hBaseMedSixth{} false alarms per day of clean operation, over the \hNumBaseCells{} pairs of entry and machine, and at most \hBaseMaxSixth. At the threshold for one every three hours, the median is \hBaseMedThird{} and the maximum \hBaseMaxThird. On a robot in service faults are rare, so most alarms of any entry would be false. The area compares detectors at equal false alarms. It does not say that their rate of false alarms would be acceptable in service.
+
+\subsection{How Far the Faults Move the Telemetry}
+\label{sec:move}
+
+\subsubsection*{Series clearly moved} On the development sessions, 104 of the 113 injected faults clearly move at least one of the series that the detectors read: all 39 steps, 25 of the 28 broken correlations and 40 of the 46 saturations and creeps. We read the series of the faulty node or, for an out-of-graph saturation, those of the machine. A fault clearly moves a series when three conditions hold together: the median of the fault windows is at least three scales from the median of the reference, the scale being 1.4826 times the median absolute deviation, Cliff's delta between the fault windows and the clean windows is at least 0.8 in absolute value, and at least half of the fault windows lie outside a band of 1.5 median absolute deviations around the median of the reference. The other nine faults change too little: the six creeps on the planted node of the two robots, the two callback stalls of the TIAGo and one CPU-per-message run in simulation.
+
+\subsubsection*{Faults separated by a band} The faults are not trivial either. We set a fixed band on one column of the faulty node, known in advance, from the clean windows before the fault. The band separates a fault when at least half of the fault windows and at most a tenth of the clean ones lie outside it. This happens for \AtwoBandAll{} of the \AtwoBandAllTot{} faults: \AtwoBandStep{} of the \AtwoBandStepTot{} steps, \AtwoBandCorr{} of the \AtwoBandCorrTot{} broken correlations and \AtwoBandDrift{} of the \AtwoBandDriftTot{} saturations and creeps. The step top detector also detects the failures of the steps that the band does not separate.
+
+\subsection{Column Sets}
+\label{sec:columns}
+
+\subsubsection*{Columns read} The step and broken-correlation detectors read 13 columns of a row, marked in the paper, and six ratios between them: the 95th percentile of the callback duration over its mean, its standard deviation over its mean, the longest callback over the 95th percentile, the publications per callback, the processor use per callback, and the involuntary over the voluntary context switches. The topic-graph relations read only the eight columns that their relations need. The learned column pairs and the node-agnostic detectors read 23 columns. The slow-drift detectors also read the columns of the host.
+
+\subsubsection*{Wider sets} For the detectors that can read other columns, and for the Mahalanobis baseline, we judged the development sessions again with four wider sets, all with the six ratios. The set of 15 adds the take latency at the 95th percentile and the shortest callback. The set of 16 adds the three take latencies. The set of 20 adds these three, the two page faults, the virtual memory and the take count. The set of 23 also adds the shortest callback, the callback busy time and the largest resident memory.
+
+\subsubsection*{Results} Table~\ref{tab:columnsets-k1} gives them, with the variants chosen with 13 columns. No wider set does distinguishably better. Of the \kccNumPairs{} differences in nested area, \kccNumLevel{} have an interval by session that contains zero and \kccNumBelow{} lie below it. The broken correlation has few faults, so its intervals are wide. A wider set also makes clean windows look abnormal more often. The number of series outside the band of 1.5 median absolute deviations in a clean window grows by 31\% in simulation, 27\% on the TIAGo and 24\% on the TIAGo Pro with 20 columns, and by 51\%, 45\% and 41\% with 23.
+
+\subsubsection*{Nested areas of this table} That of the gradient-boosted trees with 13 columns is 22 here and \kccCorrTreesThirteenNestTabIV{} in the other tables, because here the folds choose only among the variants judged again with every set. That of the Mahalanobis baseline is computed without the stricter separation ($^{\|}$), with which it is 45.
+
+\begin{table}[!htb]
+\caption{Column sets on the development sessions.}
+\label{tab:columnsets-k1}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\input{tables/tab_columnsets}
+\end{table}
+\FloatBarrier
+
+\section{Every Candidate on the Development Sessions}
+\label{sec:all}
+
+\subsection{How the Lists Are Made}
+\label{sec:lists-how}
+
+\subsubsection*{Rows} The benchmark holds 117 candidates, 18 of them node-agnostic (\mdnamefree). Table~\ref{tab:all-step} lists those judged on the step, Table~\ref{tab:all-corr} those judged on the broken correlation and Table~\ref{tab:all-drift} those judged on the slow drift, each on three pages. The broken correlation judges all 117. The step judges 115, because the two relation detectors belong to the broken correlation alone, and the slow drift 113, because two more candidates, the small probabilistic Transformer with its two scores of the window, are not judged there. The candidates are ordered by area, and a rank in bold marks an entry of the shortlist. The rows at the end of each list are the Mahalanobis baseline and the controls.
+
+\subsubsection*{Variants} Each row gives the best variant of its candidate. For the step and the broken correlation, the training of that variant is in bold. The first \emph{Area} pools all the folds. The second is the mean and the standard deviation over the folds, like the ranking measures beside it. There are five folds, and four for the broken correlation, where one fold holds no fault of the class. A dash in place of a machine means that the candidate is not judged there, and its area is then the harmonic mean over the other machines.
+
+\subsubsection*{Reference window} For the step and the broken correlation, the column \keycol{Ref.} gives the reference window. It is fixed for the candidates that learn from other sessions, except the two relation detectors, and sliding for those fitted on the run, except fifteen that keep the fixed one. Five of these are node-agnostic, and their representation too is fitted on the reference: the Isolation Forest, the LOF, the one-class SVM, the PCA and the Mahalanobis distance on all the nodes together. Five are scan statistics with a parameter estimated on the training folds. Five are ranks among peers, whose score depends on the length of the recording. On the slow drift, every candidate uses the fixed window.
+
+\subsubsection*{Repetitions} Three of the detectors judged with the sliding window depend on a random seed: the Autoencoder, the USAD and the LODA. For the step and the broken correlation they have one repetition instead of four.
+
+\subsubsection*{Thresholds of the step} Eleven candidates of Table~\ref{tab:all-step} use gated thresholds. The last column gives the area of every candidate with calibrated thresholds. The Mahalanobis baseline is here with its best alarm rule, 1/1, with which its area is 72.1. In all the other tables its rule is 3/6, the one used on the held-out sessions, and its area is 71.6.
+
+\subsubsection*{Rules of the slow drift} Table~\ref{tab:all-drift} writes for every candidate the alarm rule with the largest area among 1/1, 2/3, 3/6, the cumulative sum and the betting. When the betting and another rule give the same area, the other rule is written. \emph{Area with another rule} is the area with the betting when the best rule is one of the first four, and with the best of the first four when the best is the betting. It is not computed (n.c.) for the candidates without one score per window, which have a rule per node, and for four node-agnostic networks without scores on the training windows. The nested area chooses variant and alarm rule again in every fold.
+
+\begin{sidewaystable}[p]
+\caption{Every candidate for the step on the development sessions (1 of 3).}
+\label{tab:all-step}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_all_Step_1}
+\end{sidewaystable}
+
+\begin{sidewaystable}[p]
+\addtocounter{table}{-1}
+\caption{Every candidate for the step on the development sessions (2 of 3).}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_all_Step_2}
+\end{sidewaystable}
+
+\begin{sidewaystable}[p]
+\addtocounter{table}{-1}
+\caption{Every candidate for the step on the development sessions (3 of 3).}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_all_Step_3}
+\end{sidewaystable}
+
+\begin{sidewaystable}[p]
+\caption{Every candidate for the broken correlation on the development sessions (1 of 3).}
+\label{tab:all-corr}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_all_Broken_Correlation_1}
+\end{sidewaystable}
+
+\begin{sidewaystable}[p]
+\addtocounter{table}{-1}
+\caption{Every candidate for the broken correlation on the development sessions (2 of 3).}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_all_Broken_Correlation_2}
+\end{sidewaystable}
+
+\begin{sidewaystable}[p]
+\addtocounter{table}{-1}
+\caption{Every candidate for the broken correlation on the development sessions (3 of 3).}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_all_Broken_Correlation_3}
+\end{sidewaystable}
+
+\begin{table}[p]
+\caption{Every candidate for the slow drift on the development sessions (1 of 3).}
+\label{tab:all-drift}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_all_Slow_Drift_1}
+\end{table}
+
+\begin{table}[p]
+\addtocounter{table}{-1}
+\caption{Every candidate for the slow drift on the development sessions (2 of 3).}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_all_Slow_Drift_2}
+\end{table}
+
+\begin{table}[p]
+\addtocounter{table}{-1}
+\caption{Every candidate for the slow drift on the development sessions (3 of 3).}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_all_Slow_Drift_3}
+\end{table}
+\FloatBarrier
+\clearpage
+
+\section{The Shortlists with Their Six Entries}
+\label{sec:lists}
+
+\subsection{The Sixth Entry}
+\label{sec:sixth}
+
+A shortlist holds the five candidates with the largest area among those that read node names, marked 1 to 5, and the best node-agnostic one, marked N. The tables of the paper show the five entries with the largest area. Here all six appear, so two detectors are new to the reader.
+
+\subsubsection*{Empirical quantile depth} This node-agnostic detector is the sixth entry for the step and for the broken correlation. It reads every cell, that is, one column of one node in one window, as its rank among the cells of the same node and column in the reference window. Beyond the range of the reference, it measures the excess in units of the distance between two quantiles of the reference. For the step, a node scores the share of its cells outside the range. For the broken correlation, it scores its most extreme cell.
+
+\subsubsection*{Voting ensemble} This detector is the sixth entry for the slow drift. Four simple rules vote on each window: a band around the median, a z-score, a threshold on the peaks and an adaptive window, which tests whether the mean has shifted.
+
+\subsection{Development Sessions}
+\label{sec:lists-dev}
+
+Table~\ref{tab:results} gives the shortlists of the step and of the broken correlation with the area under each training, the ranking measures and the nested area. Table~\ref{tab:rv-shortlist-dev-drift} gives that of the slow drift, with the area under the second rule as in Table~\ref{tab:all-drift}.
+
+\begin{table}[!htb]
+\caption{Shortlists of the step and of the broken correlation on the development sessions.}
+\label{tab:results}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.7pt}
+\input{tables/tab_shortlist_dev}
+\end{table}
+
+\begin{table}[!htb]
+\caption{Shortlist of the slow drift on the development sessions.}
+\label{tab:rv-shortlist-dev-drift}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_shortlist_dev_drift_betting}
+\end{table}
+
+\subsection{Held-Out Sessions}
+\label{sec:lists-held}
+
+Code, models and thresholds are those frozen on the development sessions. Table~\ref{tab:results-sealed} gives the three shortlists on all the held-out sessions, with one ranking of all the sessions of a machine for the ranking measures. Under an entry with gated thresholds or with the betting, a second row gives the same detector with calibrated thresholds, and under the standardized Mahalanobis distance, which uses calibrated thresholds, the second row gives the gated ones. The row \emph{with the fixed reference window} names the reference of the gradient-boosted trees, the only entry of the broken correlation that does not use the sliding one.
+
+Tables~\ref{tab:sealed-step}, \ref{tab:sealed-corr} and~\ref{tab:sealed-drift} give the same results machine by machine, with the clean hours judged and the 95\% interval of the false alarms per hour. There, the development area is that of the same machine with the same thresholds.
+
+\begin{table}[!htb]
+\caption{Shortlists on the held-out sessions.}
+\label{tab:results-sealed}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{tables/tab_shortlist_sealed}
+\end{table}
+
+\begin{table}[!htb]
+\caption{Shortlist of the step on the held-out sessions, by machine.}
+\label{tab:sealed-step}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{tables/tab_sealed_by_machine_step}
+\end{table}
+
+\begin{table}[!htb]
+\caption{Shortlist of the broken correlation on the held-out sessions, by machine.}
+\label{tab:sealed-corr}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{tables/tab_sealed_by_machine_corr}
+\end{table}
+
+\begin{table}[!htb]
+\caption{Shortlist of the slow drift on the held-out sessions, by machine.}
+\label{tab:sealed-drift}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{tables/tab_sealed_by_machine_drift}
+\end{table}
+
+\subsection{Lead Time}
+\label{sec:lead}
+
+Table~\ref{tab:sealed-lead} gives the saturations predicted and the lead time of the slow-drift entries, on the TIAGo, on the TIAGo Pro and in simulation, in this order. The lead time is a median over the saturations predicted.
+
+\begin{table}[!htb]
+\caption{Saturations predicted and lead time of the slow-drift shortlist.}
+\label{tab:sealed-lead}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_sealed_lead_drift}
+\end{table}
+\FloatBarrier
+
+\section{Failures Detected and Faults Localized}
+\label{sec:rv-detected-localized}
+
+\subsection{Counts}
+\label{sec:counts}
+
+A detector can detect a failure and rank the wrong node first. Table~\ref{tab:rv-detected-localized} therefore counts both the failures detected and the faults localized, for the entries of the shortlists, the Mahalanobis baseline and the controls. The area and the ranking measures count a failure only when its fault is also localized.
+
+\begin{table}[!htb]
+\caption{Failures detected and faults localized.}
+\label{tab:rv-detected-localized}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\input{tables/tab_detected_localized}
+\end{table}
+
+\subsection{Rank of the Faulty Process}
+\label{sec:rank}
+
+Table~\ref{tab:rv-topk-mrr} tells how far from the first place the faulty process is when the fault is not localized. At the alarm, each process takes the rank of its best node, a tie counts against the faulty process, and a process with no node alive is left out. \emph{Top-1} counts the faults with the faulty process first, the same count as Localized, and \emph{Top-3} those with the faulty process among the first three. \emph{MRR} is the mean reciprocal rank of the faulty process over the failures detected. The same three values are given for a random order of the processes, whose mean number is in the last column. For a saturation the detector gives a single answer, so only Top-1 applies. The last block of the table is on the randomly drawn targets of Section~\ref{sec:pilot}.
+
+\begin{table}[p]
+\caption{Rank of the faulty process among the processes at the alarm.}
+\label{tab:rv-topk-mrr}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_topk_mrr_process}
+\end{table}
+\FloatBarrier
+\clearpage
+
+\section{Further Analyses}
+\label{sec:further}
+
+Unless stated otherwise, these analyses are on the development sessions, with the threshold set for one false alarm per hour and the three machines together.
+
+\subsection{Results with Every Measure}
+\label{sec:every}
+
+Tables~\ref{tab:rv-results-dev} and~\ref{tab:rv-results-closed} put all the measures side by side, on the development and on the held-out sessions, for the five entries of each shortlist that the paper shows and for the rows they are read against. The interval of the false alarms per hour is by session on the development sessions and that of Garwood on the held-out ones. The ranking measures are a mean over the folds on the development sessions, and on the held-out ones they come from one ranking of all the sessions of a machine. The onset oracle gives an alarm and no score, so it has no ranking measures. The untrained Deep SVDD and the positional oracle were not judged on the held-out sessions.
+
+\begin{table}[!htb]
+\caption{Entries of the shortlists, baseline and controls on the development sessions, with every measure.}
+\label{tab:rv-results-dev}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.9pt}
+\input{tables/tab_results_dev}
+\end{table}
+
+\begin{table}[!htb]
+\caption{Entries of the shortlists, baseline and controls on the held-out sessions, with every measure.}
+\label{tab:rv-results-closed}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.9pt}
+\input{tables/tab_results_closed}
+\end{table}
+
+\subsection{Faulty Process and Faulty Node}
+\label{sec:node}
+
+\subsubsection*{Development sessions} Table~\ref{tab:rv-which-node-all} sets the faults localized beside those localized with the faulty node itself first, and gives the area under either count. The two counts can differ only where the faulty node shares its process, as \texttt{/move\_group} does. One column therefore counts, among the faults injected into \texttt{/move\_group} and localized, those with \texttt{/move\_group} itself in the first place. In brackets is the count expected from a random node, summed over the faults localized. A slow-drift entry that ranks no node takes the answer of the localizer, and on an out-of-graph saturation \emph{outside the graph} is the correct answer for both counts. Some cells are not computed, because the saved results of four detectors do not contain the rank of the faulty node, or the nodes alive, at the alarm. They are the PCA on the whole-window vector, the masked autoencoder, the Theil-Sen slope with the betting and the slow-drift baseline.
+
+\begin{table}[!htb]
+\caption{Faulty process and faulty node on the development sessions.}
+\label{tab:rv-which-node-all}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{tables/tab_which_node_all_points}
+\end{table}
+
+\subsubsection*{Held-out sessions} Table~\ref{tab:rv-closed-node} does the same on the held-out sessions, for the entries that the paper shows and that rank nodes. It adds two columns. \emph{Node first in the ranking on clean windows} is a control. It ranks the nodes by the median of their scores on the clean windows of the same run and counts, among the failures detected, those whose faulty node is first in that ranking. \emph{Localized in the tail} counts the faults localized by an alarm whose window starts after the end of the fault.
+
+\begin{table}[!htb]
+\caption{Faulty process and faulty node on the held-out sessions.}
+\label{tab:rv-closed-node}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_closed_node}
+\end{table}
+
+\subsubsection*{Controls for the top detectors} A detector could rank the faulty node first for reasons that have nothing to do with the fault. Table~\ref{tab:rv-node-controls} applies three controls at the alarms of the top detector of each class: a random node, the node with the most processor time, and the first node of the ranking on clean windows just described. For the second one, the nodes take the processor share of their process in the window of the alarm. The first row of the table divides the failures detected by target. Every other cell gives the faults with the faulty node first and, after the bar, those with a node of the faulty process first. The column \tgtmove{} counts the faults on both application nodes, \texttt{/move\_group} and, for one message delay, \texttt{/target\_detector\_server}. The expectation of the random node is here summed over the failures detected. On an out-of-graph saturation, a control that names a node is always wrong. The time to exhaustion gives no score to the nodes, so it has no ranking on clean windows. Two cells of the broken correlation are not computed.
+
+\begin{table}[!htb]
+\caption{Controls for the localization of the three top detectors: faulty node first / faulty process first.}
+\label{tab:rv-node-controls}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab_node_controls}
+\end{table}
+
+\subsubsection*{Controls for the other entries} Table~\ref{tab:rv-node-controls-entries} applies the same controls to all the entries of the step and to the three of the broken correlation that are fitted on the run. It counts the faults with a node of the faulty process first and, for the processor time, also those with the faulty process among the first five. The failures detected are divided by target, and one message delay, on \texttt{/target\_detector\_server}, is in neither of the two columns.
+
+\begin{table}[!htb]
+\caption{Controls for the localization of the entries fitted on the run.}
+\label{tab:rv-node-controls-entries}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_node_controls_entries}
+\end{table}
+
+\subsubsection*{Planted node before the onset} The planted node runs only in the recordings where it is the target, so a detector can rank it high because it is new. Table~\ref{tab:rv-dummy-before-onset} looks at the clean windows before the onset. The first two columns compare the false alarms per hour in the runs on the planted node and in those on an application node. The other two give the share of the windows of the former in which the planted node is ranked first, or among the first five, with a tie counting against it, and in brackets the share expected from a random node. The runs on the planted node have 11.1 clean hours before the onset with the sliding reference window and 6.1 with the fixed one, those on an application node 7.3 and 3.8. Two rows are candidates outside the shortlists: the PCA per node with two-stage fusion and the masked autoencoder with one network shared by all nodes.
+
+\begin{table}[!htb]
+\caption{Planted node before the onset of the fault.}
+\label{tab:rv-dummy-before-onset}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_dummy_before_onset}
+\end{table}
+\FloatBarrier
+
+\subsection{Comparison with the Baseline and the Controls}
+\label{sec:comparison}
+
+\subsubsection*{Paired differences} Table~\ref{tab:rv-comparison-rows} sets the entries beside the rows of Section~\ref{sec:controls}. The area has its 95\% interval by session. The last two columns give the nested area of the entry minus that of the Mahalanobis baseline and minus that of the best control, with the paired interval by session. The nested area of the slow-drift baseline is zero, so the difference from it would be the nested area itself. A difference, or its interval, is not computed (n.c.) where the variant chosen in some fold has no judgment session by session.
+
+\subsubsection*{Gated and calibrated thresholds} Over the six entries of the step, the thresholds of the shortlist, gated for five entries and calibrated for the standardized Mahalanobis distance, give a mean area \kpaivGateGain{} points larger than calibrated thresholds for all (95\% interval by session from \kpaivGateGainLo{} to \kpaivGateGainHi).
+
+\begin{table}[!htb]
+\caption{Entries of the shortlists against the baseline and the controls.}
+\label{tab:rv-comparison-rows}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{tables/tab_comparison_rows}
+\end{table}
+
+\subsubsection*{Strength of the step faults} Table~\ref{tab:rv-step-strength} tells, for each fault type, how much the step faults move the telemetry of the faulty node. It gives the faults that the band of Section~\ref{sec:move} separates and the column with the largest shift, the most frequent one over the faults of the type. It then gives three medians of the change from the wait to the fault: the ratio of the callbacks, the processor use of the faulty process and the ratio of the mean callback duration. The last two columns give the faults that the Mahalanobis baseline and the untrained Deep SVDD localize at the strictest threshold.
+
+\begin{table}[!htb]
+\caption{Strength of the step faults.}
+\label{tab:rv-step-strength}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab_step_strength}
+\end{table}
+\FloatBarrier
+
+\subsection{Creeps, Delay, Tail and Fault-Free Runs}
+\label{sec:time}
+
+\subsubsection*{Chance detections} An alarm can begin in the interval where a detection is accepted only because the detector raises false alarms. For a run whose interval lasts $T$ and whose session has $r_s$ false alarms per clean hour, the chance of at least one is $1-e^{-r_sT}$. The sum over the runs gives the \emph{chance detections} of Tables~\ref{tab:rv-creep} and~\ref{tab:rv-fault-free}. A count that does not exceed them shows no detection beyond chance.
+
+\subsubsection*{Creeps} Table~\ref{tab:rv-creep} judges all the entries on the 17 creep runs, 8 on \texttt{/move\_group} and 9 on the planted node, which had no part in the choice of the shortlists. A creep is judged with the detection rule of the step, for the slow-drift entries too. These entries, except the trees, the masked autoencoder and the voting ensemble, rank no node on a creep, so they localize none (--).
+
+\begin{table}[!htb]
+\caption{Creep runs, judged with the detection rule of the step.}
+\label{tab:rv-creep}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_creep}
+\end{table}
+
+\subsubsection*{Delay} Table~\ref{tab:rv-delay} gives the delay of the step and broken-correlation entries: median, quartiles and maximum over the faults localized, in seconds, with the repetitions pooled, and then the same by machine and the median at the other three thresholds.
+
+\begin{table}[!htb]
+\caption{Delay of the step and broken-correlation entries, in seconds.}
+\label{tab:rv-delay}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_delay}
+\end{table}
+
+\subsubsection*{Tail} An alarm that starts up to 30~s after the end of the fault still detects the failure. Table~\ref{tab:rv-tail} separates the faults localized by such an alarm, \emph{in the tail}, from those localized while the fault was active, and gives the area with and without the former, at the same false alarms. Its last three columns are about the windows that start more than 30~s after the end of the fault, which count neither as detections nor as false alarms. They show how often a detector would still be in alarm there, counted as on the clean windows, for all the faults and for those longer than 120~s, beside the rate on the clean windows.
+
+\begin{table}[!htb]
+\caption{Alarms after the end of the fault.}
+\label{tab:rv-tail}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_tail}
+\end{table}
+
+\subsubsection*{Fault-free runs} The development sessions hold 14 runs in which nothing is injected, 5 on the TIAGo, 5 on the TIAGo Pro and 4 in simulation. Table~\ref{tab:rv-fault-free} counts those with an alarm where the detection of a failure would have been accepted and, in brackets, those where the node named as the target of the run was also ranked first, at each of the four thresholds. The masked autoencoder was not judged on them.
+
+\begin{table}[!htb]
+\caption{Fault-free runs with an alarm.}
+\label{tab:rv-fault-free}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_sham}
+\end{table}
+\FloatBarrier
+
+\subsection{Alarm Rules}
+\label{sec:rules}
+
+Tables~\ref{tab:rv-persistence} and~\ref{tab:rv-persistence-drift} judge each entry under every alarm rule, with the thresholds calibrated again for each rule. They give the area, the faults localized and the delay. The area in bold is that of the rule of the shortlist. That rule was chosen on these same sessions, so it is expected to be the best and this is no evidence in its favor. The learned column pairs are the exception. Their rule, 1/1, was fixed before this comparison, and they keep it although 3/6 and the cumulative sum give a larger area. For the time to exhaustion, only the betting and the best of the other rules, 3/6, are given.
+
+\begin{table}[!htb]
+\caption{Entries of the step and of the broken correlation under every alarm rule.}
+\label{tab:rv-persistence}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_persistence}
+\end{table}
+
+\begin{table}[!htb]
+\caption{Entries of the slow drift under every alarm rule.}
+\label{tab:rv-persistence-drift}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.9pt}
+\input{tables/tab_persistence_drift_betting}
+\end{table}
+\FloatBarrier
+
+\subsection{The Dataset by Machine}
+\label{sec:dataset}
+
+\subsubsection*{Counts} Table~\ref{tab:rv-counts} divides the sessions and the runs of the dataset by machine, class and target. In this table the creeps have their own column, the CPU steps of the creep sessions are with the step, and the slow drift holds the saturations. The application node is \texttt{/move\_group} in all the runs but two message delays on the TIAGo, one in the development and one in the held-out sessions, which strike \texttt{/target\_detector\_server}. The \emph{usable hours} are the length of the recordings kept, two-hour recordings and 15-minute baselines included. The \emph{clean hours judged} are fewer, because they count the clean windows alone and leave out the reference window, sliding or fixed.
+
+\begin{table}[!htb]
+\caption{Sessions, runs and hours by machine.}
+\label{tab:rv-counts}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_counts}
+\end{table}
+
+\subsubsection*{Sessions not judged} Of the 57 development sessions, 54 are judged. The other three keep only their 15-minute baseline, because every fault run they held repeats the fault type and the random seed of a run of the held-out sessions, and judging it would have shown that run in advance. They are a correlation session of the TIAGo, with a broken link, a message delay and a thread leak, a correlation session of the TIAGo Pro, with a callback stall, and an abrupt session of the TIAGo Pro, with a CPU impulse.
+
+\subsubsection*{Runs not kept} Some runs were recorded and are not in the dataset. Seven are left out for the reason just given: a broken link, a message delay and a thread leak on the TIAGo, and a broken link, a callback stall and two CPU impulses on the TIAGo Pro. In two message delays, one on the TIAGo and one, from a held-out session, on the TIAGo Pro, the injector fell back on another mechanism. In three CPU saturations in simulation, the processor did not reach the limit. In a busy loop on the TIAGo Pro, the robot went into emergency stop before the onset. The injector refused as unsafe a freeze on the TIAGo Pro, from a held-out session. The trace of one fault-free run in simulation was not decoded, so its callback and publication columns are empty.
+
+\subsection{False Alarms and Thresholds}
+\label{sec:calibration}
+
+\subsubsection*{Rate set and rate measured} Table~\ref{tab:rv-calibration} sets the false alarms per hour measured at each threshold beside the rate for which the threshold was set, on the development and on the held-out sessions. On the development sessions, every session is judged with a model and thresholds that never saw it. \emph{Highest at 1} gives the machine with the highest rate at the threshold for one per hour. The interval is by session on the development sessions and that of Garwood on the held-out ones.
+
+\begin{table}[!htb]
+\caption{False alarms per hour measured at the four thresholds.}
+\label{tab:rv-calibration}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_calibration}
+\end{table}
+
+\subsubsection*{Step, by machine} Table~\ref{tab:rv-calibration-by-machine} gives the same rates machine by machine for the step, with the variant of the shortlist and with the variant chosen again in the folds. The \emph{dispersion} tells whether the false alarms crowd into a few sessions. It is Pearson's chi-square of the false alarms of the sessions, with expectations proportional to their clean hours, divided by its degrees of freedom. Above 1 they do, and Garwood's interval is too narrow. The intervals are by session.
+
+\begin{table}[!htb]
+\caption{False alarms per hour of the step entries, by machine.}
+\label{tab:rv-calibration-by-machine}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_calibration_by_machine}
+\end{table}
+
+\subsubsection*{Held-out sessions at each threshold} Table~\ref{tab:rv-held-out-thresholds} gives the failures detected and the false alarms per hour of the top detector and of the baseline of each class. A looser threshold can detect fewer failures, because an alarm that is already on at the onset does not count.
+
+\begin{table}[!htb]
+\caption{Top detectors and baselines on the held-out sessions at the four thresholds.}
+\label{tab:rv-held-out-thresholds}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_held_out_thresholds}
+\end{table}
+
+\subsubsection*{Stability of the thresholds} Table~\ref{tab:rv-threshold-stability} tells how much a calibrated threshold moves with the sessions that calibrate it. For the first two entries of the step and of the broken correlation, it gives the smallest and the largest threshold set for one false alarm per hour and, in brackets, their ratio. Calibrating on four of the five folds, as the development results do, gives five thresholds. Calibrating on three, as the nested area does, gives twenty. A threshold is on the scale of the score of its detector, so thresholds compare only within a row.
+
+\begin{table}[!htb]
+\caption{Smallest and largest threshold over the calibrations, and their ratio.}
+\label{tab:rv-threshold-stability}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_threshold_stability}
+\end{table}
+
+\subsubsection*{Strictest thresholds of the step} On the two robots, three recordings raise the calibrated thresholds set for one false alarm every six hours. They are the two-hour recording of session 141 and the first run of session 167 on the TIAGo, and the first run of session 181 on the TIAGo Pro. In each of them the healthy robot changes regime. The highest scores of the ridge regression there are 133.5, 108.0 and 87.0, where the next ones on the clean windows of the two robots are 17.3 and 16.6. Table~\ref{tab:rv-strictest-thresholds} calibrates the thresholds with every recording and without these three. It gives the smallest and the largest threshold over the five folds, the failures detected and the false alarms per hour. The three recordings are still judged, so without them in the calibration the false alarms rise.
+
+\begin{table}[!htb]
+\caption{Strictest calibrated thresholds of the step, with and without three recordings.}
+\label{tab:rv-strictest-thresholds}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_strictest_thresholds}
+\end{table}
+
+\subsubsection*{Betting and its bound} Table~\ref{tab:rv-betting-threshold} sets the false alarms of the betting beside the bound of Section~\ref{sec:betting}. The first row is the bound in the long run. A recording that starts from a saved state, with a mean capital of $A_0$, can add at most $A_0/(c-1)$ false alarms. The second row adds this start term, for recordings with \aseiRunCleanMin{} clean minutes judged, the mean over the development runs. The other rows are measured, with the interval by session in brackets or, where there is no false alarm, the exact Poisson upper bound. The last three rows change one thing at a time. With all the capitals at 1 at the start, the rate is slightly lower. With one series that bets at every window, and the threshold $360/r$ that goes with it, the rate is three to twelve times the rate set at the three stricter thresholds, because two consecutive scores share most of their data. This is what the 18 series avoid. With calibrated thresholds, it is close to the rate set.
+
+\begin{table}[!htb]
+\caption{False alarms per hour of the betting, against its bound.}
+\label{tab:rv-betting-threshold}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_betting_threshold}
+\end{table}
+\FloatBarrier
+
+\subsection{Intervals by Session and Nested Areas}
+\label{sec:by-session}
+
+\subsubsection*{Development sessions} Table~\ref{tab:rv-dev-intervals} gives the development results with intervals by session. Where an entry localizes all 39 step faults, every draw does too, and the interval collapses to a point. The interval of Clopper and Pearson on the \kpaivSOneCaughtSixthBoots{} sessions with step faults, which does not collapse, goes from \kpaivSOneCaughtSixthBootsCPLo\% to 100\%. The last column gives the area of the entry minus that of one comparison row, the Mahalanobis baseline for the step and the broken correlation and the positional oracle for the slow drift. The nested areas without an interval are those of the entries whose variant, chosen in some fold, has no judgment session by session. The nested area of the broken-correlation baseline is given here without the stricter separation, because only so it has an interval. With it, the area is 45.
+
+\begin{table}[!htb]
+\caption{Development results with intervals by session.}
+\label{tab:rv-dev-intervals}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_dev_intervals}
+\end{table}
+
+\subsubsection*{Held-out sessions} Table~\ref{tab:rv-closed-by-session} gives the same intervals on the held-out sessions, drawn again within each machine. They are not computed for the trees and for the PCA on the whole-window vector, and for the slow drift only the time to exhaustion has them.
+
+\begin{table}[!htb]
+\caption{Held-out results with intervals by session.}
+\label{tab:rv-closed-by-session}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_closed_by_boot}
+\end{table}
+
+\subsubsection*{What is chosen again} A nested area can repeat only the choice of the variant, or also that of the detector. Table~\ref{tab:rv-nested} gives both for the step and the broken correlation. The top detector with its \emph{variant chosen in the folds} is the nested area of the other tables. The top detector \emph{chosen again in each fold} is the candidate that comes first on the other four folds, whichever it is, and it judges the whole procedure rather than one detector. The same two forms are given for the mean of the five entries that read node names. Table~\ref{tab:rv-nested-drift} does the same for the slow drift, with the betting among the alarm rules and without it. Its row \emph{variants of the shortlist} is the mean of the areas of the five entries, with no choice repeated.
+
+\begin{table}[!htb]
+\caption{Nested areas of the step and of the broken correlation.}
+\label{tab:rv-nested}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_nested}
+\end{table}
+
+\begin{table}[!htb]
+\caption{Nested areas of the slow drift.}
+\label{tab:rv-nested-drift}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_nested_drift_betting}
+\end{table}
+\FloatBarrier
+
+\subsection{Fault Types and Planted Node Left Out}
+\label{sec:left-out}
+
+\subsubsection*{One fault type at a time} Table~\ref{tab:rv-type-left-out} makes each shortlist again as if one fault type did not exist. The faults of that type are left out of the counts, the clean windows of their runs stay among those that count the false alarms, and the thresholds do not change. The choice between gated and calibrated thresholds is made again. The table gives the top detector that results, how many of the five entries that read node names stay in the shortlist, the nested area of the top detector chosen again in each fold, and the faults of the type left out that the two top detectors localize, the one chosen without the type and that of the paper. Two limits apply. The variants of the two relation detectors are not chosen again, and the detectors fitted on labels were trained with the type.
+
+\begin{table}[!htb]
+\caption{Shortlists made without one fault type.}
+\label{tab:rv-type-left-out}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_type_left_out}
+\end{table}
+
+\subsubsection*{Planted node and labels} A detector fitted on labels learns from faults that often strike the planted node, so it could learn to recognize the node rather than the fault. Table~\ref{tab:rv-planted-node-labels} judges such detectors, beside the others, on all the faults and without those on the planted node, which leaves 22 steps, 4 message delays and 15 out-of-graph saturations. The variant is the same, and all the clean windows stay. Without the planted node, the area of the trees falls to zero on the broken correlation and on the slow drift. This raises a suspicion and proves nothing. For the broken correlation the area rests on 4 faults, and the topic-graph relations, which read no label, fall to zero as well. For the slow drift, the z-score, which reads no label either, also localizes a smaller share of the faults without the planted node.
+
+\begin{table}[!htb]
+\caption{Results with and without the faults on the planted node.}
+\label{tab:rv-planted-node-labels}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_dummy_node_labels}
+\end{table}
+\FloatBarrier
+
+\subsection{Saturations}
+\label{sec:saturations}
+
+\subsubsection*{Judged without the cue of the position} The fixed reference window ends at a predictable distance from the onset. Table~\ref{tab:rv-fixed-reference} therefore judges the time to exhaustion also from a window that is the same in every recording, the 24th or the 48th, that is, from minute 4 or from minute 8. Only the recordings with at least 12 clean windows after the 48th are judged from there, and the last row of each rule judges the same recordings from the end of the fixed reference window.
+
+\begin{table}[!htb]
+\caption{Time to exhaustion judged from different windows.}
+\label{tab:rv-fixed-reference}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_fixed_reference}
+\end{table}
+
+\subsubsection*{Ramps} Table~\ref{tab:rv-ramps} describes the ramps injected by the saturations and the alarm of the betting on them, by machine and resource. \emph{Ramp} is the time from the onset to exhaustion. \emph{Slope} is in MB/s for the memory and in percentage points per minute for the processor, and the $R^2$ beside it tells how close the ramp is to a line. \emph{Increment} is the change in one window divided by the scale of the series, 1.4826 times the median absolute deviation over the clean windows before the onset. A change is slow when its increment is at most 1. The lead time is, by construction, the length of the ramp less the time the alarm takes to come, so the table also gives their ratio and the $R^2$ of the lead time regressed on the length of the ramp. That of the TIAGo Pro rests on three ramps for each resource. The table gives the smallest and the largest value of the length, of the slope and of the increment, the smallest $R^2$ of the line, and the median of the lead time and of its ratio to the length. Lead times and counts are means over the four starting states of the betting.
+
+\begin{table}[!htb]
+\caption{Ramps of the saturations and alarms of the betting.}
+\label{tab:rv-ramps}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_ramps}
+\end{table}
+\FloatBarrier
+
+\subsection{Randomly Drawn Targets}
+\label{sec:pilot}
+
+Seven more sessions of the TIAGo test the localization on nodes never injected before. Each target was drawn at random among the application nodes that can be injected, never \texttt{/move\_group}. The test has 3 freezes, 3 CPU steps and 3 CPU impulses for the step, 4 message delays for the broken correlation, and 3 fault-free runs, which are not in the table. Code, models and thresholds are those of the held-out sessions.
+
+Table~\ref{tab:rv-pilot-target} gives one row for each fault and each detector. The rank of the faulty process is that of its best node, at the alarm, with a tie counting against it, and in the ranking on clean windows, with a tie counting for it. The rank of the faulty node is that of the node alone, at the alarm. \emph{Absent from the five before} tells whether the faulty process was outside the first five places on the clean windows. A run is a \emph{success} when the faulty process is among the first five at the alarm and was absent from them before. The test is passed with at least 6 successes of 9 for the step and at least 3 of 4 for the broken correlation, numbers fixed before the recording. Beside the two top detectors, the table gives the PCA on the whole-window vector, judged on the same message delays. It misses the first failure, so that row has no rank at the alarm.
+
+\begin{table}[!htb]
+\caption{Faults on randomly drawn targets, on the TIAGo.}
+\label{tab:rv-pilot-target}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_pilot_target}
+\end{table}
+\FloatBarrier
+
+\begin{thebibliography}{6}
+
+\bibitem{setio2017}
+A.~A.~A. Setio \emph{et al.}, ``Validation, comparison, and combination of algorithms for automatic detection of pulmonary nodules in computed tomography images: The {LUNA16} challenge,'' \emph{Med. Image Anal.}, vol.~42, pp. 1--13, 2017.
+
+\bibitem{bilen2020}
+{\c{C}}.~Bilen, G.~Ferroni, F.~Tuveri, J.~Azcarreta, and S.~Krstulovi{\'c}, ``A framework for the robust evaluation of sound event detection,'' in \emph{Proc. IEEE Int. Conf. Acoust., Speech Signal Process. (ICASSP)}, 2020, pp. 61--65.
+
+\bibitem{kawaguchi2021}
+Y.~Kawaguchi \emph{et al.}, ``Description and discussion on {DCASE} 2021 challenge task 2: Unsupervised anomalous sound detection for machine condition monitoring under domain shifted conditions,'' in \emph{Proc. Detection Classification Acoust. Scenes Events Workshop (DCASE)}, 2021, \emph{arXiv:2106.04492}.
+
+\bibitem{paparrizos2022}
+J.~Paparrizos, P.~Boniol, T.~Palpanas, R.~S. Tsay, A.~Elmore, and M.~J. Franklin, ``Volume under the surface: A new accuracy evaluation measure for time-series anomaly detection,'' \emph{Proc. VLDB Endow.}, vol.~15, no.~11, pp. 2774--2787, 2022.
+
+\bibitem{campos2016}
+G.~O. Campos, A.~Zimek, J.~Sander, R.~J. G.~B. Campello, B.~Micenkov{\'a}, E.~Schubert, I.~Assent, and M.~E. Houle, ``On the evaluation of unsupervised outlier detection: Measures, datasets, and an empirical study,'' \emph{Data Min. Knowl. Discov.}, vol.~30, no.~4, pp. 891--927, 2016.
+
+\bibitem{shin2024}
+J.~Shin, A.~Ramdas, and A.~Rinaldo, ``{E}-detectors: A nonparametric framework for sequential change detection,'' \emph{New England J. Statist. Data Sci.}, vol.~2, no.~2, pp. 229--260, 2024.
+
+\end{thebibliography}
+
+\end{document}

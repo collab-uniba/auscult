@@ -1,0 +1,13 @@
+\begin{tabular}{@{}l r r l r r r c c@{}}
+\toprule
+ & & Separated & & \multicolumn{3}{c}{Change from the wait to the fault} & \multicolumn{2}{c}{Localized at 1/6 per h} \\
+\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Fault type & Faults & by the band & Strongest column & Callbacks & CPU (\% of a core) & Callback mean & \cmpsimple & \cmpcontrol \\
+\midrule
+Freeze & 8 & 5 & voluntary switches & $\times$0.08 & 4.6 to 1.9 & $\times$0.7 & 3 & 5 \\
+CPU impulse & 6 & 2 & callback s.d. & $\times$0.51 & 8.3 to 1.9 & $\times$30.8 & 4 & 4.75 \\
+CPU step & 8 & 1 & callback s.d. & $\times$0.55 & 4.7 to 1.9 & $\times$54.6 & 4 & 7.25 \\
+Busy loop & 9 & 9 & threads & $\times$1.00 & 16.8 to 115.8 & $\times$1.0 & 4 & 2.5 \\
+Callback sleep & 8 & 8 & publications & $\times$0.40 & 16.5 to 0.2 & $\times$97.9 & 8 & 7 \\
+\bottomrule
+\end{tabular}

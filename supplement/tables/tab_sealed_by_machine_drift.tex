@@ -1,0 +1,35 @@
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X c l l r c c r r c c c c r@{}}
+\toprule
+ & & & & & & & \multicolumn{3}{c}{Threshold for 1 false alarm/h} & Clean & False per h, & & & & Dev. \\
+\cmidrule(lr){8-10}
+ & Model & Config & Fit & Rule & Machine & Area & Localized & 95\% int. & False alarms & hours & 95\% int. & AUF1@$k$ & AUP@$k$ & AUR@$k$ & area \\
+\midrule
+\cldrift~1 & Time to exhaustion & \smash{\parbox[t]{\hsize}{\raggedright Theil-Sen extrapolation, machine CPU and memory}} & \fitrun & \rulebet & TIAGo & 100 & 4/4 & 40--100 & 0 & 2.2 & 0.0--1.7 & 95 & 95 & 97 & 66 \\
+ &  &  &  &  & TIAGo Pro & 100 & 4/4 & 40--100 & 0.5 & 1.0 & 0.0--4.7 & 100 & 100 & 100 & 96 \\
+ &  &  &  &  & Simulation & 94 & 3/4 & 19--99 & 1.25 & 1.7 & 0.0--3.5 & 89 & 88 & 86 & 92 \\
+\addlinespace[0.5pt]
+ & \emph{calibrated thresholds} &  &  & 3/6\,\rulecalib & TIAGo & 72 & 4/4 & 40--100 & 1 & 2.2 & 0.0--2.5 & 93 & 90 & 97 & 40 \\
+ &  &  &  &  & TIAGo Pro & 31 & 3/4 & 19--99 & 8 & 1.0 & 3.5--15.9 & 100 & 100 & 100 & 88 \\
+ &  &  &  &  & Simulation & 75 & 3/4 & 19--99 & 3 & 1.7 & 0.4--5.1 & 59 & 63 & 46 & 65 \\
+\addlinespace[2pt]
+\phantom{\cldrift}~2 & Gradient-boosted trees & \smash{\parbox[t]{\hsize}{\raggedright supervised, rows of (node, window)}} & \fitlabels & 1/1\,\rulecalib & TIAGo & 37 & 2/4 & 7--93 & 1.25 & 2.4 & 0.0--2.5 & 30 & 42 & 0$^{\ast}$ & 50 \\
+ &  &  &  &  & TIAGo Pro & 50 & 2/4 & 7--93 & 0.25 & 1.0 & 0.0--4.2 & 85 & 85 & 89 & 26 \\
+ &  &  &  &  & Simulation & 21 & 2.75/4 & 16--98 & 9.25 & 1.7 & 2.5--10.2 & 73 & 78 & 67 & 67 \\
+\addlinespace[2pt]
+\phantom{\cldrift}~3 & Robust z-score & \smash{\parbox[t]{\hsize}{\raggedright machine CPU and free memory (margin)}} & \fitrun & \rulepage\,\rulecalib & TIAGo & 50 & 2/4 & 7--93 & 0 & 2.2 & 0.0--1.7 & 29 & 42 & 0$^{\ast}$ & 19 \\
+ &  &  &  &  & TIAGo Pro & 100 & 3/4 & 19--99 & 0 & 1.0 & 0.0--3.7 & 100 & 100 & 100 & 98 \\
+ &  &  &  &  & Simulation & 100 & 3/4 & 19--99 & 1 & 1.7 & 0.0--3.3 & 100 & 100 & 100 & 22 \\
+\addlinespace[2pt]
+\phantom{\cldrift}~4 & Theil-Sen slope & \smash{\parbox[t]{\hsize}{\raggedright 30 windows, CPU}} & \fitrun & \rulebet & TIAGo & 25 & 0.5/4 & 0--72 & 0 & 2.4 & 0.0--1.6 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 22 \\
+ &  &  &  &  & TIAGo Pro & 25 & 1/4 & 1--81 & 0 & 1.0 & 0.0--3.7 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 46 \\
+ &  &  &  &  & Simulation & 25 & 1/4 & 1--81 & 0.75 & 1.7 & 0.0--3.0 & 0$^{\ast}$ & 4 & 0$^{\ast}$ & 22 \\
+\addlinespace[2pt]
+\phantom{\cldrift}~5 & Voting ensemble & \smash{\parbox[t]{\hsize}{\raggedright band, z-score, POT, adaptive window}} & \fitrun & \rulepage\,\rulecalib & TIAGo & 50 & 2/4 & 7--93 & 0 & 2.4 & 0.0--1.6 & 30 & 42 & 0$^{\ast}$ & 10 \\
+ &  &  &  &  & TIAGo Pro & 75 & 2/4 & 7--93 & 0 & 1.0 & 0.0--3.7 & 63 & 72 & 48 & 30 \\
+ &  &  &  &  & Simulation & 50 & 2/4 & 7--93 & 0 & 1.7 & 0.0--2.2 & 27 & 41 & 0$^{\ast}$ & 48 \\
+\addlinespace[2pt]
+\phantom{\cldrift}~N & Masked autoencoder\,\mdnamefree & \smash{\parbox[t]{\hsize}{\raggedright two-phase scheme in its latent space}} & \fitlabels & 3/6\,\rulecalib & TIAGo & 28 & 1/4 & 1--81 & 0.5 & 2.4 & 0.0--2.0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 20 \\
+ &  &  &  &  & TIAGo Pro & 50 & 2/4 & 7--93 & 0.5 & 1.0 & 0.0--4.7 & 23 & 39 & 0$^{\ast}$ & 30 \\
+ &  &  &  &  & Simulation & 50 & 2/4 & 7--93 & 0 & 1.7 & 0.0--2.2 & 0$^{\ast}$ & 16 & 0$^{\ast}$ & 62 \\
+\bottomrule
+\end{tabularx}

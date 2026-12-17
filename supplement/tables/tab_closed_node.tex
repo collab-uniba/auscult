@@ -1,0 +1,26 @@
+\begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X r r r r r@{}}
+\toprule
+ & & & & Localized & Node first & Node first in the ranking & Localized \\
+ & Model & Config & Detected & (random node) & (random node) & on clean windows & in the tail \\
+\midrule
+\clstep & Ridge regression & cost given work; top-5 nodes & 21/21 & 21 (1.45) & 14 (0.47) & 0 & 0 \\
+ & Ridge regression & cost given work; max node & 21/21 & 21 (1.45) & 15 (0.47) & 0 & 0 \\
+ & Peer comparison & shrunk regression on peer median, narrow & 21/21 & 21 (1.30) & 14 (0.41) & 1 & 0 \\
+ & Mahalanobis distance & per node, standardized & 21/21 & 21 (1.19) & 17 (0.38) & 0 & 0 \\
+ & Peer comparison & series minus peer median, narrow & 21/21 & 21 (1.30) & 13 (0.41) & 1 & 0 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & 21/21 & 21 (1.18) & n.c. & n.c. & n.c. \\
+\midrule
+\clcorr & Topic-graph relations & flow and in-node pairs, moving level & 11/12 & 11 (0.22) & 10 (0.20) & 2 & 0 \\
+ & Learned column pairs & recent-past residual, tail evidence & 9/12 & 9 (0.19) & 8 (0.19) & 6 & 0 \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & 12/12 & 12 (n.c.) & 12 (0.16) & n.c. & n.c. \\
+ & Autoencoder & dense, fitted on the reference of the run & 6/12 & 3 (0.05) & 3 (0.05) & 1 & 2 \\
+ & PCA & whole-window vector, SPE and Hotelling T2 & 6/12 & 5 (0.10) & 5 (0.10) & n.c. & n.c. \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & 5/12 & 4 (0.06) & n.c. & n.c. & n.c. \\
+\cmpcontrol & Variance ratio & expanding against rolling s.d. & 4/12 & 3 (0.05) & n.c. & n.c. & n.c. \\
+\midrule
+\cldrift & Gradient-boosted trees & supervised, rows of (node, window) & 6.75/12 & 6.75 (n.c.) & 5.75 (0.08) & n.c. & n.c. \\
+ & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & 6.5/12 & 5 (0.08) & 5 (0.08) & n.c. & n.c. \\
+\bottomrule
+\end{tabularx}

@@ -1,0 +1,52 @@
+\begin{tabular}{@{}r l l c l r c c c c c c c l@{}}
+\toprule
+ & & & & & \multicolumn{4}{c}{Area: harmonic mean, and T\,/\,P\,/\,S by training} & \multicolumn{4}{c}{Mean $\pm$ s.d.\ over the folds} &  \\
+\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+\# & Model & Config & Fit & Rule & Harmonic & Each machine & Two robots & All three & Area & AUF1@$k$ & AUP@$k$ & AUR@$k$ & Ref. \\
+\midrule
+33 & Peer comparison & rank among peers, window 30 & \fitrun & 2/3\,\rulecalib & \textbf{0} & \textbf{24 / 0 / 15} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+34 & Adaptive window & mean-shift test over cuts; departs from ADWIN & \fitrun & 2/3\,\rulecalib & \textbf{0} & \textbf{11 / 0 / 24} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+35 & GRU forecaster & tail of the segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 24 & 3 / 0 & \textbf{0 / 0 / 34} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+36 & Deep SVDD & on segments & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 9 & 0 / 0 & \textbf{0 / 0 / 34} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+37 & Xie-Siegmund mixture & p0 = 0.01 & \fitrun & 3/6\,\rulecalib & \textbf{0} & \textbf{14 / 0 / 19} & = & = & 9 $\pm$ 17 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+38 & Xie-Siegmund mixture & p0 = 0.001 & \fitrun & 3/6\,\rulecalib & \textbf{0} & \textbf{14 / 0 / 19} & = & = & 8 $\pm$ 16 & 0$^{\ast}$ & 1 $\pm$ 29 & 0$^{\ast}$ & sliding \\
+39 & Mahalanobis distance & flattened segment, Ledoit-Wolf & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 / 0 & \textbf{0 / 0 / 30} & 0 & 0$^{\ast}$ & 3 $\pm$ 14 & 0$^{\ast}$ & fixed \\
+40 & Windowed mean test & scales 30, 60 & \fitrun & 1/1\,\rulecalib & \textbf{0} & \textbf{4 / 0 / 23} & = & = & 3 $\pm$ 6 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+41 & One-class SVM\,\mdnamefree & node-agnostic rows & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{4 / 0 / 23} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+42 & Voting ensemble & band, z-score, POT, adaptive window & \fitrun & 1/1\,\rulecalib & \textbf{0} & \textbf{5 / 0 / 21} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+43 & Masked autoencoder\,\mdnamefree & frozen, scale per node from the reference & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{13 / 0 / 14} & 11 / 0 & 10 / 0 / 15 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+44 & Mahalanobis distance\,\mdnamefree & node-agnostic rows, all nodes together & \fitrun & 2/3\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 26} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+45 & Deep SVDD & per node; max node & \fitboots & 3/6\,\rulecalib & \textbf{0} & \textbf{10 / 0 / 15} & 10 / 0 & 10 / 0 / 14 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+46 & Deep SVDD & per node; top-5 nodes & \fitboots & 2/3\,\rulecalib & \textbf{0} & 9 / 0 / 15 & 9 / 0 & \textbf{10 / 0 / 15} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+47 & Two-phase prototypes\,\mdnamefree & normal and anomalous prototype & \fitlabels & 3/6\,\rulecalib & \textbf{0} & \textbf{9 / 0 / 15} & 5 / 0 & 11 / 0 / 11 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+48 & Median/MAD band & per series & \fitrun & 2/3\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 24} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+49 & KS test & last 60 windows against the reference & \fitrun & 3/6\,\rulecalib & \textbf{0} & \textbf{4 / 0 / 19} & = & = & 6 $\pm$ 12 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+50 & KS test & last 18 windows against the reference & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 23} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+51 & PCA & flattened segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 3 & 0 / 0 & \textbf{0 / 0 / 22} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+52 & TCN & one-step forecaster per node; top-5 nodes & \fitboots & 3/6\,\rulecalib & \textbf{0} & \textbf{5 / 0 / 15} & 5 / 0 & 5 / 0 / 14 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+53 & Transformer & reference as context, synthetic faults; top-5 nodes & \fitboots & 2/3\,\rulecalib & \textbf{0} & \textbf{5 / 0 / 15} & 3 / 0 & 0 / 0 / 12 & 2 $\pm$ 4 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+54 & LSTM autoencoder & predicts the tail of the segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 9 & 0 / 0 & \textbf{0 / 0 / 20} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+55 & Peaks over threshold & interval-rule fallback; departs from SPOT & \fitrun & 3/6\,\rulecalib & \textbf{0} & \textbf{4 / 0 / 15} & = & = & 4 $\pm$ 8 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+56 & Mahalanobis distance & per node, shape pooled over training runs & \fitboots & 1/1\,\rulecalib & \textbf{0} & 0 / 0 / 15 & 5 / 0 & \textbf{4 / 0 / 15} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+57 & TCN autoencoder & segments, ensemble of five & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 / 0 & \textbf{0 / 0 / 16} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+58 & Masked reconstruction net & conditioned on a summary of the reference; top-5 nodes & \fitboots & 2/3\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 15} & 0 / 0 & 0 / 0 / 15 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+59 & Masked reconstruction net & instantaneous, from the other families; top-5 nodes & \fitboots & 1/1\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 14} & 0 / 0 & 0 / 0 / 14 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+60 & Masked reconstruction net & one metric family hidden, recent history; top-5 nodes & \fitboots & 1/1\,\rulecalib & \textbf{0} & 0 / 0 / 3 & 0 / 0 & \textbf{0 / 0 / 12} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+61 & Theil-Sen regression & strong pairs pooled over training runs & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 12} & 0 / 0 & 1 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+62 & Two-phase prototypes\,\mdnamefree & column weights, contrastive & \fitlabels & 3/6\,\rulecalib & \textbf{0} & 11 / 0 / 0 & \textbf{8 / 0} & 7 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+63 & Two-phase prototypes\,\mdnamefree & column weights learned on triplets & \fitlabels & \rulepage\,\rulecalib & \textbf{0} & \textbf{8 / 0 / 4} & 4 / 0 & 3 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+64 & PCA\,\mdnamefree & node-agnostic rows & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 10} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+65 & Prototypical network\,\mdnamefree & clean prototype from the reference of the run & \fitlabels & \rulepage\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 10} & 0 / 0 & 0 / 0 / 5 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+66 & Masked reconstruction net & instantaneous, from the other families; max node & \fitboots & 1/1\,\rulecalib & \textbf{0} & 0 / 0 / 0 & \textbf{6 / 0} & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+67 & Contrastive network\,\mdnamefree & -- & \fitlabels & 3/6\,\rulecalib & \textbf{0} & 0 / 0 / 5 & 1 / 0 & \textbf{0 / 0 / 7} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+68 & Quantile exceedance & share of nodes with p95 above its quantile & \fitrun & 3/6\,\rulecalib & \textbf{0} & \textbf{4 / 0 / 2} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+69 & Median/MAD band & k series out of band & \fitrun & 3/6\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 6} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & sliding \\
+70 & Robust z-score & s.d. of publications in the segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 / 0 & \textbf{0 / 0 / 6} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+71 & LOF\,\mdnamefree & node-agnostic rows & \fitrun & 1/1\,\rulecalib & \textbf{0} & \textbf{5 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+72 & Siamese network\,\mdnamefree & triplet margin & \fitlabels & 3/6\,\rulecalib & \textbf{0} & \textbf{0 / 0 / 4} & 1 / 0 & 0 / 0 / 2 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+73 & Peer comparison & rank among peers, window 90, wide & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{3 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+74 & Isolation Forest & segment mean and s.d. & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 / 0 & \textbf{0 / 0 / 2} & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+75 & Peer comparison & rank of the peer residual, window 90 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & \textbf{2 / 0 / 0} & = & = & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+76 & Masked reconstruction net & one metric family hidden, recent history; max node & \fitboots & \rulepage\,\rulecalib & \textbf{0} & \textbf{1 / 0 / 0} & 0 / 0 & 0 / 0 / 0 & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & fixed \\
+\bottomrule
+\end{tabular}

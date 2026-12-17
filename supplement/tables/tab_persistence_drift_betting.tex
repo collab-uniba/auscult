@@ -1,0 +1,14 @@
+\begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X r r r r r r r r r r r r r r r @{}}
+\toprule
+ & & & \multicolumn{3}{c}{1/1\,\rulecalib} & \multicolumn{3}{c}{2/3\,\rulecalib} & \multicolumn{3}{c}{3/6\,\rulecalib} & \multicolumn{3}{c}{\rulepage\,\rulecalib} & \multicolumn{3}{c}{\rulebet} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-15}\cmidrule(l){16-18}
+ & Model & Config & Area & Localized & Delay & Area & Localized & Delay & Area & Localized & Delay & Area & Localized & Delay & Area & Localized & Delay \\
+\midrule
+\cldrift & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & n.c. & n.c. & n.c. & n.c. & n.c. & n.c. & 58.3 & 20 & n.c. & n.c. & n.c. & n.c. & \textbf{82.4} & 23.25 & 150 \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & \textbf{41.2} & 17 & 11 & 31.4 & 16 & 16 & 34.2 & 16 & 26 & 2.8 & 17 & 41 & 32.0 & 17 & 66 \\
+ & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & 24.8 & 16.75 & 87 & 29.7 & 16 & 71 & \textbf{30.5} & 15.75 & 75 & 0.0 & 15.75 & 76 & 25.9 & 15.375 & 186 \\
+ & Robust z-score & machine CPU and free memory (margin) & 10.7 & 20 & 294 & 12.6 & 20 & 179 & 13.5 & 20 & 189 & \textbf{27.2} & 20 & 219 & 24.1 & 22.75 & 347 \\
+ & Theil-Sen slope & 30 windows, CPU & 21.3 & 11 & 196 & 17.2 & 9 & 206 & 24.4 & 11 & 178 & 25.1 & 11 & 186 & \textbf{27.0} & 8.25 & 255 \\
+ & Voting ensemble & band, z-score, POT, adaptive window & 0.0 & 5 & 207 & 7.9 & 10 & 193 & 14.5 & 9 & 216 & \textbf{20.1} & 14 & 373 & 6.0 & 7.5 & 427 \\
+\bottomrule
+\end{tabularx}

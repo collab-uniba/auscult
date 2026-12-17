@@ -1,0 +1,46 @@
+\begin{tabularx}{\textwidth}{@{}r l >{\raggedright\arraybackslash}X c l r c r r c@{}}
+\toprule
+ & & & & & \multicolumn{2}{c}{Area} & Area with & Nested & AUF1@$k$, mean \\
+\cmidrule(lr){6-7}
+\# & Model & Config & Fit & Rule & Harmonic & T\,/\,P\,/\,S & another rule & area & $\pm$ s.d.\ over the folds \\
+\midrule
+\textbf{1} & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & \fitrun & \rulebet & \textbf{82} & 66 / 96 / 92 & 58 (3/6\,\rulecalib) & 82 & 86 $\pm$ 11 \\
+\textbf{2} & Gradient-boosted trees & supervised, rows of (node, window) & \fitlabels & 1/1\,\rulecalib & \textbf{41} & 50 / 26 / 67 & 32 (\rulebet) & 30 & 57 $\pm$ 20 \\
+\textbf{3} & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & \fitlabels & 3/6\,\rulecalib & \textbf{31} & 20 / 30 / 62 & 26 (\rulebet) & 15 & 35 $\pm$ 32 \\
+4 & Masked autoencoder\,\mdnamefree & one network shared by all nodes & \fitboots & \rulebet & \textbf{30} & 18 / 33 / 68 & 29 (3/6\,\rulecalib) & 17 & 28 $\pm$ 24 \\
+\textbf{5} & Robust z-score & machine CPU and free memory (margin) & \fitrun & \rulepage\,\rulecalib & \textbf{27} & 19 / 98 / 22 & 24 (\rulebet) & 10 & 70 $\pm$ 23 \\
+\textbf{6} & Theil-Sen slope & 30 windows, CPU & \fitrun & \rulebet & \textbf{27} & 22 / 46 / 22 & 25 (\rulepage\,\rulecalib) & 32 & 0$^{\ast}$ \\
+\textbf{7} & Voting ensemble & band, z-score, POT, adaptive window & \fitrun & \rulepage\,\rulecalib & \textbf{20} & 10 / 30 / 48 & 6 (\rulebet) & 20 & 39 $\pm$ 35 \\
+8 & Isolation Forest\,\mdnamefree & node-agnostic rows & \fitrun & \rulebet & \textbf{18} & 21 / 10 / 54 & 11 (\rulepage\,\rulecalib) & 18 & 0$^{\ast}$ \\
+9 & Theil-Sen slope & 30 windows, CPU and memory & \fitrun & \rulebet & \textbf{15} & 10 / 58 / 13 & 0 (2/3\,\rulecalib) & 5 & 0$^{\ast}$ \\
+10 & Adaptive window & mean-shift test over cuts; departs from ADWIN & \fitrun & 2/3\,\rulecalib & \textbf{13} & 12 / 9 / 25 & 11 (\rulebet) & 15 & 0$^{\ast}$ \\
+11 & Two-phase prototypes\,\mdnamefree & with hard-negative mining & \fitlabels & 3/6\,\rulecalib & \textbf{12} & 11 / 14 / -- & n.c. & 0 & 0$^{\ast}$ \\
+12 & Transformer & reference as context, synthetic faults; max node & \fitboots & \rulebet & \textbf{12} & 7 / 21 / 18 & 12 (\rulepage\,\rulecalib) & 5 & 0$^{\ast}$ \\
+13 & Theil-Sen regression & strong pairs pooled over training runs & \fitboots & 3/6\,\rulecalib & \textbf{10} & 5 / 17 / 33 & 0 (\rulebet) & 2 & 0$^{\ast}$ \\
+14 & Masked autoencoder\,\mdnamefree & frozen, affine input map per node and column & \fitboots & 3/6\,\rulecalib & \textbf{9} & 5 / 32 / -- & 7 (\rulebet) & 0 & 17 $\pm$ 51 \\
+15 & Scan statistic & no threshold & \fitrun & 1/1\,\rulecalib & \textbf{9} & 7 / 9 / 11 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+16 & PCA & per node, two-stage fusion & \fitrun & \rulebet & \textbf{8} & 4 / 28 / 15 & 2 (1/1\,\rulecalib) & 19 & 0$^{\ast}$ \\
+17 & Two-phase prototypes\,\mdnamefree & normal and anomalous prototype & \fitlabels & 3/6\,\rulecalib & \textbf{8} & 7 / 9 / -- & n.c. & 0 & 0$^{\ast}$ \\
+18 & Mahalanobis distance & per node, standardized & \fitrun & \rulebet & \textbf{8} & 4 / 11 / 23 & 2 (3/6\,\rulecalib) & 2 & 0$^{\ast}$ \\
+19 & Prototypical network\,\mdnamefree & clean prototype from the reference of the run & \fitlabels & \rulepage\,\rulecalib & \textbf{7} & 19 / 5 / 6 & n.c. & 0 & 0$^{\ast}$ \\
+20 & Contrastive network\,\mdnamefree & -- & \fitlabels & \rulepage\,\rulecalib & \textbf{6} & 7 / 6 / -- & n.c. & 2 & 0$^{\ast}$ \\
+21 & TCN & one-step forecaster per node; max node & \fitboots & \rulebet & \textbf{6} & 2 / 33 / 38 & 1 (3/6\,\rulecalib) & 6 & 0$^{\ast}$ \\
+22 & Two-phase prototypes\,\mdnamefree & column weights, contrastive & \fitlabels & 2/3\,\rulecalib & \textbf{5} & 3 / 14 / -- & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+23 & Siamese network\,\mdnamefree & triplet margin & \fitlabels & \rulebet & \textbf{5} & 6 / 6 / 3 & 2 (1/1\,\rulecalib) & 5 & 0$^{\ast}$ \\
+24 & Two-phase prototypes\,\mdnamefree & column weights learned on triplets & \fitlabels & 1/1\,\rulecalib & \textbf{4} & 7 / 3 / -- & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+25 & Robust z-score & total callback work of the machine & \fitrun & 1/1\,\rulecalib & \textbf{4} & 2 / 3 / 50 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+26 & Masked autoencoder\,\mdnamefree & frozen, scale per node from the reference & \fitboots & \rulebet & \textbf{4} & 2 / 26 / -- & 4 (\rulepage\,\rulecalib) & 0 & 0$^{\ast}$ \\
+27 & Peer comparison & rank among peers, window 90, wide & \fitrun & 2/3\,\rulecalib & \textbf{4} & 2 / 9 / 13 & 0 (\rulebet) & 4 & 14 $\pm$ 14 \\
+28 & Peer comparison & rank among peers, window 90 & \fitrun & 3/6\,\rulecalib & \textbf{3} & 1 / 9 / 8 & 0 (\rulebet) & 3 & 0$^{\ast}$ \\
+29 & Masked reconstruction net & conditioned on a summary of the reference; max node & \fitboots & \rulebet & \textbf{3} & 2 / 19 / -- & 1 (\rulepage\,\rulecalib) & 1 & 0$^{\ast}$ \\
+30 & Median/MAD band & per series & \fitrun & \rulebet & \textbf{3} & 1 / 42 / 33 & 0 (1/1\,\rulecalib) & 0 & 0$^{\ast}$ \\
+31 & Deep SVDD & on segments & \fitboots & per node\,\rulecalib & \textbf{2} & 1 / 4 / 6 & n.c. & 0 & 0$^{\ast}$ \\
+32 & Peer comparison & rank among peers, window 30 & \fitrun & 3/6\,\rulecalib & \textbf{2} & 1 / 7 / 6 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+33 & Scan statistic & threshold per family and scale & \fitrun & \rulebet & \textbf{2} & 5 / 1 / 42 & 0 (\rulepage\,\rulecalib) & 2 & 0$^{\ast}$ \\
+34 & KS test & last 18 windows against the reference & \fitrun & 2/3\,\rulecalib & \textbf{1} & 1 / 3 / 35 & 0 (\rulebet) & 1 & 9 $\pm$ 18 \\
+35 & Score ensemble & masked network, learned CUSUM, cost given work & \fitboots & 3/6\,\rulecalib & \textbf{1} & 0 / 9 / 42 & 0 (\rulebet) & 0 & 5 $\pm$ 47 \\
+36 & Score ensemble & mean of five simple scores per node; max node & \fitrun & 1/1\,\rulecalib & \textbf{1} & 0 / 70 / 30 & 0 (\rulebet) & 0 & 21 $\pm$ 22 \\
+37 & Chan mixture & top-3 nodes, p0 = 1/sqrt(d) & \fitrun & 1/1\,\rulecalib & \textbf{1} & 0 / 33 / 36 & 0 (\rulebet) & 1 & 16 $\pm$ 36 \\
+38 & Chan mixture & top-3 nodes, p0 = 1/sqrt(d), memory at scale 1 & \fitrun & 1/1\,\rulecalib & \textbf{1} & 0 / 27 / 36 & 0 (\rulebet) & 1 & 16 $\pm$ 36 \\
+\bottomrule
+\end{tabularx}

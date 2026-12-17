@@ -1,0 +1,48 @@
+\begin{tabularx}{\textwidth}{@{}r l >{\raggedright\arraybackslash}X c l r c r r c@{}}
+\toprule
+ & & & & & \multicolumn{2}{c}{Area} & Area with & Nested & AUF1@$k$, mean \\
+\cmidrule(lr){6-7}
+\# & Model & Config & Fit & Rule & Harmonic & T\,/\,P\,/\,S & another rule & area & $\pm$ s.d.\ over the folds \\
+\midrule
+77 & Score ensemble & mean of five simple scores per node; top-5 nodes & \fitrun & 2/3\,\rulecalib & \textbf{0} & 0 / 59 / 65 & 0 (\rulebet) & 0 & 6 $\pm$ 34 \\
+78 & Ridge regression & cost given work; max node & \fitrun & 3/6\,\rulecalib & \textbf{0} & 0 / 49 / 48 & 0 (\rulebet) & 0 & 11 $\pm$ 31 \\
+79 & Ridge regression & cost given work; top-5 nodes & \fitrun & 3/6\,\rulecalib & \textbf{0} & 0 / 49 / 40 & 0 (\rulebet) & 0 & 1 $\pm$ 20 \\
+80 & Scan statistic & multi-stream, threshold per scale & \fitrun & \rulepage\,\rulecalib & \textbf{0} & 0 / 0 / 42 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+81 & Scan statistic & memory at scale 1 only & \fitrun & \rulepage\,\rulecalib & \textbf{0} & 0 / 9 / 42 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+82 & Scan statistic & without the median-uncertainty term & \fitrun & \rulepage\,\rulecalib & \textbf{0} & 0 / 0 / 37 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+83 & Scan statistic & without clipping & \fitrun & 3/6\,\rulecalib & \textbf{0} & 0 / 17 / 39 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+84 & Robust z-score & no peers, wide column filter & \fitrun & 1/1\,\rulecalib & \textbf{0} & 0 / 13 / 38 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+85 & Robust z-score & no peers, narrow column filter & \fitrun & \rulepage\,\rulecalib & \textbf{0} & 0 / 22 / 36 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+86 & Peer comparison & series minus peer median, wide & \fitrun & 1/1\,\rulecalib & \textbf{0} & 0 / 16 / 28 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+87 & Peer comparison & series minus peer median, narrow & \fitrun & 2/3\,\rulecalib & \textbf{0} & 0 / 18 / 42 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+88 & Peer comparison & shrunk regression on peer median, narrow & \fitrun & 2/3\,\rulecalib & \textbf{0} & 0 / 49 / 34 & 0 (\rulebet) & 0 & 16 $\pm$ 51 \\
+89 & Peer comparison & rank among peers, window 180 & \fitrun & \rulepage\,\rulecalib & \textbf{0} & 0 / 0 / 0 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+90 & Peer comparison & rank of the peer residual, window 90 & \fitrun & 2/3\,\rulecalib & \textbf{0} & 0 / 16 / 8 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+91 & Quantile exceedance & share of nodes with p95 above its quantile & \fitrun & 2/3\,\rulecalib & \textbf{0} & 0 / 6 / 19 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+92 & Mahalanobis distance & per node, shape pooled over training runs & \fitboots & \rulepage\,\rulecalib & \textbf{0} & 0 / 0 / 10 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+93 & Transformer & reference as context, synthetic faults; top-5 nodes & \fitboots & 3/6\,\rulecalib & \textbf{0} & 0 / 19 / 8 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+94 & LOF\,\mdnamefree & node-agnostic rows & \fitrun & 2/3\,\rulecalib & \textbf{0} & 0 / 16 / 6 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+95 & Mahalanobis distance\,\mdnamefree & node-agnostic rows, all nodes together & \fitrun & 2/3\,\rulecalib & \textbf{0} & 0 / 10 / 0 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+96 & One-class SVM\,\mdnamefree & node-agnostic rows & \fitrun & 2/3\,\rulecalib & \textbf{0} & 0 / 11 / 10 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+97 & PCA\,\mdnamefree & node-agnostic rows & \fitrun & \rulepage\,\rulecalib & \textbf{0} & 0 / 0 / 13 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+98 & Median/MAD band & k series out of band & \fitrun & 1/1\,\rulecalib & \textbf{0} & 0 / 26 / 36 & 0 (\rulebet) & 0 & 2 $\pm$ 22 \\
+99 & Transformer encoder & masked reconstruction of the segment tail & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 15 & n.c. & 0 & 0$^{\ast}$ \\
+100 & Robust z-score & s.d. of publications in the segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 2 & n.c. & 0 & 0$^{\ast}$ \\
+101 & Two-sample contrast & second half of the segment against the first & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 68 & n.c. & 0 & 0$^{\ast}$ \\
+102 & Isolation Forest & segment mean, s.d. and slopes & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 1 & n.c. & 0 & 0$^{\ast}$ \\
+103 & Isolation Forest & segment mean and s.d. & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 9 & n.c. & 0 & 0$^{\ast}$ \\
+104 & LSTM autoencoder & predicts the tail of the segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 67 & n.c. & 0 & 0$^{\ast}$ \\
+105 & Mahalanobis distance & flattened segment, Ledoit-Wolf & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 23 & n.c. & 0 & 0$^{\ast}$ \\
+106 & PCA & flattened segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 12 & n.c. & 0 & 0$^{\ast}$ \\
+107 & GRU forecaster & tail of the segment & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 67 & n.c. & 0 & 0$^{\ast}$ \\
+108 & TCN autoencoder & segments, ensemble of five & \fitboots & per node\,\rulecalib & \textbf{0} & 0 / 0 / 13 & n.c. & 0 & 0$^{\ast}$ \\
+109 & Empirical quantile depth\,\mdnamefree & per cell of a node, max & \fitrun & 2/3\,\rulecalib & \textbf{0} & 0 / 16 / 0 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+110 & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & \fitrun & 1/1\,\rulecalib & \textbf{0} & 0 / 26 / 19 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+111 & PCA & whole-window vector, SPE and Hotelling T2 & \fitrun & 1/1\,\rulecalib & \textbf{0} & 0 / 16 / 57 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+112 & CUSUM & variance of the residual of strong pairs & \fitrun & \rulepage\,\rulecalib & \textbf{0} & 0 / 0 / 5 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+113 & Peaks over threshold & interval-rule fallback; departs from SPOT & \fitrun & 3/6\,\rulecalib & \textbf{0} & 0 / 14 / 54 & 0 (\rulebet) & 0 & 2 $\pm$ 32 \\
+\midrule
+\cmpsimple & Mahalanobis distance & per node, unscaled & \fitrun & 1/1\,\rulecalib & \textbf{0} & 0 / 18 / 60 & 0 (\rulebet) & 0 & 0$^{\ast}$ \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & \fitlabels & 2/3\,\rulecalib & \textbf{22} & 14 / 22 / 48 & 0 (\rulebet) & 19 & 82 $\pm$ 17 \\
+\bottomrule
+\end{tabularx}

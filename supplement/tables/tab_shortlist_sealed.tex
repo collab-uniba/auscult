@@ -1,0 +1,50 @@
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X c l r c c c r c c c r@{}}
+\toprule
+ & & & & & \multicolumn{2}{c}{Area} & \multicolumn{3}{c}{Threshold for 1 false alarm/h} & & & & Dev. \\
+\cmidrule(lr){6-7}\cmidrule(lr){8-10}
+ & Model & Config & Fit & Rule & Harmonic & T\,/\,P\,/\,S & Localized & 95\% int. & False alarms & AUF1@$k$ & AUP@$k$ & AUR@$k$ & area \\
+\midrule
+\clstep~1 & Ridge regression & cost given work; top-5 nodes & \fitrun & 3/6\,\rulegated & \textbf{89} & 73 / 100 / 100 & 21/21 & 84--100 & 6 & 96 & 91 & 98 & 95 \\
+ & \emph{calibrated thresholds} &  &  & 3/6\,\rulecalib & 83 & 73 / 100 / 82 & 21/21 & 84--100 & 10 & 96 & 91 & 98 & 76 \\
+\addlinespace[1.5pt]
+\phantom{\clstep}~2 & Ridge regression & cost given work; max node & \fitrun & 3/6\,\rulegated & \textbf{89} & 73 / 100 / 100 & 21/21 & 84--100 & 10 & 96 & 95 & 98 & 91 \\
+ & \emph{calibrated thresholds} &  &  & 3/6\,\rulecalib & 80 & 58 / 100 / 100 & 21/21 & 84--100 & 12 & 96 & 95 & 98 & 78 \\
+\addlinespace[1.5pt]
+\phantom{\clstep}~3 & Peer comparison & shrunk regression on peer median, narrow & \fitrun & 3/6\,\rulegated & \textbf{84} & 92 / 67 / 100 & 21/21 & 84--100 & 6 & 98 & 98 & 99 & 83 \\
+ & \emph{calibrated thresholds} &  &  & 3/6\,\rulecalib & 83 & 63 / 100 / 98 & 19/21 & 70--99 & 9 & 98 & 98 & 99 & 71 \\
+\addlinespace[1.5pt]
+\phantom{\clstep}~4 & Mahalanobis distance & per node, standardized & \fitrun & 2/3\,\rulecalib & \textbf{77} & 71 / 67 / 100 & 21/21 & 84--100 & 9 & 97 & 95 & 99 & 81 \\
+ & \emph{gated thresholds} &  &  & 2/3\,\rulegated & 61 & 65 / 45 / 89 & 18/21 & 64--97 & 10 & 70 & 71 & 61 & 65 \\
+\addlinespace[1.5pt]
+\phantom{\clstep}~5 & Peer comparison & series minus peer median, narrow & \fitrun & 3/6\,\rulegated & \textbf{92} & 88 / 89 / 100 & 21/21 & 84--100 & 5 & 98 & 98 & 99 & 79 \\
+ & \emph{calibrated thresholds} &  &  & 3/6\,\rulecalib & 87 & 83 / 83 / 98 & 19/21 & 70--99 & 9 & 98 & 98 & 99 & 58 \\
+\addlinespace[1.5pt]
+\phantom{\clstep}~N & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & \fitrun & 2/3\,\rulegated & \textbf{62} & 48 / 67 / 78 & 17/21 & 58--95 & 11 & 77 & 80 & 69 & 74 \\
+ & \emph{calibrated thresholds} &  &  & 2/3\,\rulecalib & 64 & 53 / 67 / 78 & 17/21 & 58--95 & 10 & 77 & 80 & 69 & 70 \\
+\midrule
+\clcorr~1 & Topic-graph relations & flow and in-node pairs, moving level & \fitboots & 3/6\,\rulecalib & \textbf{41} & 92 / 19 / 100 & 11/12 & 62--100 & 8 & 85 & 87 & 77 & 59 \\
+\addlinespace[1.5pt]
+\phantom{\clcorr}~2 & Learned column pairs & recent-past residual, tail evidence & \fitboots & 1/1\,\rulecalib & \textbf{1} & 100 / $<$1 / 100 & 9/12 & 43--95 & 2 & 91 & 90 & 95 & 54 \\
+\addlinespace[1.5pt]
+\phantom{\clcorr}~4 & Autoencoder & dense, fitted on the reference of the run & \fitrun & 2/3\,\rulecalib & \textbf{0} & 36 / 0 / 27 & 3/12 & 5--57 & 10 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 44 \\
+\addlinespace[1.5pt]
+\phantom{\clcorr}~5 & PCA & whole-window vector, SPE and Hotelling T2 & \fitrun & 2/3\,\rulecalib & \textbf{0} & 37 / 0 / 61 & 5/12 & 15--72 & 9 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 43 \\
+\addlinespace[1.5pt]
+\phantom{\clcorr}~N & Empirical quantile depth\,\mdnamefree & per cell of a node, max & \fitrun & 2/3\,\rulecalib & \textbf{0} & 33 / 0 / 0 & 2/12 & 2--48 & 6 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 38 \\
+ & \multicolumn{13}{@{}l}{\emph{with the fixed reference window}} \\
+\phantom{\clcorr}~3 & Gradient-boosted trees & supervised, rows of (node, window) & \fitlabels & 3/6\,\rulecalib & \textbf{84} & 94 / 89 / 73 & 12/12 & 74--100 & 6.25 & 100 & 100 & 100 & 48 \\
+\midrule
+\cldrift~1 & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & \fitrun & \rulebet & \textbf{98} & 100 / 100 / 94 & 11/12 & 62--100 & 1.75 & 95 & 94 & 94 & 82 \\
+ & \emph{calibrated thresholds} &  &  & 3/6\,\rulecalib & 50 & 72 / 31 / 75 & 10/12 & 52--98 & 12 & 84 & 84 & 81 & 58 \\
+\addlinespace[1.5pt]
+\phantom{\cldrift}~2 & Gradient-boosted trees & supervised, rows of (node, window) & \fitlabels & 1/1\,\rulecalib & \textbf{32} & 37 / 50 / 21 & 6.75/12 & 26--83 & 10.75 & 63 & 68 & 51 & 41 \\
+\addlinespace[1.5pt]
+\phantom{\cldrift}~3 & Robust z-score & machine CPU and free memory (margin) & \fitrun & \rulepage\,\rulecalib & \textbf{75} & 50 / 100 / 100 & 8/12 & 35--90 & 1 & 76 & 81 & 66 & 27 \\
+\addlinespace[1.5pt]
+\phantom{\cldrift}~4 & Theil-Sen slope & 30 windows, CPU & \fitrun & \rulebet & \textbf{25} & 25 / 25 / 25 & 2.5/12 & 4--53 & 0.75 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 27 \\
+\addlinespace[1.5pt]
+\phantom{\cldrift}~5 & Voting ensemble & band, z-score, POT, adaptive window & \fitrun & \rulepage\,\rulecalib & \textbf{56} & 50 / 75 / 50 & 6/12 & 21--79 & 0 & 40 & 52 & 14 & 20 \\
+\addlinespace[1.5pt]
+\phantom{\cldrift}~N & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & \fitlabels & 3/6\,\rulecalib & \textbf{40} & 28 / 50 / 50 & 5/12 & 15--72 & 1 & 0$^{\ast}$ & 12 & 0$^{\ast}$ & 31 \\
+\bottomrule
+\end{tabularx}

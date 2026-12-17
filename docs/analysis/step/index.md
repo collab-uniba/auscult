@@ -1,6 +1,6 @@
 # Step detector
 
-> **Earlier design, not used in the paper.** This page describes the stand-alone Step detector of the package `ros2_anomaly.detectors.step` (formerly L1), an earlier design kept for its command-line tools and its output files. No number of the paper comes from it: the Step numbers of the paper come from the candidates of the launch judged with the moving reference and the alarm method of the Step, described in [Alarm methods](../alarm_methods.md) and computed by `ros2_anomaly/alarms/` and `ros2_anomaly/reproduce/step.py` ([REPRODUCE.md](https://github.com/collab-uniba/auscult/blob/v1.0.2/REPRODUCE.md)). Where this page says "the paper" or names phases, it means the work that preceded the paper (a workshop abstract and its experiments), whose result folders were never part of this repository.
+> **Earlier design, not used in the paper.** This page describes the stand-alone Step detector of the package `ros2_anomaly.detectors.step` (formerly L1), an earlier design kept for its command-line tools and its output files. No number of the paper comes from it: the Step numbers of the paper come from the candidates of the launch judged with the moving reference and the alarm method of the Step, described in [Alarm methods](../alarm_methods.md) and computed by `ros2_anomaly/alarms/` and `ros2_anomaly/reproduce/step.py` ([REPRODUCE.md](https://github.com/collab-uniba/auscult/blob/v1.0.3/REPRODUCE.md)). Where this page says "the paper" or names phases, it means the work that preceded the paper (a workshop abstract and its experiments), whose result folders were never part of this repository.
 
 The stand-alone Step detector asks of the rows of one session whether a quantity has left its band. It reads the rolling CSV produced by [the collector](../../collector/DOCUMENTATION.md), runs **shallow detectors** one series at a time, and writes per-series gating labels (`gating.csv`). The code lives in the package `ros2_anomaly.detectors.step` (`ros2_anomaly/detectors/step/`).
 
@@ -52,7 +52,7 @@ Both produce identical detection decisions when configured equivalently (verifie
 
 ## Install
 
-The Step detector is part of the `ros2_anomaly` package, in `analysis/` of this repository, and is installed with it: follow [Install in `analysis/README.md`](https://github.com/collab-uniba/auscult/blob/v1.0.2/analysis/README.md#install), which installs the lock file with `--no-deps`. The command `step-detector` is then in the environment.
+The Step detector is part of the `ros2_anomaly` package, in `analysis/` of this repository, and is installed with it: follow [Install in `analysis/README.md`](https://github.com/collab-uniba/auscult/blob/v1.0.3/analysis/README.md#install), which installs the lock file with `--no-deps`. The command `step-detector` is then in the environment.
 
 Run the Step detector test suite:
 

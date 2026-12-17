@@ -1,0 +1,23 @@
+\begin{tabularx}{\textwidth}{@{}c l r l >{\raggedright\arraybackslash}X c r r r@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Top detector without the type} & Entries & Nested area, top detector & \multicolumn{2}{c}{Faults of the type localized by} \\
+\cmidrule(lr){4-5}\cmidrule(l){8-9}
+ & Type left out & Faults & Model & Config & kept & chosen again in each fold & that detector & the top detector \\
+\midrule
+\clstep & Busy loop & 9 & Ridge regression & cost given work; top-5 nodes & 4 of 5 & 49.0 & 9/9 & 9/9 \\
+ & CPU impulse & 6 & Ridge regression & cost given work; top-5 nodes & 5 of 5 & 58.9 & 6/6 & 6/6 \\
+ & CPU step & 8 & Ridge regression & cost given work; top-5 nodes & 5 of 5 & 58.9 & 8/8 & 8/8 \\
+ & Callback sleep & 8 & Ridge regression & cost given work; top-5 nodes & 4 of 5 & 52.4 & 8/8 & 8/8 \\
+ & Freeze & 8 & Ridge regression & cost given work; top-5 nodes & 4 of 5 & 58.9 & 8/8 & 8/8 \\
+\midrule
+\clcorr & Broken link & 5 & Topic-graph relations & flow and in-node pairs, moving level & 4 of 5 & 6.2 & 5/5 & 5/5 \\
+ & CPU per message & 5 & Topic-graph relations & flow and in-node pairs, moving level & 5 of 5 & 8.4 & 4/5 & 4/5 \\
+ & Callback stall & 4 & Topic-graph relations & flow and in-node pairs, moving level & 5 of 5 & 6.5 & 2/4 & 2/4 \\
+ & Message delay & 4 & Topic-graph relations & flow and in-node pairs, moving level & 5 of 5 & 6.5 & 2/4 & 2/4 \\
+ & Publication ratio & 5 & Learned column pairs & recent-past residual, tail evidence & 4 of 5 & 8.3 & 3/5 & 5/5 \\
+ & Thread leak & 5 & Topic-graph relations & flow and in-node pairs, moving level & 3 of 5 & 0.0 & 5/5 & 5/5 \\
+\midrule
+\cldrift & CPU saturation & 13 & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & 4 of 5 & 94.9 & 8.75/13 & 8.75/13 \\
+ & Memory saturation & 16 & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & 4 of 5 & 48.0 & 14.5/16 & 14.5/16 \\
+\bottomrule
+\end{tabularx}

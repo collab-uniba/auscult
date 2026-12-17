@@ -1,0 +1,40 @@
+\begin{tabular}{@{}r l l c l r c c c c c c c l r@{}}
+\toprule
+ & & & & & \multicolumn{4}{c}{Area: harmonic mean, and T\,/\,P\,/\,S by training} & \multicolumn{4}{c}{Mean $\pm$ s.d.\ over the folds} &  & Area with \\
+\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+\# & Model & Config & Fit & Rule & Harmonic & Each machine & Two robots & All three & Area & AUF1@$k$ & AUP@$k$ & AUR@$k$ & Ref. & \rulecalib \\
+\midrule
+\textbf{1} & Ridge regression & cost given work; top-5 nodes & \fitrun & 3/6\,\rulegated & \textbf{95} & \textbf{100 / 85 / 100} & = & = & 88 $\pm$ 21 & 87 $\pm$ 15 & 83 $\pm$ 19 & 96 $\pm$ 6 & sliding & 76 \\
+\textbf{2} & Ridge regression & cost given work; max node & \fitrun & 3/6\,\rulegated & \textbf{91} & \textbf{100 / 85 / 89} & = & = & 87 $\pm$ 16 & 88 $\pm$ 15 & 85 $\pm$ 19 & 96 $\pm$ 6 & sliding & 78 \\
+\textbf{3} & Peer comparison & shrunk regression on peer median, narrow & \fitrun & 3/6\,\rulegated & \textbf{83} & \textbf{66 / 90 / 100} & = & = & 72 $\pm$ 18 & 92 $\pm$ 11 & 92 $\pm$ 9 & 92 $\pm$ 14 & sliding & 71 \\
+\textbf{4} & Mahalanobis distance & per node, standardized & \fitrun & 2/3\,\rulecalib & \textbf{81} & \textbf{85 / 70 / 89} & = & = & 69 $\pm$ 22 & 90 $\pm$ 12 & 87 $\pm$ 14 & 96 $\pm$ 5 & sliding & = \\
+\textbf{5} & Peer comparison & series minus peer median, narrow & \fitrun & 3/6\,\rulegated & \textbf{79} & \textbf{67 / 77 / 100} & = & = & 68 $\pm$ 23 & 92 $\pm$ 6 & 91 $\pm$ 6 & 96 $\pm$ 6 & sliding & 58 \\
+6 & PCA & per node, two-stage fusion & \fitrun & 3/6\,\rulecalib & \textbf{79} & \textbf{78 / 71 / 89} & = & = & 71 $\pm$ 27 & 93 $\pm$ 12 & 91 $\pm$ 14 & 97 $\pm$ 6 & sliding & = \\
+\textbf{7} & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & \fitrun & 2/3\,\rulegated & \textbf{74} & \textbf{72 / 70 / 79} & = & = & 46 $\pm$ 42 & 58 $\pm$ 26 & 62 $\pm$ 25 & 39 $\pm$ 40 & sliding & 70 \\
+8 & Robust z-score & no peers, narrow column filter & \fitrun & 2/3\,\rulegated & \textbf{73} & \textbf{58 / 82 / 89} & = & = & 76 $\pm$ 33 & 90 $\pm$ 11 & 88 $\pm$ 13 & 96 $\pm$ 4 & sliding & 54 \\
+9 & TCN & one-step forecaster per node; max node & \fitboots & 3/6\,\rulecalib & \textbf{73} & 52 / 82 / 97 & 55 / 74 & \textbf{58 / 78 / 89} & 74 $\pm$ 28 & 98 $\pm$ 3 & 98 $\pm$ 5 & 99 $\pm$ 1 & fixed & = \\
+10 & USAD & -- & \fitrun & 2/3\,\rulecalib & \textbf{70} & \textbf{68 / 55 / 100} & = & = & 45 $\pm$ 32 & 74 $\pm$ 29 & 74 $\pm$ 26 & 69 $\pm$ 45 & sliding & = \\
+11 & Autoencoder & dense, fitted on the reference of the run & \fitrun & 2/3\,\rulecalib & \textbf{69} & \textbf{66 / 55 / 98} & = & = & 50 $\pm$ 24 & 83 $\pm$ 14 & 80 $\pm$ 13 & 87 $\pm$ 19 & sliding & = \\
+12 & Empirical quantile depth\,\mdnamefree & per cell of a node, max & \fitrun & 3/6\,\rulecalib & \textbf{69} & \textbf{61 / 58 / 100} & = & = & 58 $\pm$ 34 & 87 $\pm$ 14 & 82 $\pm$ 18 & 95 $\pm$ 5 & sliding & = \\
+13 & Gradient-boosted trees & supervised, rows of (node, window) & \fitlabels & 1/1\,\rulecalib & \textbf{68} & 52 / 52 / 100 & 78 / 44 & \textbf{100 / 42 / 100} & 68 $\pm$ 40 & 100 $\pm$ 0 & 100 $\pm$ 0 & 100 $\pm$ 0 & fixed & = \\
+14 & Score ensemble & mean of five simple scores per node; max node & \fitrun & 2/3\,\rulecalib & \textbf{68} & \textbf{57 / 68 / 85} & = & = & 50 $\pm$ 46 & 69 $\pm$ 38 & 66 $\pm$ 39 & 73 $\pm$ 46 & sliding & = \\
+15 & PCA & whole-window vector, SPE and Hotelling T2 & \fitrun & 2/3\,\rulecalib & \textbf{64} & \textbf{54 / 69 / 75} & = & = & 61 $\pm$ 33 & 90 $\pm$ 12 & 87 $\pm$ 14 & 96 $\pm$ 5 & sliding & = \\
+16 & Deep SVDD & per node; max node & \fitboots & 2/3\,\rulecalib & \textbf{62} & 39 / 31 / 97 & 47 / 64 & \textbf{48 / 67 / 80} & 50 $\pm$ 34 & 71 $\pm$ 26 & 72 $\pm$ 24 & 65 $\pm$ 34 & fixed & = \\
+17 & TCN & one-step forecaster per node; top-5 nodes & \fitboots & 3/6\,\rulecalib & \textbf{62} & 20 / 57 / 95 & 40 / 66 & \textbf{40 / 84 / 89} & 68 $\pm$ 33 & 86 $\pm$ 15 & 84 $\pm$ 19 & 92 $\pm$ 11 & fixed & = \\
+18 & Deep SVDD & per node; top-5 nodes & \fitboots & 2/3\,\rulecalib & \textbf{58} & 44 / 50 / 88 & 43 / 64 & \textbf{42 / 58 / 90} & 46 $\pm$ 44 & 63 $\pm$ 30 & 65 $\pm$ 29 & 52 $\pm$ 43 & fixed & = \\
+19 & Peer comparison & series minus peer median, wide & \fitrun & 1/1\,\rulegated & \textbf{55} & \textbf{41 / 53 / 93} & = & = & 48 $\pm$ 29 & 50 $\pm$ 40 & 49 $\pm$ 41 & 50 $\pm$ 41 & sliding & 38 \\
+20 & Windowed mean test & scales 30, 60 & \fitrun & 3/6\,\rulegated & \textbf{55} & \textbf{72 / 45 / 53} & = & = & 55 $\pm$ 32 & 50 $\pm$ 22 & 44 $\pm$ 20 & 57 $\pm$ 38 & sliding & 28 \\
+21 & Masked reconstruction net & one metric family hidden, recent history; max node & \fitboots & 2/3\,\rulecalib & \textbf{53} & 3 / 16 / 2 & \textbf{44 / 65} & 38 / 50 / 0 & 36 $\pm$ 34 & 55 $\pm$ 27 & 60 $\pm$ 26 & 38 $\pm$ 41 & fixed & = \\
+22 & Score ensemble & mean of five simple scores per node; top-5 nodes & \fitrun & 3/6\,\rulecalib & \textbf{50} & \textbf{40 / 46 / 80} & = & = & 56 $\pm$ 40 & 79 $\pm$ 26 & 76 $\pm$ 29 & 92 $\pm$ 10 & sliding & = \\
+23 & Two-phase prototypes\,\mdnamefree & with hard-negative mining & \fitlabels & 3/6\,\rulecalib & \textbf{50} & 36 / 64 / 47 & 37 / 51 & \textbf{31 / 67 / 73} & 22 $\pm$ 30 & 44 $\pm$ 22 & 50 $\pm$ 20 & 22 $\pm$ 33 & fixed & = \\
+24 & Two-phase prototypes\,\mdnamefree & normal and anomalous prototype & \fitlabels & 2/3\,\rulecalib & \textbf{49} & 42 / 52 / 53 & 41 / 52 & \textbf{47 / 62 / 42} & 32 $\pm$ 30 & 47 $\pm$ 23 & 52 $\pm$ 22 & 28 $\pm$ 35 & fixed & = \\
+25 & Voting ensemble & band, z-score, POT, adaptive window & \fitrun & 1/1\,\rulegated & \textbf{48} & \textbf{67 / 28 / 82} & = & = & 47 $\pm$ 32 & 59 $\pm$ 23 & 55 $\pm$ 23 & 68 $\pm$ 29 & sliding & 13 \\
+26 & LODA & -- & \fitrun & 2/3\,\rulecalib & \textbf{47} & \textbf{34 / 43 / 82} & = & = & 48 $\pm$ 45 & 79 $\pm$ 25 & 76 $\pm$ 27 & 90 $\pm$ 13 & sliding & = \\
+27 & Adaptive window & mean-shift test over cuts; departs from ADWIN & \fitrun & 1/1\,\rulecalib & \textbf{44} & \textbf{38 / 33 / 82} & = & = & 40 $\pm$ 37 & 55 $\pm$ 31 & 57 $\pm$ 31 & 40 $\pm$ 44 & sliding & = \\
+28 & Masked autoencoder\,\mdnamefree & one network shared by all nodes & \fitboots & 1/1\,\rulecalib & \textbf{42} & \textbf{31 / 39 / 80} & 29 / 37 & 40 / 24 / 59 & 30 $\pm$ 30 & 38 $\pm$ 30 & 43 $\pm$ 30 & 19 $\pm$ 37 & fixed & = \\
+29 & Windowed mean test & scales 1, 6, 30, 60 & \fitrun & 1/1\,\rulecalib & \textbf{40} & \textbf{22 / 61 / 76} & = & = & 28 $\pm$ 19 & 75 $\pm$ 18 & 68 $\pm$ 20 & 91 $\pm$ 6 & sliding & = \\
+30 & Masked autoencoder\,\mdnamefree & frozen, affine input map per node and column & \fitboots & 2/3\,\rulecalib & \textbf{34} & 40 / 18 / 77 & 11 / 24 & \textbf{26 / 29 / 74} & 34 $\pm$ 22 & 53 $\pm$ 17 & 55 $\pm$ 11 & 49 $\pm$ 34 & fixed & = \\
+31 & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & \fitlabels & 1/1\,\rulecalib & \textbf{34} & \textbf{31 / 23 / 81} & 16 / 26 & 23 / 30 / 82 & 31 $\pm$ 30 & 29 $\pm$ 39 & 34 $\pm$ 39 & 9 $\pm$ 48 & fixed & = \\
+32 & Peaks over threshold & interval-rule fallback; departs from SPOT & \fitrun & 2/3\,\rulecalib & \textbf{32} & \textbf{25 / 29 / 56} & = & = & 38 $\pm$ 14 & 74 $\pm$ 16 & 71 $\pm$ 19 & 86 $\pm$ 6 & sliding & = \\
+\bottomrule
+\end{tabular}

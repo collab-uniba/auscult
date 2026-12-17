@@ -1,0 +1,22 @@
+\begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X r r r r r r r r@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Localized} & \multicolumn{2}{c}{Area} & \multicolumn{3}{c}{False alarms per hour} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(l){9-11}
+ & & & & in the & without & with & without & & in the tail of faults & on clean \\
+ & Model & Config & all & tail & the tail & the tail & the tail & in the tail & longer than 120 s & windows \\
+\midrule
+\clstep & Ridge regression & cost given work; top-5 nodes & 39/39 & 0 & 39 & 94.6 & 94.6 & 3.3 & 9.7 & 1.14 \\
+ & Ridge regression & cost given work; max node & 39/39 & 0 & 39 & 91.0 & 91.0 & 4.4 & 9.7 & 1.14 \\
+ & Peer comparison & shrunk regression on peer median, narrow & 36/39 & 0 & 36 & 82.6 & 82.6 & 5.5 & 19.5 & 0.88 \\
+ & Mahalanobis distance & per node, standardized & 39/39 & 0 & 39 & 80.5 & 80.5 & 3.3 & 8.0 & 1.14 \\
+ & Peer comparison & series minus peer median, narrow & 35/39 & 0 & 35 & 79.2 & 79.2 & 5.7 & 19.5 & 0.88 \\
+ & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & 30/39 & 0 & 30 & 73.6 & 73.6 & 1.8 & 3.5 & 1.10 \\
+\midrule
+\clcorr & Topic-graph relations & flow and in-node pairs, moving level & 23/28 & 0 & 23 & 58.6 & 58.6 & 15.9 & 15.9 & 0.98 \\
+ & Learned column pairs & recent-past residual, tail evidence & 20/28 & 0 & 20 & 53.6 & 53.6 & 19.1 & 19.1 & 0.54 \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & 23.25/28 & 0 & 23.25 & 47.9 & 47.9 & 3.0 & 3.0 & 1.57 \\
+ & Autoencoder & dense, fitted on the reference of the run & 18/28 & 12 & 6 & 44.5 & 14.6 & 9.4 & 9.4 & 1.04 \\
+ & PCA & whole-window vector, SPE and Hotelling T2 & 18/28 & 13 & 5 & 43.1 & 14.0 & 12.0 & 12.0 & 1.01 \\
+ & Empirical quantile depth\,\mdnamefree & per cell of a node, max & 15/28 & 10 & 5 & 38.1 & 11.3 & 8.5 & 8.5 & 1.32 \\
+\bottomrule
+\end{tabularx}

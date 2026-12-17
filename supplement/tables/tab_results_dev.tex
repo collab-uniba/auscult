@@ -1,0 +1,39 @@
+\begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X l l r r c r r c c c r r@{}}
+\toprule
+ & & & & & \multicolumn{4}{c}{Threshold for 1 false alarm/h} & & \multicolumn{3}{c}{Ranking measures} & Delay & Nested \\
+\cmidrule(lr){6-9}\cmidrule(lr){11-13}
+ & Model & Config & Ref. & Rule & Detected & Localized & 95\% int. & False per h (by session) & Area & AUF1@$k$ & AUP@$k$ & AUR@$k$ & (s) & area \\
+\midrule
+\clstep & Ridge regression & cost given work; top-5 nodes & sliding & 3/6\,\rulegated & 39/39 & 39/39 & 91--100 & 1.14 (0.5--1.8) & 95 & 87 & 83 & 96 & 26 & 91 \\
+ & Ridge regression & cost given work; max node & sliding & 3/6\,\rulegated & 39/39 & 39/39 & 91--100 & 1.14 (0.6--1.7) & 91 & 88 & 85 & 96 & 26 & 79 \\
+ & Peer comparison & shrunk regression on peer median, narrow & sliding & 3/6\,\rulegated & 37/39 & 36/39 & 79--98 & 0.88 (0.4--1.5) & 83 & 92 & 92 & 92 & 27 & 71 \\
+ & Mahalanobis distance & per node, standardized & sliding & 2/3\,\rulecalib & 39/39 & 39/39 & 91--100 & 1.14 (0.7--1.6) & 81 & 90 & 87 & 96 & 16 & 81 \\
+ & Peer comparison & series minus peer median, narrow & sliding & 3/6\,\rulegated & 35/39 & 35/39 & 76--97 & 0.88 (0.4--1.5) & 79 & 92 & 91 & 96 & 27 & 60 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & sliding & 3/6\,\rulecalib & 38/39 & 36/39 & 79--98 & 1.23 (0.7--1.8) & 72 & 83 & 81 & 90 & 27 & 70 \\
+\cmpcontrol & Deep SVDD & per node; untrained; max node & fixed & 3/6\,\rulecalib & 34.5/39 & 33.5/39 & 71--95 & 1.19 (0.7--1.7) & 63 & 66 & 69 & 55 & 26 & 64 \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & fixed & \rulepage\,\rulecalib & 1/39 & 0/39 & 0--9 & 0.55 (0.1--1.0) & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & -- & 0 \\
+\cmpcontrol & Onset oracle & onset and target known & fixed & -- & 39/39 & 39/39 & 91--100 & 1.28 (n.c.) & 89 & n.c. & n.c. & n.c. & n.c. & -- \\
+\midrule
+\clcorr & Topic-graph relations & flow and in-node pairs, moving level & sliding & 3/6\,\rulecalib & 25/28 & 23/28 & 63--94 & 0.98 (0.4--1.7) & 59 & 72 & 70 & 70 & 29 & 35 \\
+ & Learned column pairs & recent-past residual, tail evidence & sliding & 1/1\,\rulecalib & 21/28 & 20/28 & 51--87 & 0.54 (0.2--1.0) & 54 & 75 & 76 & 69 & 38 & 24 \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & fixed & 3/6\,\rulecalib & 23.25/28 & 23.25/28 & 64--94 & 1.57 (0.7--2.9) & 48 & 76 & 78 & 69 & 30 & 4 \\
+ & Autoencoder & dense, fitted on the reference of the run & sliding & 2/3\,\rulecalib & 20/28 & 18/28 & 44--81 & 1.04 (0.6--1.5) & 44 & 13 & 15 & 0$^{\ast}$ & 458 & 44 \\
+ & PCA & whole-window vector, SPE and Hotelling T2 & sliding & 2/3\,\rulecalib & 19/28 & 18/28 & 44--81 & 1.01 (0.5--1.7) & 43 & 7 & 10 & 0$^{\ast}$ & 458 & 42 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & sliding & 3/6\,\rulecalib & 19/28 & 16/28 & 37--76 & 1.23 (0.7--1.8) & 46 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 480 & 45 \\
+\cmpcontrol & Variance ratio & expanding against rolling s.d. & sliding & 2/3\,\rulecalib & 8/28 & 8/28 & 13--49 & 1.07 (0.6--1.6) & 10 & 0$^{\ast}$ & 2 & 0$^{\ast}$ & 75 & 10$^{\|}$ \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & fixed & \rulepage\,\rulecalib & 1/28 & 0/28 & 0--12 & 0.55 (0.1--1.0) & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & -- & 0 \\
+\cmpcontrol & Onset oracle & onset and target known & fixed & -- & 28/28 & 27/28 & 82--100 & 1.28 (n.c.) & 96 & n.c. & n.c. & n.c. & n.c. & -- \\
+\midrule
+\cldrift & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & fixed & \rulebet & 25.75/29 & 23.25/29 & 61--93 & 0.18 (0.0--0.4) & 82 & 86 & 87 & 81 & 150 & 82 \\
+ & Gradient-boosted trees & supervised, rows of (node, window) & fixed & 1/1\,\rulecalib & 17/29 & 17/29 & 39--76 & 3.99 (0.4--10.3) & 41 & 57 & 64 & 45 & 11 & 30 \\
+ & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & fixed & 3/6\,\rulecalib & 15.75/29 & 15.75/29 & 35--73 & 2.68 (0.9--5.2) & 31 & 35 & 45 & 14 & 75 & 15 \\
+ & Robust z-score & machine CPU and free memory (margin) & fixed & \rulepage\,\rulecalib & 25/29 & 20/29 & 49--85 & 6.21 (0.2--13.4) & 27 & 70 & 75 & 58 & 219 & 10 \\
+ & Theil-Sen slope & 30 windows, CPU & fixed & \rulebet & 8.25/29 & 8.25/29 & 13--48 & 0.45 (0.1--1.0) & 27 & 0$^{\ast}$ & 7 & 0$^{\ast}$ & 255 & 32 \\
+\addlinespace[2pt]
+\cmpsimple & Mahalanobis distance & per node, unscaled & fixed & 1/1\,\rulecalib & 13/29 & 13/29 & 26--64 & 4.93 (n.c.) & 0 & 0$^{\ast}$ & 0$^{\ast}$ & 0$^{\ast}$ & 289 & 0 \\
+\cmpcontrol & Positional oracle & fault positions of the training runs & fixed & 2/3\,\rulecalib & 18/29 & 18/29 & 42--79 & 1.05 (0.5--1.7) & 22 & 82 & 80 & 84 & 1016 & 19 \\
+\cmpcontrol & Onset oracle & onset and target known & fixed & -- & 29/29 & 29/29 & 88--100 & 1.19 (n.c.) & 84 & n.c. & n.c. & n.c. & n.c. & -- \\
+\bottomrule
+\end{tabularx}

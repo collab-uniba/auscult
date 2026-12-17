@@ -4,7 +4,7 @@ The repository has one version, given by its tags. Each of its two components ke
 
 ## 1.0.3 (2026-12-17)
 
-The saturation attributor of the analysis answers with the first place of the process, as the paper defines it. No number of the paper changes.
+The saturation attributor answers with the first place of the process, as the paper defines it; the supplementary material enters the repository as LaTeX source; `REPRODUCE.md` follows the paper as it cites version 1.0.2. No number of the paper changes: on the development sessions the two criteria of the attributor give the same judgements for every entry of the paper, the development chain and the reports stage give the same files as 1.0.2, byte for byte, and the Slow Drift rows of the path from the deposit are the same.
 
 | component | folder | Python package | version |
 |---|---|---|---|
@@ -14,6 +14,19 @@ The saturation attributor of the analysis answers with the first place of the pr
 ### Analysis 1.2.1
 
 - The saturation attributor (`evaluation/attribution.py`) counts its answer right (`sat_correct`) when the process it ranks first, the one whose growth explains the largest share of the growth of the machine, is the culprit process (`sat_att_proc_K1`), as the paper says. Up to 1.2.0 it was right with the culprit node among the first five (`sat_att_node_K5`), which the attributor still writes beside it. The pre-registered test of the randomly drawn targets keeps its own criterion, the culprit process among the first five (`pilot_success` and `rise`). The answer reaches the judgements of the Slow Drift through the bench files (`reproduce/test_road.py`, `reproduce/development_bench.py`): for the detectors that rank no node, and for the saturations outside the graph, whose answer does not change. On the 29 saturations of the development sessions it changes in 3 of 7,954 windows, in two saturations of the planted node in simulation where its process is second; the judgements of the paper do not change, and of the 196 judgements of the 32 candidates that read the attributor (every fixed rule, the betting and the betting with calibrated thresholds) two change, both of the score ensemble of the masked network with the learned cumulative sum and the cost, which the paper does not print: its areas do not change, and its nested area changes only in simulation, from 5.3 to 5.2, with the harmonic mean at 0 before and after. Tests pin both criteria (`tests/evaluation/test_saturation_attributor.py`).
+
+### REPRODUCE.md
+
+- The note on Table VI says that the T / P / S cell of the learned column pairs prints the area of the TIAGo Pro, 0.21, as `<1`, and the harmonic mean of the row, 0.63, as 1, and why the area is 0.21.
+- The table of the numbers of the text that are not macros gives the sentence of Section VII-A on the learned column pairs, which detect the three failures of the TIAGo Pro only at the threshold for six false alarms per hour, with its counts per threshold.
+- The check from a fresh clone says what version 1.0.3 ran again.
+
+### The repository
+
+- `supplement/` holds the LaTeX source of the supplementary material, with the 51 tables it inputs and the 328 macros it prints; the PDF is built from it and is not kept in git. `supplement/README.md` gives every table by its label with the command or the provenance of its cells, the three labels merged into others, the new key `tab:key`, the cells that the supplement prints differently from the tables of the code, and the source of every macro.
+- `docs/analysis/judging.md` says that the rates of the betting against its bound use 10,000 resamples.
+- `tools/check_private_locations.py` also reads the `.tex` files.
+- Version 1.0.3 in `README.md`, `CITATION.cff` and the links of the site to the tag `v1.0.3`.
 
 ## 1.0.2 (2026-12-16)
 

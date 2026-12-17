@@ -1,0 +1,61 @@
+\begin{tabular}{@{}l l l r r r r r r r r@{}}
+\toprule
+ & & & & \multicolumn{3}{c}{Faulty process} & \multicolumn{3}{c}{Random order} & \\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+ & Model & Config & Detected & Top-1 & Top-3 & MRR & Top-1 & Top-3 & MRR & Processes \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Development sessions}} \\
+\clstep~1 & Ridge regression & cost given work; top-5 nodes & \tkmDevStepOneDet & \tkmDevStepOneTopOne & \tkmDevStepOneTopThree & \tkmDevStepOneMrr & \tkmDevStepOneRandTopOne & \tkmDevStepOneRandTopThree & \tkmDevStepOneRandMrr & \tkmDevStepOneProcs \\
+\clstep~2 & Ridge regression & cost given work; max node & \tkmDevStepTwoDet & \tkmDevStepTwoTopOne & \tkmDevStepTwoTopThree & \tkmDevStepTwoMrr & \tkmDevStepTwoRandTopOne & \tkmDevStepTwoRandTopThree & \tkmDevStepTwoRandMrr & \tkmDevStepTwoProcs \\
+\clstep~3 & Peer comparison & shrunk regression on peer median, narrow & \tkmDevStepThreeDet & \tkmDevStepThreeTopOne & \tkmDevStepThreeTopThree & \tkmDevStepThreeMrr & \tkmDevStepThreeRandTopOne & \tkmDevStepThreeRandTopThree & \tkmDevStepThreeRandMrr & \tkmDevStepThreeProcs \\
+\clstep~4 & Mahalanobis distance & per node, standardized & \tkmDevStepFourDet & \tkmDevStepFourTopOne & \tkmDevStepFourTopThree & \tkmDevStepFourMrr & \tkmDevStepFourRandTopOne & \tkmDevStepFourRandTopThree & \tkmDevStepFourRandMrr & \tkmDevStepFourProcs \\
+\clstep~5 & Peer comparison & series minus peer median, narrow & \tkmDevStepFiveDet & \tkmDevStepFiveTopOne & \tkmDevStepFiveTopThree & \tkmDevStepFiveMrr & \tkmDevStepFiveRandTopOne & \tkmDevStepFiveRandTopThree & \tkmDevStepFiveRandMrr & \tkmDevStepFiveProcs \\
+\clstep~N & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & \tkmDevStepUnnamedDet & \tkmDevStepUnnamedTopOne & \tkmDevStepUnnamedTopThree & \tkmDevStepUnnamedMrr & \tkmDevStepUnnamedRandTopOne & \tkmDevStepUnnamedRandTopThree & \tkmDevStepUnnamedRandMrr & \tkmDevStepUnnamedProcs \\
+\clstep~\cmpsimple & Mahalanobis distance & per node, unscaled & \tkmDevStepBaseDet & \tkmDevStepBaseTopOne & \tkmDevStepBaseTopThree & \tkmDevStepBaseMrr & \tkmDevStepBaseRandTopOne & \tkmDevStepBaseRandTopThree & \tkmDevStepBaseRandMrr & \tkmDevStepBaseProcs \\
+\clstep~\cmpcontrol & Deep SVDD & per node; untrained; max node & \tkmDevStepSvddDet & \tkmDevStepSvddTopOne & \tkmDevStepSvddTopThree & \tkmDevStepSvddMrr & \tkmDevStepSvddRandTopOne & \tkmDevStepSvddRandTopThree & \tkmDevStepSvddRandMrr & \tkmDevStepSvddProcs \\
+\clcorr~1 & Topic-graph relations & flow and in-node pairs, moving level & \tkmDevCorrOneDet & \tkmDevCorrOneTopOne & \tkmDevCorrOneTopThree & \tkmDevCorrOneMrr & \tkmDevCorrOneRandTopOne & \tkmDevCorrOneRandTopThree & \tkmDevCorrOneRandMrr & \tkmDevCorrOneProcs \\
+\clcorr~2 & Learned column pairs & recent-past residual, tail evidence & \tkmDevCorrTwoDet & \tkmDevCorrTwoTopOne & \tkmDevCorrTwoTopThree & \tkmDevCorrTwoMrr & \tkmDevCorrTwoRandTopOne & \tkmDevCorrTwoRandTopThree & \tkmDevCorrTwoRandMrr & \tkmDevCorrTwoProcs \\
+\clcorr~3 & Gradient-boosted trees & supervised, rows of (node, window) & \tkmDevCorrThreeDet & \tkmDevCorrThreeTopOne & \tkmDevCorrThreeTopThree & \tkmDevCorrThreeMrr & \tkmDevCorrThreeRandTopOne & \tkmDevCorrThreeRandTopThree & \tkmDevCorrThreeRandMrr & \tkmDevCorrThreeProcs \\
+\clcorr~4 & Autoencoder & dense, fitted on the reference of the run & \tkmDevCorrFourDet & \tkmDevCorrFourTopOne & \tkmDevCorrFourTopThree & \tkmDevCorrFourMrr & \tkmDevCorrFourRandTopOne & \tkmDevCorrFourRandTopThree & \tkmDevCorrFourRandMrr & \tkmDevCorrFourProcs \\
+\clcorr~5 & PCA & whole-window vector, SPE and Hotelling T2 & \tkmDevCorrFiveDet & \tkmDevCorrFiveTopOne & \tkmDevCorrFiveTopThree & \tkmDevCorrFiveMrr & \tkmDevCorrFiveRandTopOne & \tkmDevCorrFiveRandTopThree & \tkmDevCorrFiveRandMrr & \tkmDevCorrFiveProcs \\
+\clcorr~N & Empirical quantile depth\,\mdnamefree & per cell of a node, max & \tkmDevCorrUnnamedDet & \tkmDevCorrUnnamedTopOne & \tkmDevCorrUnnamedTopThree & \tkmDevCorrUnnamedMrr & \tkmDevCorrUnnamedRandTopOne & \tkmDevCorrUnnamedRandTopThree & \tkmDevCorrUnnamedRandMrr & \tkmDevCorrUnnamedProcs \\
+\clcorr~\cmpsimple & Mahalanobis distance & per node, unscaled & \tkmDevCorrBaseDet & \tkmDevCorrBaseTopOne & \tkmDevCorrBaseTopThree & \tkmDevCorrBaseMrr & \tkmDevCorrBaseRandTopOne & \tkmDevCorrBaseRandTopThree & \tkmDevCorrBaseRandMrr & \tkmDevCorrBaseProcs \\
+\clcorr~\cmpcontrol & Variance ratio & expanding against rolling s.d. & \tkmDevCorrRatioDet & \tkmDevCorrRatioTopOne & \tkmDevCorrRatioTopThree & \tkmDevCorrRatioMrr & \tkmDevCorrRatioRandTopOne & \tkmDevCorrRatioRandTopThree & \tkmDevCorrRatioRandMrr & \tkmDevCorrRatioProcs \\
+\cldrift~1 & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & \tkmDevDriftOneDet & \tkmDevDriftOneTopOne & -- & -- & -- & -- & -- & -- \\
+\cldrift~2 & Gradient-boosted trees & supervised, rows of (node, window) & \tkmDevDriftTwoDet & \tkmDevDriftTwoTopOne & -- & -- & -- & -- & -- & -- \\
+\cldrift~3 & Robust z-score & machine CPU and free memory (margin) & \tkmDevDriftThreeDet & \tkmDevDriftThreeTopOne & -- & -- & -- & -- & -- & -- \\
+\cldrift~4 & Theil-Sen slope & 30 windows, CPU & \tkmDevDriftFourDet & \tkmDevDriftFourTopOne & -- & -- & -- & -- & -- & -- \\
+\cldrift~5 & Voting ensemble & band, z-score, POT, adaptive window & 16 & 14 & -- & -- & -- & -- & -- & -- \\
+\cldrift~N & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & \tkmDevDriftUnnamedDet & \tkmDevDriftUnnamedTopOne & -- & -- & -- & -- & -- & -- \\
+\cldrift~\cmpsimple & Mahalanobis distance & per node, unscaled & \tkmDevDriftBaseDet & \tkmDevDriftBaseTopOne & -- & -- & -- & -- & -- & -- \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Held-out sessions}} \\
+\clstep~1 & Ridge regression & cost given work; top-5 nodes & \tkmHeldStepOneDet & \tkmHeldStepOneTopOne & \tkmHeldStepOneTopThree & \tkmHeldStepOneMrr & \tkmHeldStepOneRandTopOne & \tkmHeldStepOneRandTopThree & \tkmHeldStepOneRandMrr & \tkmHeldStepOneProcs \\
+\clstep~2 & Ridge regression & cost given work; max node & \tkmHeldStepTwoDet & \tkmHeldStepTwoTopOne & \tkmHeldStepTwoTopThree & \tkmHeldStepTwoMrr & \tkmHeldStepTwoRandTopOne & \tkmHeldStepTwoRandTopThree & \tkmHeldStepTwoRandMrr & \tkmHeldStepTwoProcs \\
+\clstep~3 & Peer comparison & shrunk regression on peer median, narrow & \tkmHeldStepThreeDet & \tkmHeldStepThreeTopOne & \tkmHeldStepThreeTopThree & \tkmHeldStepThreeMrr & \tkmHeldStepThreeRandTopOne & \tkmHeldStepThreeRandTopThree & \tkmHeldStepThreeRandMrr & \tkmHeldStepThreeProcs \\
+\clstep~4 & Mahalanobis distance & per node, standardized & \tkmHeldStepFourDet & \tkmHeldStepFourTopOne & \tkmHeldStepFourTopThree & \tkmHeldStepFourMrr & \tkmHeldStepFourRandTopOne & \tkmHeldStepFourRandTopThree & \tkmHeldStepFourRandMrr & \tkmHeldStepFourProcs \\
+\clstep~5 & Peer comparison & series minus peer median, narrow & \tkmHeldStepFiveDet & \tkmHeldStepFiveTopOne & \tkmHeldStepFiveTopThree & \tkmHeldStepFiveMrr & \tkmHeldStepFiveRandTopOne & \tkmHeldStepFiveRandTopThree & \tkmHeldStepFiveRandMrr & \tkmHeldStepFiveProcs \\
+\clstep~N & Empirical quantile depth\,\mdnamefree & share of cells outside the reference range & \tkmHeldStepUnnamedDet & \tkmHeldStepUnnamedTopOne & \tkmHeldStepUnnamedTopThree & \tkmHeldStepUnnamedMrr & \tkmHeldStepUnnamedRandTopOne & \tkmHeldStepUnnamedRandTopThree & \tkmHeldStepUnnamedRandMrr & \tkmHeldStepUnnamedProcs \\
+\clstep~\cmpsimple & Mahalanobis distance & per node, unscaled & \tkmHeldStepBaseDet & \tkmHeldStepBaseTopOne & \tkmHeldStepBaseTopThree & \tkmHeldStepBaseMrr & \tkmHeldStepBaseRandTopOne & \tkmHeldStepBaseRandTopThree & \tkmHeldStepBaseRandMrr & \tkmHeldStepBaseProcs \\
+\clcorr~1 & Topic-graph relations & flow and in-node pairs, moving level & \tkmHeldCorrOneDet & \tkmHeldCorrOneTopOne & \tkmHeldCorrOneTopThree & \tkmHeldCorrOneMrr & \tkmHeldCorrOneRandTopOne & \tkmHeldCorrOneRandTopThree & \tkmHeldCorrOneRandMrr & \tkmHeldCorrOneProcs \\
+\clcorr~2 & Learned column pairs & recent-past residual, tail evidence & \tkmHeldCorrTwoDet & \tkmHeldCorrTwoTopOne & \tkmHeldCorrTwoTopThree & \tkmHeldCorrTwoMrr & \tkmHeldCorrTwoRandTopOne & \tkmHeldCorrTwoRandTopThree & \tkmHeldCorrTwoRandMrr & \tkmHeldCorrTwoProcs \\
+\clcorr~3 & Gradient-boosted trees & supervised, rows of (node, window) & \tkmHeldCorrThreeDet & \tkmHeldCorrThreeTopOne & \tkmHeldCorrThreeTopThree & \tkmHeldCorrThreeMrr & \tkmHeldCorrThreeRandTopOne & \tkmHeldCorrThreeRandTopThree & \tkmHeldCorrThreeRandMrr & \tkmHeldCorrThreeProcs \\
+\clcorr~4 & Autoencoder & dense, fitted on the reference of the run & \tkmHeldCorrFourDet & \tkmHeldCorrFourTopOne & \tkmHeldCorrFourTopThree & \tkmHeldCorrFourMrr & \tkmHeldCorrFourRandTopOne & \tkmHeldCorrFourRandTopThree & \tkmHeldCorrFourRandMrr & \tkmHeldCorrFourProcs \\
+\clcorr~5 & PCA & whole-window vector, SPE and Hotelling T2 & \tkmHeldCorrFiveDet & \tkmHeldCorrFiveTopOne & \tkmHeldCorrFiveTopThree & \tkmHeldCorrFiveMrr & \tkmHeldCorrFiveRandTopOne & \tkmHeldCorrFiveRandTopThree & \tkmHeldCorrFiveRandMrr & \tkmHeldCorrFiveProcs \\
+\clcorr~N & Empirical quantile depth\,\mdnamefree & per cell of a node, max & \tkmHeldCorrUnnamedDet & \tkmHeldCorrUnnamedTopOne & \tkmHeldCorrUnnamedTopThree & \tkmHeldCorrUnnamedMrr & \tkmHeldCorrUnnamedRandTopOne & \tkmHeldCorrUnnamedRandTopThree & \tkmHeldCorrUnnamedRandMrr & \tkmHeldCorrUnnamedProcs \\
+\clcorr~\cmpsimple & Mahalanobis distance & per node, unscaled & \tkmHeldCorrBaseDet & \tkmHeldCorrBaseTopOne & \tkmHeldCorrBaseTopThree & \tkmHeldCorrBaseMrr & \tkmHeldCorrBaseRandTopOne & \tkmHeldCorrBaseRandTopThree & \tkmHeldCorrBaseRandMrr & \tkmHeldCorrBaseProcs \\
+\clcorr~\cmpcontrol & Variance ratio & expanding against rolling s.d. & \tkmHeldCorrRatioDet & \tkmHeldCorrRatioTopOne & \tkmHeldCorrRatioTopThree & \tkmHeldCorrRatioMrr & \tkmHeldCorrRatioRandTopOne & \tkmHeldCorrRatioRandTopThree & \tkmHeldCorrRatioRandMrr & \tkmHeldCorrRatioProcs \\
+\cldrift~1 & Time to exhaustion & Theil-Sen extrapolation, machine CPU and memory & \tkmHeldDriftOneDet & \tkmHeldDriftOneTopOne & -- & -- & -- & -- & -- & -- \\
+\cldrift~2 & Gradient-boosted trees & supervised, rows of (node, window) & \tkmHeldDriftTwoDet & \tkmHeldDriftTwoTopOne & -- & -- & -- & -- & -- & -- \\
+\cldrift~3 & Robust z-score & machine CPU and free memory (margin) & \tkmHeldDriftThreeDet & \tkmHeldDriftThreeTopOne & -- & -- & -- & -- & -- & -- \\
+\cldrift~4 & Theil-Sen slope & 30 windows, CPU & \tkmHeldDriftFourDet & \tkmHeldDriftFourTopOne & -- & -- & -- & -- & -- & -- \\
+\cldrift~5 & Voting ensemble & band, z-score, POT, adaptive window & n.c. & 6 & -- & -- & -- & -- & -- & -- \\
+\cldrift~N & Masked autoencoder\,\mdnamefree & two-phase scheme in its latent space & \tkmHeldDriftUnnamedDet & \tkmHeldDriftUnnamedTopOne & -- & -- & -- & -- & -- & -- \\
+\cldrift~\cmpsimple & Mahalanobis distance & per node, unscaled & \tkmHeldDriftBaseDet & \tkmHeldDriftBaseTopOne & -- & -- & -- & -- & -- & -- \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Randomly drawn targets, on the TIAGo}} \\
+\clstep~1 & Ridge regression & cost given work; top-5 nodes & \tkmPilotStepOneDet & \tkmPilotStepOneTopOne & \tkmPilotStepOneTopThree & \tkmPilotStepOneMrr & \tkmPilotStepOneRandTopOne & \tkmPilotStepOneRandTopThree & \tkmPilotStepOneRandMrr & \tkmPilotStepOneProcs \\
+\clcorr~1 & Topic-graph relations & flow and in-node pairs, moving level & \tkmPilotCorrOneDet & \tkmPilotCorrOneTopOne & \tkmPilotCorrOneTopThree & \tkmPilotCorrOneMrr & \tkmPilotCorrOneRandTopOne & \tkmPilotCorrOneRandTopThree & \tkmPilotCorrOneRandMrr & \tkmPilotCorrOneProcs \\
+\clcorr~5 & PCA & whole-window vector, SPE and Hotelling T2 & \tkmPilotCorrFiveDet & \tkmPilotCorrFiveTopOne & \tkmPilotCorrFiveTopThree & \tkmPilotCorrFiveMrr & \tkmPilotCorrFiveRandTopOne & \tkmPilotCorrFiveRandTopThree & \tkmPilotCorrFiveRandMrr & \tkmPilotCorrFiveProcs \\
+\bottomrule
+\end{tabular}
