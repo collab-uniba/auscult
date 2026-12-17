@@ -110,3 +110,46 @@ def test_session_rows_types(tmp_path):
     x = W.session_rows(d, "r")
     assert list(x.columns) == list(W.SESSION_COLUMNS)
     assert x.cpu_pct_mean.dtype == np.float32 and x.window_id.dtype == np.int64 and str(x.node_name.dtype) == "category"
+
+
+def _first_node_inputs():
+    """Three saturations of the simulation caught with the right node at every point by the judgement: the culprit
+    process second in the window of the alarm (a judgement that took the culprit among the first five), first, and a
+    saturation outside the graph, which has no rank."""
+    runs = (("s_second", "dummy_node", 2.0), ("s_first", "dummy_node", 1.0), ("s_shadow", "outside_ros", np.nan))
+    R, P = [], []
+    for run, target, rank in runs:
+        j = dict(entry="e", fault_class="slow_drift", reference="P0", repetition=0, fold=0, machine="simulation", boot="boot_01",
+                 run=run, long_clean=False, event=True, clean_rows=360, clean_hours=1.0)
+        for p in POINT_LABELS:
+            j.update({f"episodes_{p}": 0.0, f"alarm_rows_{p}": 0.0, f"caught_{p}": True, f"right_node_{p}": True, f"delay_{p}": 300.0})
+            P.append(dict(repetition=0, fold=0, machine="simulation", run=run, target=target, point=p, caught=True, right_node=True,
+                          process_rank=rank, injected_node_first=rank == 1.0, alive_nodes=30, process_alive=1,
+                          caught_random_node=0.0, injected_node_first_random_node=0.0))
+        R.append(j)
+    return pd.DataFrame(R), W.Catches(row="x", catches=pd.DataFrame(P), clean=pd.DataFrame(), check={})
+
+
+def test_the_slow_drift_counts_the_culprit_process_first():
+    # the criterion of the paper for every class: a catch with the culprit process ranked first at the alarm; the
+    # saturation outside the graph keeps the answer of the attributor
+    R, C = _first_node_inputs()
+    counts, area = W.first_node(W.ROW["D5"], R, C)
+    one = [c for c in counts if c["point"] == "p1" and c["machine"] == "all"][0]
+    assert one["caught_from_catches"] == 3 and one["process_first"] == 2 and one["node_first"] == 1
+    assert area["area_caught"] == pytest.approx(100.0) and area["area_process_first"] == pytest.approx(100 * 2 / 3)
+
+
+def test_the_slow_drift_does_not_take_the_first_five_of_the_judgement():
+    # negative: the same catches with the culprit process first everywhere give every catch, as the judgement does
+    R, C = _first_node_inputs()
+    C.catches["process_rank"] = C.catches.process_rank.fillna(1.0).clip(upper=1.0)
+    one = [c for c in W.first_node(W.ROW["D5"], R, C)[0] if c["point"] == "p1" and c["machine"] == "all"][0]
+    assert one["process_first"] == 3
+
+
+def test_the_step_counts_the_culprit_process_first_as_before():
+    R, C = _first_node_inputs()
+    R["fault_class"] = "step"
+    one = [c for c in W.first_node(W.ROW["S1"], R, C)[0] if c["point"] == "p1" and c["machine"] == "all"][0]
+    assert one["process_first"] == 1

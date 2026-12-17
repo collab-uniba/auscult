@@ -698,8 +698,11 @@ def aggregate(rows: Sequence[tuple[Row, pd.DataFrame, Catches]], truth: dict) ->
 # ---------------------------------------------------------------------------------------------------- first node
 def first_node(row: Row, judgement: pd.DataFrame, C: Catches) -> tuple[list[dict], dict]:
     """The three criteria of a row (caught; the culprit process ranked first; the injected node ranked first) per point
-    and machine, with their random expectations, and the areas with each criterion. For the Slow Drift the process
-    first is the judgement itself (the attributor names one process) and the injected node first is the detector first."""
+    and machine, with their random expectations, and the areas with each criterion. The culprit process first is the
+    criterion of the paper for every class: a catch with the right node whose culprit process is ranked first in the
+    window of the alarm, by the detector or, for a Slow Drift detector that ranks no node, by the attributor; a
+    saturation outside the graph has no rank and keeps the answer of the attributor. For the Slow Drift the injected
+    node first is the detector first."""
     R = judgement.copy()
     nrep = R.repetition.nunique()
     P = C.catches.copy()
@@ -707,7 +710,8 @@ def first_node(row: Row, judgement: pd.DataFrame, C: Catches) -> tuple[list[dict
         P[c] = _bool(P[c])
     slow_drift = row.fault_class == "slow_drift"
     shadow = P.target.astype(str).eq("outside_ros")
-    P["process_first"] = P.right_node if slow_drift else (P.caught & P.right_node & (pd.to_numeric(P.process_rank) <= 1))
+    first = pd.to_numeric(P.process_rank) <= 1
+    P["process_first"] = P.caught & P.right_node & ((first | shadow) if slow_drift else first)
     P["node_first"] = (P.caught & P.injected_node_first) if slow_drift else (P.caught & P.right_node & P.injected_node_first)
     n, q = pd.to_numeric(P.alive_nodes), pd.to_numeric(P.process_alive)
     P["random_process_first"] = np.where((n > 0) & ~shadow, q / n.where(n > 0, 1), 0.0)
