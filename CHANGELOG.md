@@ -4,7 +4,7 @@ The repository has one version, given by its tags. Each of its two components ke
 
 ## 1.0.4 (2026-12-18)
 
-Documentation only: no code, configuration or test changes (the two `pyproject.toml` change only their documentation link), and the two components keep the versions of 1.0.3. The entry of 1.0.3 says that no number of the paper changes. That holds for the development sessions, where the two criteria of the saturation attributor give the same judgements for every entry of the paper. The held-out sessions were judged by the original code, which counted an in-graph saturation as localized by the attributor when the culprit node was among the first five of its ranking (`sat_att_node_K5`), and they were not judged again: their Slow Drift numbers that read the attributor follow that criterion, not the culprit process ranked first. The documentation now says so wherever it speaks of the criterion, of the held-out side or of every number of the paper.
+Documentation only: no code, configuration or test changes (the two `pyproject.toml` change only their documentation link), and the two components keep the versions of 1.0.3. The entry of 1.0.3 says that no number of the paper changes. That holds for the development sessions, where the two criteria of the saturation attributor give the same judgements for every entry of the paper. The held-out sessions were judged by the original code, which counted an in-graph saturation as localized by the attributor when the culprit node was among the first five of its ranking (`sat_att_node_K5`), and they were not judged again: their Slow Drift numbers that read the attributor follow that criterion, not the culprit process ranked first. The documentation now says so wherever it speaks of the criterion, of the held-out side or of every number of the paper, and `supplement/` follows the source of the supplementary material corrected on 18 December.
 
 | component | folder | Python package | version |
 |---|---|---|---|
@@ -18,6 +18,12 @@ Documentation only: no code, configuration or test changes (the two `pyproject.t
 - `README.md` (the research questions, What can be reproduced, Versions), `docs/analysis/archive_and_reproduction.md`, `docs/analysis/held_out.md`, `docs/analysis/judging.md`, `docs/analysis/alarm_methods.md` and `supplement/README.md` say which criterion the held-out sessions were judged with. `archive_and_reproduction.md` said that the tag gives the numbers of the paper as the earlier versions did, and that the path from the deposit gives every number the paper prints: the first holds for the development sessions, the second for the cells of the five rows of Table V.
 - The held-out sessions are the sessions whose telemetry was kept out of every fit and calibration: the schedule of their runs entered the median wait that sets the end of the fixed reference window of the two-hour clean recordings (`REPRODUCE.md`, `docs/index.md`).
 
+### The supplementary material
+
+- `supplement/supplement.tex` has the three sentences corrected in the source of the authors: the localizer reports a process outside the graph when no process explains half of the growth and at least half of it is left unexplained, as `evaluation/attribution.py` decides; the take delay instead of the take latency; and, at the end of the paragraph on the judgement without the cue of the position, the judgement of the time to exhaustion from minute 4 that the paper reports, with its areas on the development and the held-out sessions.
+- That sentence prints two macros that the supplement did not print before, in a new file, `numbers/fourth_minute.tex`: `\sdoDevBetArea`, 82 on the development sessions (family `fourth`), and `\sdoHeldBetArea`, 86 on the held-out sessions (family `held_sdo`), counted with the culprit node among the first five of the attributor. The 51 tables and the other 328 macros are the same, byte for byte, and the supplement builds to 36 pages with no undefined reference.
+- `supplement/README.md`: 330 macros in eight files, and the sources of the new file.
+
 ### Data access and what this release does not compute
 
 - `README.md` and `REPRODUCE.md` say that the files of the deposit are restricted until the paper is accepted, how reviewers obtain access, that without them only the numbers that come from the configuration can be checked, and which numbers this release does not compute: those of the held-out sessions and of the randomly drawn targets, four development macros and one number of the supplementary material from analyses of the authors, and the shares of callback occurrences that the binding of the trace resolves, 83%, 95% and 99%.
@@ -25,6 +31,7 @@ Documentation only: no code, configuration or test changes (the two `pyproject.t
 
 ### Other corrections
 
+- `REPRODUCE.md`, numbers of the text that are not macros: the candidates judged on each class at the opening of Section VII, 115, 117 and 113 (`\numStepCand`, which the paper does not print, the model catalogue and `\sdbNumDriftCand`).
 - `REPRODUCE.md`, checked from a fresh clone: what version 1.0.4 ran again, with the same results as 1.0.3.
 - `REPRODUCE.md`, numbers of the text that are not macros: two rows more, for two sentences of Section VIII of the paper. What the corrected process columns of two nodes of the TIAGo change in Table V comes from an analysis of the authors on the development sessions, which this release does not compute; the reference prefix of the two-hour clean recordings moves by one to three windows when the median wait includes the held-out sessions (`configs/launch/long_clean_prologue.json`).
 - The context-switch columns `vol_ctx_per_s` and `invol_ctx_per_s` count the main thread of the process only, because psutil reads them from `/proc/<pid>/status`: the limits of the collector (`collector/README.md`) and the table of the columns (`docs/collector/DOCUMENTATION.md`) say so. The collector does not change.

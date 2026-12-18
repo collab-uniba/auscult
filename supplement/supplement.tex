@@ -16,6 +16,7 @@
 \input{numbers/comparison_rows}
 \input{numbers/betting}
 \input{numbers/development_intervals}
+\input{numbers/fourth_minute}
 \input{numbers/column_sets}
 \input{numbers/nested}
 \input{numbers/process_rank}
@@ -50,7 +51,7 @@ This supplement gives in full the results that the paper summarizes. The detecto
 
 \subsubsection*{Delay} The delay runs from the onset of the fault to the end of the window in which the alarm begins. The tables give its median over the faults localized.
 
-\subsubsection*{Saturations} The failure of a saturation run counts as detected only when it is \emph{predicted}, that is, when the first alarm after the onset comes at least 10 minutes before the resource is exhausted. The \emph{lead time} runs from that alarm to exhaustion. A saturation degrades every node, so its faulty process is identified in another way. On an in-graph saturation, the answer is the top-ranked node, or the process reported by the \emph{localizer} for the detectors that rank no node, such as the time to exhaustion. On an out-of-graph saturation, the answer always comes from the localizer, and \emph{outside the graph} is the only correct one. The localizer looks at the last five minutes and takes the resource, processor or memory, whose use grows faster relative to its capacity. It reports the process with the largest share of the growth of the machine, or a process outside the graph when no process explains half of it.
+\subsubsection*{Saturations} The failure of a saturation run counts as detected only when it is \emph{predicted}, that is, when the first alarm after the onset comes at least 10 minutes before the resource is exhausted. The \emph{lead time} runs from that alarm to exhaustion. A saturation degrades every node, so its faulty process is identified in another way. On an in-graph saturation, the answer is the top-ranked node, or the process reported by the \emph{localizer} for the detectors that rank no node, such as the time to exhaustion. On an out-of-graph saturation, the answer always comes from the localizer, and \emph{outside the graph} is the only correct one. The localizer looks at the last five minutes and takes the resource, processor or memory, whose use grows faster relative to its capacity. It reports the process with the largest share of the growth of the machine, or a process outside the graph when no process explains half of it and at least half of it is left unexplained.
 
 \subsubsection*{False alarms} False alarms are counted on the clean windows of every fault run, whatever its class, and on those of the clean sessions. A sequence of $D$ consecutive clean windows in alarm counts as $\lceil D/12\rceil$ false alarms, one every 2 minutes. The cumulative sum and the betting start again after every alarm, so each of their alarms counts as one. A rate \emph{per hour} is always per clean hour, that is, per hour of clean windows judged.
 
@@ -197,7 +198,7 @@ A threshold set for one false alarm every six hours allows four per day. At this
 
 \subsubsection*{Columns read} The step and broken-correlation detectors read 13 columns of a row, marked in the paper, and six ratios between them: the 95th percentile of the callback duration over its mean, its standard deviation over its mean, the longest callback over the 95th percentile, the publications per callback, the processor use per callback, and the involuntary over the voluntary context switches. The topic-graph relations read only the eight columns that their relations need. The learned column pairs and the node-agnostic detectors read 23 columns. The slow-drift detectors also read the columns of the host.
 
-\subsubsection*{Wider sets} For the detectors that can read other columns, and for the Mahalanobis baseline, we judged the development sessions again with four wider sets, all with the six ratios. The set of 15 adds the take latency at the 95th percentile and the shortest callback. The set of 16 adds the three take latencies. The set of 20 adds these three, the two page faults, the virtual memory and the take count. The set of 23 also adds the shortest callback, the callback busy time and the largest resident memory.
+\subsubsection*{Wider sets} For the detectors that can read other columns, and for the Mahalanobis baseline, we judged the development sessions again with four wider sets, all with the six ratios. The set of 15 adds the take delay at the 95th percentile and the shortest callback. The set of 16 adds the three take delays. The set of 20 adds these three, the two page faults, the virtual memory and the take count. The set of 23 also adds the shortest callback, the callback busy time and the largest resident memory.
 
 \subsubsection*{Results} Table~\ref{tab:columnsets-k1} gives them, with the variants chosen with 13 columns. No wider set does distinguishably better. Of the \kccNumPairs{} differences in nested area, \kccNumLevel{} have an interval by session that contains zero and \kccNumBelow{} lie below it. The broken correlation has few faults, so its intervals are wide. A wider set also makes clean windows look abnormal more often. The number of series outside the band of 1.5 median absolute deviations in a clean window grows by 31\% in simulation, 27\% on the TIAGo and 24\% on the TIAGo Pro with 20 columns, and by 51\%, 45\% and 41\% with 23.
 
@@ -792,7 +793,7 @@ Tables~\ref{tab:rv-persistence} and~\ref{tab:rv-persistence-drift} judge each en
 \subsection{Saturations}
 \label{sec:saturations}
 
-\subsubsection*{Judged without the cue of the position} The fixed reference window ends at a predictable distance from the onset. Table~\ref{tab:rv-fixed-reference} therefore judges the time to exhaustion also from a window that is the same in every recording, the 24th or the 48th, that is, from minute 4 or from minute 8. Only the recordings with at least 12 clean windows after the 48th are judged from there, and the last row of each rule judges the same recordings from the end of the fixed reference window.
+\subsubsection*{Judged without the cue of the position} The fixed reference window ends at a predictable distance from the onset. Table~\ref{tab:rv-fixed-reference} therefore judges the time to exhaustion also from a window that is the same in every recording, the 24th or the 48th, that is, from minute 4 or from minute 8. Only the recordings with at least 12 clean windows after the 48th are judged from there, and the last row of each rule judges the same recordings from the end of the fixed reference window. The paper judges the time to exhaustion from minute 4 in another way, with the capital of the betting set to one at the 24th window and the p-values computed on clean windows taken from the same point: its area is then \sdoDevBetArea{} on the development sessions and \sdoHeldBetArea{} on the held-out ones. Here the betting keeps its saved starting states.
 
 \begin{table}[!htb]
 \caption{Time to exhaustion judged from different windows.}

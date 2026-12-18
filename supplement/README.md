@@ -7,9 +7,9 @@ cd supplement
 latexmk -pdf supplement.tex          # or pdflatex supplement.tex three times
 ```
 
-The build needs pdfLaTeX with the class IEEEtran (the package `ieeetran` of CTAN, part of TeX Live; on Debian and Ubuntu in `texlive-publishers`) and the packages amsmath, array, textcomp, xurl, fontenc, graphicx, cite, tikz, rotating, placeins, booktabs and tabularx. For version 1.0.3 it was built with pdfTeX 1.40.25 of TeX Live 2023: 36 pages, no undefined reference, the same text as the source of the authors. `.gitignore` keeps the files of the build out of git.
+The build needs pdfLaTeX with the class IEEEtran (the package `ieeetran` of CTAN, part of TeX Live; on Debian and Ubuntu in `texlive-publishers`) and the packages amsmath, array, textcomp, xurl, fontenc, graphicx, cite, tikz, rotating, placeins, booktabs and tabularx. For version 1.0.4 it was built with pdfTeX 1.40.25 of TeX Live 2023: 36 pages, no undefined reference, the same text as the source of the authors. `.gitignore` keeps the files of the build out of git.
 
-`numbers/` holds only the 328 macros that the supplement prints, in seven files ([Macros](#macros)); `tables/` holds every table the supplement inputs, with the names and marks of the paper already applied.
+`numbers/` holds only the 330 macros that the supplement prints, in eight files ([Macros](#macros)); `tables/` holds every table the supplement inputs, with the names and marks of the paper already applied.
 
 ## Tables
 
@@ -77,7 +77,7 @@ Where the supplement prints a cell differently from the table the code writes:
 
 ## Macros
 
-The macros of `numbers/` are the 328 that the supplement prints, copied from the files of macros of the authors with the values they had there; nothing else from those files is kept.
+The macros of `numbers/` are the 330 that the supplement prints, copied from the files of macros of the authors with the values they had there; nothing else from those files is kept.
 
 | file | macros | source |
 |---|---|---|
@@ -87,6 +87,7 @@ The macros of `numbers/` are the 328 that the supplement prints, copied from the
 | `comparison_rows.tex` | `\AtwoBand...` (faults separated by a fixed band) and `\Atwo...ProtocolClock...` (the area of the onset oracle and its difference from the first slow-drift entry) | code for the first: `python -m ros2_anomaly.reproduce.supplementary band`; authors for the second |
 | `nested.tex` | `\kpaaFiveNestCorrFivePosts`, `\kpaaFiveNestCorrFloor` | authors |
 | `betting.tex` | `\aseiRunCleanMin`, the clean minutes judged in a development run, mean over the runs, for the start term of the bound of the betting | authors |
+| `fourth_minute.tex` | `\sdoDevBetArea` and `\sdoHeldBetArea`: the area of the time to exhaustion with the betting judged from minute 4 as the paper judges it, 82 on the development sessions and 86 on the held-out ones | code for the first: the family `fourth` (`reproduce/drift_from_fourth_minute.py`, functions without a command line, [Families of macros](../REPRODUCE.md#families-of-macros)); port for the second: the family `held_sdo`, the original code on the held-out sessions, with an in-graph saturation localized when the culprit node was among the first five of the attributor, as said above |
 | `process_rank.tex` | `\tkm...`: top-1, top-3 and mean reciprocal rank of the faulty process at the alarm, and their random values | authors |
 
 The gain of the gated thresholds over the calibrated ones, averaged over the six entries of the Step shortlist (five gated, one with calibrated thresholds, whose gain is zero), is the second row of `paired_intervals.csv` of `python -m ros2_anomaly.reproduce.supplementary intervals`: `\kpaivGateGain` is its column `difference`, which the command also writes as a macro, and `\kpaivGateGainLo` and `\kpaivGateGainHi` are its columns `low` and `high` with one decimal (11.4, $-$1.7 and 19.4 on the development outputs of the paper).
