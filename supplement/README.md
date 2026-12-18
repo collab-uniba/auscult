@@ -15,6 +15,8 @@ The build needs pdfLaTeX with the class IEEEtran (the package `ieeetran` of CTAN
 
 Every table, by its label, with the file it inputs and where its cells come from. *Code* means the code of this repository on the outputs of the development sessions; *port* means the original code on the held-out sessions, whose port this repository holds and checks on development folds standing in for the held-out sessions ([`REPRODUCE.md`](../REPRODUCE.md#where-each-number-comes-from)); *authors* means assembled by the authors from the judgements that the commands below write and from the outputs of the original code on the held-out sessions, with no single command of this repository behind the table.
 
+On the held-out sessions the original code counted an in-graph saturation as localized by the saturation attributor, the answer of the Slow Drift detectors that rank no node, when the culprit node was among the first five of its ranking; the culprit process ranked first, which the paper defines and this repository uses since version 1.0.3, gives the same judgements on the development sessions for every entry of the paper, and the held-out sessions were not judged again. The held-out cells of those detectors that count localized saturations, the areas built from them and the Top-1 of the saturations in `tab:rv-topk-mrr` therefore follow the earlier criterion ([`REPRODUCE.md`](../REPRODUCE.md#notes-on-the-paper)).
+
 | label | file | content | source |
 |---|---|---|---|
 | `tab:key` | `tab_key.tex` | the symbols, the columns and the marks of every table | paper source |

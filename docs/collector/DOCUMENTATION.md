@@ -47,8 +47,8 @@ The table lists the 43 columns of output schema 2 in the order of the CSV header
 | `num_threads_mean` | count | OS, process | mean number of threads |
 | `io_read_kbs` | KiB/s | OS, process | disk read rate (`/proc/<pid>/io`) |
 | `io_write_kbs` | KiB/s | OS, process | disk write rate |
-| `vol_ctx_per_s` | 1/s | OS, process | voluntary context switches per second |
-| `invol_ctx_per_s` | 1/s | OS, process | involuntary context switches per second |
+| `vol_ctx_per_s` | 1/s | OS, process | voluntary context switches per second of the main thread of the process: psutil reads them from `/proc/<pid>/status`, which does not count the other threads |
+| `invol_ctx_per_s` | 1/s | OS, process | involuntary context switches per second of the main thread of the process, read in the same way |
 | `majflt_al_s` | 1/s | OS, process | major page faults per second, from `/proc/<pid>/stat`, because psutil does not expose them on Linux; called `majflt_per_s` in the paper and in the data deposit |
 | `minflt_al_s` | 1/s | OS, process | minor page faults per second; called `minflt_per_s` in the paper and in the data deposit |
 | `global_cpu_pct` | % | OS, machine | processor use of the whole machine |

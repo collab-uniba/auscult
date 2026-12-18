@@ -162,7 +162,7 @@ export COLLECTOR_DIR=/home/<user>/exchange/no_ros2_code/auscult/collector
 Cross-check that the copy is the version you mean to run:
 
 ```bash
-git -C $REPO_DIR describe --tags        # v1.0.3, or a later version
+git -C $REPO_DIR describe --tags        # v1.0.4, or a later version
 ```
 
 The mount has a practical advantage: the traces the collector writes land directly on the host, without `docker cp`.
@@ -182,7 +182,7 @@ export COLLECTOR_DIR=/home/<user>/auscult/collector
 
 If the source folder has a name other than `auscult`, rename it on the fly while copying by adding `--transform='s|^old_name|auscult|'`.
 
-Here the collector is not installed: the scripts put `collector/src` on `PYTHONPATH` themselves and run it with the system `python3`. Installing it with pip into the system Python of this image failed on a conflict of its build backend over `typing-extensions`, and is not needed. [`collector/README.md`](https://github.com/collab-uniba/auscult/blob/v1.0.3/collector/README.md#install-two-ways-and-which-one-fits-where) gives the two ways to run the collector and which one fits where. The analysis code that the scripts start on the robot (the injectors) needs the packages of `analysis/robot/requirements-robot.txt` in that `python3`; on Ubuntu 22.04 they come from apt, as that file says.
+Here the collector is not installed: the scripts put `collector/src` on `PYTHONPATH` themselves and run it with the system `python3`. Installing it with pip into the system Python of this image failed on a conflict of its build backend over `typing-extensions`, and is not needed. [`collector/README.md`](https://github.com/collab-uniba/auscult/blob/v1.0.4/collector/README.md#install-two-ways-and-which-one-fits-where) gives the two ways to run the collector and which one fits where. The analysis code that the scripts start on the robot (the injectors) needs the packages of `analysis/robot/requirements-robot.txt` in that `python3`; on Ubuntu 22.04 they come from apt, as that file says.
 
 **Set them once and for all.** You open several shells in the container, and retyping the `source` and `export` lines every time is the same as forgetting them. Inside the container, as `user`, with the two paths of your case (here case A):
 

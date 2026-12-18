@@ -64,7 +64,7 @@ python -m ros2_anomaly.reproduce.step frozen-shortlist --shortlist SHORTLIST/sho
 
 ## The betting of the Slow Drift
 
-The Slow Drift is judged on saturations: a fault is caught when the first alarm after the start of the ramp comes at least 10 minutes before the near death written by the injector, and the node is right when the shared attributor of the saturations names the culprit at the row of that alarm (or, for a detector that ranks nodes, when the node it ranks first belongs to the culprit process). Every detector of the class has a window score; on it the work compares two ways of raising an alarm.
+The Slow Drift is judged on saturations: a fault is caught when the first alarm after the start of the ramp comes at least 10 minutes before the near death written by the injector, and the node is right when the shared attributor of the saturations ranks the culprit process first over the 30 windows that end with that alarm (or, for a detector that ranks nodes, when the node it ranks first belongs to the culprit process); on the held-out sessions the original code accepted the culprit node among the first five of the attributor ([How a detector is judged](judging.md)). Every detector of the class has a window score; on it the work compares two ways of raising an alarm.
 
 The fixed thresholds are those of the launch: per machine and nominal rate, the lowest candidate threshold whose rate of false episodes on the clean training windows is at most the rate, with the persistence rule of the unit (S, K23, K36 or CU).
 

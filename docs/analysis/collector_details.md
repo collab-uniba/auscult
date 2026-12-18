@@ -1,6 +1,6 @@
 # Details of the collector
 
-This page gathers the properties of the collector that matter when the rows of the deposit are read: what an empty cell means, how rows from different sources line up, what the trace can lose, why resident memory carries an offset, which Python callbacks are covered and what the take delay measures. The reference for each of them is the documentation of the collector, mainly [its README](https://github.com/collab-uniba/auscult/blob/v1.0.3/collector/README.md) and [its documentation](../collector/DOCUMENTATION.md); the sections below say where. The cost of the collector is on its own page, [Cost of the instrument and length of a session](instrument.md).
+This page gathers the properties of the collector that matter when the rows of the deposit are read: what an empty cell means, how rows from different sources line up, what the trace can lose, why resident memory carries an offset, which Python callbacks are covered and what the take delay measures. The reference for each of them is the documentation of the collector, mainly [its README](https://github.com/collab-uniba/auscult/blob/v1.0.4/collector/README.md) and [its documentation](../collector/DOCUMENTATION.md); the sections below say where. The cost of the collector is on its own page, [Cost of the instrument and length of a session](instrument.md).
 
 ## Empty cell and zero
 
@@ -34,7 +34,7 @@ What the module does not cover:
 - as in `rclcpp`, actions and service clients, and also guard conditions, the other waitables and timers without a callback, such as the one behind a `Rate`;
 - the node of a service callback: the callback is traced, but, as for `rclcpp`, the collector gives it to the process rather than to the node.
 
-Callback durations are wall-clock time, so a coroutine callback includes the time it spends suspended. The details are in [the README of the module](https://github.com/collab-uniba/auscult/blob/v1.0.3/collector/tools/rclpy_tracing/README.md), under Limits.
+Callback durations are wall-clock time, so a coroutine callback includes the time it spends suspended. The details are in [the README of the module](https://github.com/collab-uniba/auscult/blob/v1.0.4/collector/tools/rclpy_tracing/README.md), under Limits.
 
 ## The take delay
 

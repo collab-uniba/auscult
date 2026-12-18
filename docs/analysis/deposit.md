@@ -34,7 +34,7 @@ The files of the deposit do not change after publication; these notes correct or
 - **Families.** The counts of the README are by the column `family` of `runs.tsv`. The family of every run type is the note of its row of kind `run_type` in `configs/schema/public_names.tsv`; for example `cpu_step_stack_node` (a CPU step) is in the family `creep`, and `freeze_node_30s` is `outside_catalogue`.
 - **Runs not kept.** The reasons are in the column `reason_not_kept` of `runs.tsv`, one per run that the analysis does not keep; the README names some of them. One of them is an emergency stop pressed before the onset (TIAGo Pro, block 197, run 03).
 - **The graph snapshots.** `MANIFEST.sha256` lists them under `graphs/`. Check the manifest before merging `graphs/` into the run folders, or copy the snapshots instead of moving them.
-- **Sizes.** All the archives take 4.8 GB; unpacked they take about 27 GB, 25 GB of which are the traces of the startup sessions, which no command of this repository reads. The development sessions that `REPRODUCE.md` unpacks take about 1.2 GB.
+- **Sizes.** All the archives take 5.1 GB; unpacked they take about 27 GB, 25 GB of which are the traces of the startup sessions, which no command of this repository reads. The development sessions that `REPRODUCE.md` unpacks take about 1.2 GB.
 - **What the paper takes from the deposit.** The README says that every result of the paper is computed from the aggregates: the cost of the collector comes from `instrument_cost/`, and the share of callback occurrences bound to their node comes from a record of the decoding that the deposit does not hold (`REPRODUCE.md`, numbers of the text).
 
 ## The launch datasets

@@ -1,6 +1,6 @@
 # Auscult analysis: detectors, alarm methods and evaluation
 
-This folder holds the detectors of Auscult, the alarm methods, the evaluation and the code that computes the numbers of the paper from the published data, in the Python package `ros2_anomaly`. It also holds the scripts and the fault injectors with which the sessions of the dataset were recorded on the robots (`robot/`, `ros2/`), because they import the injectors of the package and read its configuration. The collector that records the rows is in [`../collector/`](../collector/README.md); how every number of the paper is computed is in [`../REPRODUCE.md`](../REPRODUCE.md).
+This folder holds the detectors of Auscult, the alarm methods, the evaluation and the code that computes the numbers of the paper on the development sessions from the published data, in the Python package `ros2_anomaly`. It also holds the scripts and the fault injectors with which the sessions of the dataset were recorded on the robots (`robot/`, `ros2/`), because they import the injectors of the package and read its configuration. The collector that records the rows is in [`../collector/`](../collector/README.md); where every number of the paper comes from, and how it is computed when this release computes it, is in [`../REPRODUCE.md`](../REPRODUCE.md).
 
 The detectors ask three questions of the rows, one per class of degradation:
 

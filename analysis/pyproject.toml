@@ -34,7 +34,7 @@ slow-drift-adapter = "ros2_anomaly.detectors.slow_drift.adaptation.cli:main"
 
 [project.urls]
 Repository = "https://github.com/collab-uniba/auscult"
-Documentation = "https://github.com/collab-uniba/auscult/tree/v1.0.3/docs/analysis"
+Documentation = "https://github.com/collab-uniba/auscult/tree/v1.0.4/docs/analysis"
 
 [tool.setuptools.packages.find]
 include = ["ros2_anomaly*"]

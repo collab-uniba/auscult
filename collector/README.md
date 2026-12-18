@@ -118,6 +118,7 @@ Observing costs 6.4% of the processor time of the TIAGo, about one of the sixtee
 | `rclcpp` links a timer to its node after attaching its callback | the timers a C++ node creates are attributed to its process, not to the node |
 | the trace channel overwrites its oldest buffer | a decoder that falls behind loses events without a mark in the row; the robot scripts in `analysis/robot/` compare each per-CPU stream of a run with the median of the streams of that run, and a stream below half of it fails the check |
 | the tracer maps its ring buffers into every traced process | `rss_mb` carries a constant offset and compares only within one machine |
+| psutil reads the context switches of a process from `/proc/<pid>/status`, which counts those of its main thread only | `vol_ctx_per_s` and `invol_ctx_per_s` miss the switches of every other thread, such as the threads of a multithreaded executor, and can stay at zero while the node is busy; the data deposit holds the values as recorded |
 
 A node that the tracing never binds to a process and that the discovery cannot match leaves no row at all.
 
@@ -182,4 +183,4 @@ The changelog, the citation, the contribution rules and the license are those of
 
 ## Citation and license
 
-Cite the paper and the repository at the tag of the version you used, `v1.0.3` for this one ([`CITATION.cff`](../CITATION.cff)); the data deposit has its own DOI, above. The code is released under the MIT license ([`LICENSE`](../LICENSE)).
+Cite the paper and the repository at the tag of the version you used, `v1.0.4` for this one ([`CITATION.cff`](../CITATION.cff)); the data deposit has its own DOI, above. The code is released under the MIT license ([`LICENSE`](../LICENSE)).

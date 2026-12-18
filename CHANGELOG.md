@@ -2,6 +2,33 @@
 
 The repository has one version, given by its tags. Each of its two components keeps the version of its Python package, written below for every version of the repository.
 
+## 1.0.4 (2026-12-18)
+
+Documentation only: no code, configuration or test changes (the two `pyproject.toml` change only their documentation link), and the two components keep the versions of 1.0.3. The entry of 1.0.3 says that no number of the paper changes. That holds for the development sessions, where the two criteria of the saturation attributor give the same judgements for every entry of the paper. The held-out sessions were judged by the original code, which counted an in-graph saturation as localized by the attributor when the culprit node was among the first five of its ranking (`sat_att_node_K5`), and they were not judged again: their Slow Drift numbers that read the attributor follow that criterion, not the culprit process ranked first. The documentation now says so wherever it speaks of the criterion, of the held-out side or of every number of the paper.
+
+| component | folder | Python package | version |
+|---|---|---|---|
+| collector | `collector/` | `ros2-runtime-collector` (import `ros2_collector`) | 2.2.0 |
+| analysis | `analysis/` | `ros2-anomaly` (import `ros2_anomaly`) | 1.2.1 |
+
+### The criterion of the saturations and the held-out side
+
+- `REPRODUCE.md`, notes on the paper. The first note said that every number of the paper except `\hTgtCorrFourA` and `\hTgtCorrFourB` uses the culprit ranked first. It now says that the paper no longer prints those two macros, that the pre-registered success of the randomly drawn targets keeps its own top-five criterion, as the paper defines it, and that every other number of the paper on the development sessions that depends on the culprit uses the first place; for the held-out sessions it points to the note on the attributor. That note names the held-out entries and controls that follow the top-five criterion (every Slow Drift detector that ranks no node, also judged from the fourth minute, and the alarms placed at random) and the numbers of the paper that come from them, and says that the first place could only keep them or lower them.
+- `REPRODUCE.md`: the provenance of the original code, the table of what can be computed again and the row of the alarms placed at random point to that note.
+- `README.md` (the research questions, What can be reproduced, Versions), `docs/analysis/archive_and_reproduction.md`, `docs/analysis/held_out.md`, `docs/analysis/judging.md`, `docs/analysis/alarm_methods.md` and `supplement/README.md` say which criterion the held-out sessions were judged with. `archive_and_reproduction.md` said that the tag gives the numbers of the paper as the earlier versions did, and that the path from the deposit gives every number the paper prints: the first holds for the development sessions, the second for the cells of the five rows of Table V.
+- The held-out sessions are the sessions whose telemetry was kept out of every fit and calibration: the schedule of their runs entered the median wait that sets the end of the fixed reference window of the two-hour clean recordings (`REPRODUCE.md`, `docs/index.md`).
+
+### Data access and what this release does not compute
+
+- `README.md` and `REPRODUCE.md` say that the files of the deposit are restricted until the paper is accepted, how reviewers obtain access, that without them only the numbers that come from the configuration can be checked, and which numbers this release does not compute: those of the held-out sessions and of the randomly drawn targets, four development macros and one number of the supplementary material from analyses of the authors, and the shares of callback occurrences that the binding of the trace resolves, 83%, 95% and 99%.
+- `README.md`, `REPRODUCE.md`, `docs/index.md`, `docs/analysis/index.md`, `docs/analysis/archive_and_reproduction.md` and `analysis/README.md` say that `REPRODUCE.md` maps every number to its provenance, and to a command where this release computes it. `docs/analysis/archive_and_reproduction.md` no longer says that every result of the paper is computed from the aggregates: the binding shares were measured when the sessions were decoded.
+
+### Other corrections
+
+- The context-switch columns `vol_ctx_per_s` and `invol_ctx_per_s` count the main thread of the process only, because psutil reads them from `/proc/<pid>/status`: the limits of the collector (`collector/README.md`) and the table of the columns (`docs/collector/DOCUMENTATION.md`) say so. The collector does not change.
+- The archives of the deposit take 5.1 GB, not 4.8, and the files that `REPRODUCE.md` downloads about 280 MB (`REPRODUCE.md`, `docs/analysis/deposit.md`).
+- Version 1.0.4 in `README.md`, `CITATION.cff`, the documentation links of the two `pyproject.toml` and the links of the site to the tag `v1.0.4`. `tools/check_links.py` still resolves against the working tree only the links at the tag `v1.0.3`; the links at `v1.0.4` were checked for this version with a copy of it that reads that tag.
+
 ## 1.0.3 (2026-12-17)
 
 The saturation attributor answers with the first place of the process, as the paper defines it; the supplementary material enters the repository as LaTeX source; `REPRODUCE.md` follows the paper as it cites version 1.0.2. No number of the paper changes: on the development sessions the two criteria of the attributor give the same judgements for every entry of the paper, the reports stage gives the same files as 1.0.2, byte for byte, and so does the development chain except three outputs of `which_node`, which change in two rows that the paper does not print; the Slow Drift rows of the path from the deposit are the same.

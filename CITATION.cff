@@ -10,8 +10,8 @@ authors:
   - family-names: "Lanubile"
     given-names: "Filippo"
     affiliation: "University of Bari Aldo Moro"
-version: "1.0.3"
-date-released: "2026-12-17"
+version: "1.0.4"
+date-released: "2026-12-18"
 license: MIT
 repository-code: "https://github.com/collab-uniba/auscult"
 keywords:

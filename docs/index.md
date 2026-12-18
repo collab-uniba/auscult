@@ -5,7 +5,7 @@ Auscult is a runtime monitor for gray failures in ROS 2-based robotic systems: a
 - [**The collector**](collector/index.md) observes a running ROS 2 system and writes one row per node every ten seconds, joining the tracing events of each node with the resource counters of the process that hosts it.
 - [**The analysis**](analysis/index.md) holds the detectors, which learn normal behavior from the rows and raise an alarm with a ranking of the nodes, the alarm methods, the evaluation of the paper, and the scripts and fault injectors with which the dataset was recorded.
 
-The site is built from the folder `docs/` of the repository [collab-uniba/auscult](https://github.com/collab-uniba/auscult). The repository README gives the layout, the requirements and a quick start; `REPRODUCE.md`, at the root of the repository, maps every number, table and figure of the paper to its command, input and expected output.
+The site is built from the folder `docs/` of the repository [collab-uniba/auscult](https://github.com/collab-uniba/auscult). The repository README gives the layout, the requirements and a quick start; `REPRODUCE.md`, at the root of the repository, maps every number, table and figure of the paper to its provenance and, where this release computes it, to its command, input and expected output.
 
 ## Words
 
@@ -16,7 +16,7 @@ The documentation uses the words of the paper. Where the code and the files of t
 | session, from the startup of the operating system to its shutdown | `boot` |
 | planted node, the C++ node of ours added to the application | `dummy node`, `degrading_node` |
 | fault-free run, timed like a fault run with nothing injected | `sham`, `finta` |
-| held-out sessions, kept out of every fit and calibration | `test_boots`, sealed sessions and division test, `held_out` |
+| held-out sessions, whose telemetry was kept out of every fit and calibration | `test_boots`, sealed sessions and division test, `held_out` |
 | randomly drawn targets, seven sessions of the TIAGo with targets drawn at random | `pilot` |
 | startup trace, recorded while the ROS 2 stack restarts | creation session, `ponte` |
 | calibrated thresholds | fixed thresholds, `fixed_thresholds` |
@@ -36,4 +36,4 @@ analysis/.venv/bin/pip install --no-deps -r analysis/requirements-docs.txt
 analysis/.venv/bin/python -m mkdocs build --strict
 ```
 
-`mkdocs serve` serves the site locally instead of building it. Pages link to files outside this folder through the repository on GitHub, at the tag `v1.0.3`.
+`mkdocs serve` serves the site locally instead of building it. Pages link to files outside this folder through the repository on GitHub, at the tag `v1.0.4`.

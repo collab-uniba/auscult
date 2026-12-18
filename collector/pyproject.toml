@@ -40,7 +40,7 @@ ros2-collector = "ros2_collector.cli:main"
 
 [project.urls]
 Repository = "https://github.com/collab-uniba/auscult"
-Documentation = "https://github.com/collab-uniba/auscult/blob/v1.0.3/docs/collector/DOCUMENTATION.md"
+Documentation = "https://github.com/collab-uniba/auscult/blob/v1.0.4/docs/collector/DOCUMENTATION.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
