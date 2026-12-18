@@ -25,6 +25,8 @@ Documentation only: no code, configuration or test changes (the two `pyproject.t
 
 ### Other corrections
 
+- `REPRODUCE.md`, checked from a fresh clone: what version 1.0.4 ran again, with the same results as 1.0.3.
+- `REPRODUCE.md`, numbers of the text that are not macros: two rows more, for two sentences of Section VIII of the paper. What the corrected process columns of two nodes of the TIAGo change in Table V comes from an analysis of the authors on the development sessions, which this release does not compute; the reference prefix of the two-hour clean recordings moves by one to three windows when the median wait includes the held-out sessions (`configs/launch/long_clean_prologue.json`).
 - The context-switch columns `vol_ctx_per_s` and `invol_ctx_per_s` count the main thread of the process only, because psutil reads them from `/proc/<pid>/status`: the limits of the collector (`collector/README.md`) and the table of the columns (`docs/collector/DOCUMENTATION.md`) say so. The collector does not change.
 - The archives of the deposit take 5.1 GB, not 4.8, and the files that `REPRODUCE.md` downloads about 280 MB (`REPRODUCE.md`, `docs/analysis/deposit.md`).
 - Version 1.0.4 in `README.md`, `CITATION.cff`, the documentation links of the two `pyproject.toml` and the links of the site to the tag `v1.0.4`. `tools/check_links.py` still resolves against the working tree only the links at the tag `v1.0.3`; the links at `v1.0.4` were checked for this version with a copy of it that reads that tag.
